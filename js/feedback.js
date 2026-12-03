@@ -160,7 +160,7 @@
           const ok = await postTelemetry({
             kind: 'feedback',
             type: modal.querySelector('#fbType').value,
-            message,
+            message: message + '\n— ' + (() => { const sc = [...document.scripts].map(x => x.src).find(x => /pcblab\.js\?v=/.test(x)) || '', pl = document.querySelector('.pcblab'); return ['ver=' + ((sc.match(/v=(\d+)/) || [])[1] || '?'), 'tab=' + location.hash, 'view=' + innerWidth + 'x' + innerHeight, pl ? 'mode=' + (pl.classList.contains('pl-basic') ? 'basic' : 'adv') : ''].filter(Boolean).join(' '); })(),   // kèm phiên bản, tab, cỡ màn hình, chế độ để tái hiện lỗi
             contact: modal.querySelector('#fbContact').value.trim()
           });
           if (!ok) throw new Error('status');

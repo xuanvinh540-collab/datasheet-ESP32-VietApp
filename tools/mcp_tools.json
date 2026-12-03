@@ -407,7 +407,8 @@
    "required": [
     "parts"
    ]
-  }
+  },
+  "hidden": true
  },
  {
   "name": "move_part",
@@ -1128,7 +1129,8 @@
      }
     }
    }
-  }
+  },
+  "hidden": true
  },
  {
   "name": "fit_board",
@@ -1180,7 +1182,8 @@
      "default": true
     }
    }
-  }
+  },
+  "hidden": true
  },
  {
   "name": "open_mypart_source",
@@ -1196,6 +1199,7 @@
      "description": "Mã footprint khối bo trong Linh kiện của tôi (vd: MY:gamepad-abc123)"
     }
    }
-  }
+  },
+  "hidden": true
  }
 ]

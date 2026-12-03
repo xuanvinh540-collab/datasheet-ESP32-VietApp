@@ -4,6 +4,7 @@
    Bưu điện không làm mạch, không lưu mạch: chỉ chuyển lệnh tới tab và chuyển kết quả về. */
 import { DurableObject } from "cloudflare:workers";
 import TOOLS from "../../tools/mcp_tools.json";   // 1 danh sách lệnh chung với app (tools/mcp_tools.json)
+const TOOLS_LIST = TOOLS.filter(t => !t.hidden).map(({ hidden, ...t }) => t);   // lệnh hidden: vẫn gọi được, chỉ không liệt kê (bớt token mỗi phiên agent)
 
 const VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const ROOM_RE = /^[A-Z0-9-]{6,24}$/;
@@ -87,7 +88,7 @@ export class Room extends DurableObject {
       case "initialize":
         return ok(id, { protocolVersion: VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : VERSIONS[0], capabilities: { tools: { listChanged: false } }, serverInfo: { name: "pindexio-pcb", version: "1.1.0" }, instructions: INSTRUCTIONS });
       case "ping": return ok(id, {});
-      case "tools/list": return ok(id, { tools: TOOLS });
+      case "tools/list": return ok(id, { tools: TOOLS_LIST });
       case "tools/call": {
         const now = Date.now(); this.calls = this.calls.filter(t => now - t < 60000);
         if (this.calls.length >= RATE_PER_MIN) return ok(id, { content: [{ type: "text", text: "Quá nhiều lệnh trong 1 phút, đợi một chút rồi thử lại." }], isError: true });

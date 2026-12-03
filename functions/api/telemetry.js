@@ -38,6 +38,11 @@ export async function onRequestPost(context) {
     });
   }
 
+  // lượt thử nội bộ (chạy máy, nhãn test-*) không ghi vào bảng thống kê
+  const ohost = (() => { try { return new URL(request.headers.get("origin") || request.headers.get("referer") || "http://x").hostname; } catch (e) { return ""; } })();
+  if (/^(localhost|127.0.0.1|[::1])$/.test(ohost) || /^test-/i.test(String(body.context || "")) || /^test-/i.test(String(body.detail || ""))) {
+    return new Response(JSON.stringify({ ok: true, skipped: "internal" }), { headers: { "content-type": "application/json" } });
+  }
   const cf = request.cf || {};
   const payload = {
     kind,
