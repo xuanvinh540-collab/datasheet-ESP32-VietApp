@@ -662,6 +662,10 @@
       "type": "string"
      },
      "description": "Thêm mạng cấm dây nhảy (ngoài các mạng dòng lớn)."
+    },
+    "join_gnd": {
+     "type": "boolean",
+     "description": "Mặc định true: còn đảo GND thì thử nối riêng GND, chỉ giữ nếu bớt đảo."
     }
    }
   }

@@ -721,12 +721,12 @@
     P.forEach((p, i) => { if (p.jw || p.hole) for (const t of S.traces) if (t.net === p.net) for (let k = 0; k < t.pts.length - 1; k++) if (segDist(p.x, p.y, t.pts[k][0], t.pts[k][1], t.pts[k + 1][0], t.pts[k + 1][1]) < (p.r || JP_R)) { add("t" + t.id); uni("t" + t.id, "p" + i); } });
     if (S.pour && !fast) for (const g of pour().groups) for (let k = 1; k < g.length; k++) uni(g[0], g[k]);   // mass GND nối các vật GND nó chạm
     // dây bay: nối các cụm cùng mạng bằng cặp pad gần nhất (Kruskal)
-    const rats = [], byNet = {};
+    const rats = [], byNet = {}, PREF = new Set(S.ratPref || []);
     P.forEach((p, i) => { if (p.net) (byNet[p.net] = byNet[p.net] || []).push(i); });
     let total = 0;
     for (const net in byNet) {
       const ids = byNet[net], edges = [];
-      for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { const p = P[ids[a]], q = P[ids[b]]; edges.push([Math.hypot(p.x - q.x, p.y - q.y), ids[a], ids[b]]); }
+      for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { const p = P[ids[a]], q = P[ids[b]]; edges.push([PREF.has([p.c.id + "." + p.name, q.c.id + "." + q.name].sort().join("|")) ? -1 : Math.hypot(p.x - q.x, p.y - q.y), ids[a], ids[b]]); }   // cặp người dùng tự nối (Nối chân) xếp trước
       edges.sort((x, y) => x[0] - y[0]);
       const cl = new Map(ids.map(i => [i, find("p" + i)])), rep = new Map(); const r = k => { while (rep.has(k)) k = rep.get(k); return k; };
       const groups = new Set(ids.map(i => cl.get(i))); total += groups.size - 1;
@@ -4789,6 +4789,7 @@
       setPinNet(mover, net);
       if (!isHost(a.c) && !pinNet(a)) setPinNet(a, net);   // A chưa có mạng: nhận luôn mạng chung
       if (!isHost(pd.c) && !pinNet(pd)) setPinNet(pd, net);
+      { const k = [a.c.id + "." + a.name, pd.c.id + "." + pd.name].sort().join("|"); S.ratPref = (S.ratPref || []).filter(x => x !== k).concat(k).slice(-300); }   // nhớ cặp người dùng nối: dây bay + autoroute đi đúng cặp này
       done(); render(); panel();
       return toast(L(`Đã nối ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`, `Linked ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`) + (cu.traces.length + cu.jumpers.length ? L(` · gỡ ${cu.traces.length + cu.jumpers.length} đường cũ`, ` · removed ${cu.traces.length + cu.jumpers.length} old traces`) : ""));
     }
@@ -9134,7 +9135,16 @@
       const tc = OPT.timeCap; if (a.time_limit) OPT.timeCap = Math.max(1000, Math.min(60000, +a.time_limit * 1000));
       RT.only = only; RT.maxJ = a.no_jumpers ? 0 : a.max_jumpers != null ? Math.max(0, parseInt(a.max_jumpers) || 0) : null;
       { const H = hiNets(); for (const n of (Array.isArray(a.no_jumper_nets) ? a.no_jumper_nets : [])) H.add(String(n)); RT.noJ = H.size ? H : null; }
-      try { cmd.auto(true); if (fatten()) { analyze(); save(); render(); } } finally { RT.only = null; RT.maxJ = null; RT.noJ = null; OPT.timeCap = tc; }
+      try {
+        cmd.auto(true); if (fatten()) { analyze(); save(); render(); }
+        if (S.pour && a.join_gnd !== false && (!only || only.has(GND)) && gndIslands()) {   // đồng GND còn đảo: tạm tắt phủ đồng để bộ đi dây nối riêng GND (dây/dây nhảy), rồi phủ lại
+          const keep = JSON.stringify({ t: S.traces, j: S.jumpers, h: S.holes }), isl0 = gndIslands();
+          S.pour = false; analyze(); RT.only = new Set([GND]);
+          try { cmd.auto(true); } finally { S.pour = true; RT.only = only; } analyze();
+          if (gndIslands() >= isl0) { const o = JSON.parse(keep); S.traces = o.t; S.jumpers = o.j; S.holes = o.h; analyze(); }   // không bớt đảo → giữ bản cũ
+          save(); render();
+        }
+      } finally { RT.only = null; RT.maxJ = null; RT.noJ = null; OPT.timeCap = tc; }
       return routeReport(only);
     };
     const addComp = p => {
