@@ -1,6 +1,9 @@
 (function (global) {
   'use strict';
 
+  // phần tử có thể chưa có (hộp thoại / panel chưa dựng hoặc đã đóng): trả về vật giả nuốt mọi thao tác thay vì ném lỗi null
+  const _NUL = new Proxy(function () { }, { get: (t, k) => k === "value" ? "" : k === "checked" ? false : k === Symbol.toPrimitive ? () => "" : _NUL, set: () => true, apply: () => undefined });
+  const $g = id => document.getElementById(id) || _NUL;
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent = null) => {
     const n = document.createElementNS(SVG_NS, tag);
@@ -42,7 +45,7 @@
     // 1. Left Column Tabs: Linh kien | Sketch Props
     const tabs = document.createElement('div');
     tabs.className = 'swb-left-tabs';
-    tabs.innerHTML = `<button type="button" class="swb-left-tab active" data-lt="parts">Linh kiện</button><button type="button" class="swb-left-tab" data-lt="sketch">Sketch Props</button>`;
+    tabs.innerHTML = `<button type="button" class="swb-left-tab active" data-lt="parts">Linh kiện</button><button type="button" class="swb-left-tab" data-lt="sketch">${document.documentElement.lang === "en" ? "Sketch props" : "Thuộc tính Sketch"}</button>`;
     listEl.prepend(tabs);
 
     const propsPane = document.createElement('div');
@@ -181,8 +184,8 @@
     inpEl.oninput = () => { if (!isNaN(Number(inpEl.value))) rng.value = inpEl.value; };
     inpEl.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('swb-dlg-ok').click(); }
-      else if (e.key === 'Escape') { e.preventDefault(); document.getElementById('swb-dlg-cancel').click(); }
+      if (e.key === 'Enter') { e.preventDefault(); $g('swb-dlg-ok').click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); $g('swb-dlg-cancel').click(); }
     });
 
     const toast = document.createElement('div');
@@ -209,7 +212,7 @@
     model = new global.SketchCore.SketchModel();
     let toastT = null;
     const notify = (msg, type = 'warn') => {
-      toast.textContent = msg; toast.className = type; toast.style.display = 'block';
+      if (!toast) return; toast.textContent = msg; toast.className = type; toast.style.display = 'block';
       clearTimeout(toastT); toastT = setTimeout(() => { toast.style.display = 'none'; }, 2800);
     };
 
@@ -481,9 +484,9 @@
     let customPop = null, editCid = null;
     const closeDlg = (cancel) => { if (cancel && customPop?.onCancel) customPop.onCancel(); customPop = null; editCid = null; dlg.style.display = 'none'; };
     const bindDimOk = () => {
-      document.getElementById('swb-dlg-ok').onclick = () => {
-        const v = Number(document.getElementById('swb-dlg-inp').value);
-        const chk = document.getElementById('swb-dlg-chk').checked;
+      $g('swb-dlg-ok').onclick = () => {
+        const v = Number($g('swb-dlg-inp').value);
+        const chk = $g('swb-dlg-chk').checked;
         if (customPop && !isNaN(v)) customPop.onApply?.(v, chk);
         closeDlg(false);
       };
@@ -491,11 +494,11 @@
     const openValuePopup = ({ title, label, unit, value, checkLabel, checked, clientX, clientY, onApply, onCancel }) => {
       customPop = { onApply, onCancel };
       bindDimOk();
-      document.getElementById('swb-dlg-cancel').onclick = () => closeDlg(true);   // hộp Finish có thể đã đổi nút này
-      document.getElementById('swb-dlg-hd').textContent = title || 'Value';
-      document.getElementById('swb-dlg-lbl').textContent = label || 'Value:';
-      document.getElementById('swb-dlg-unit').textContent = unit || '';
-      document.getElementById('swb-dlg-slider-row').style.display = 'none';
+      $g('swb-dlg-cancel').onclick = () => closeDlg(true);   // hộp Finish có thể đã đổi nút này
+      $g('swb-dlg-hd').textContent = title || 'Value';
+      $g('swb-dlg-lbl').textContent = label || 'Value:';
+      $g('swb-dlg-unit').textContent = unit || '';
+      $g('swb-dlg-slider-row').style.display = 'none';
       const chk = document.getElementById('swb-dlg-chk');
       chk.parentElement.style.display = checkLabel ? '' : 'none';
       if (checkLabel) { chk.nextElementSibling.textContent = checkLabel; chk.checked = !!checked; }
@@ -520,21 +523,21 @@
       });
     };
     bindDimOk();
-    document.getElementById('swb-dlg-cancel').onclick = () => closeDlg(true);
+    $g('swb-dlg-cancel').onclick = () => closeDlg(true);
 
     const solve = (pin = null) => {
       const res = global.SketchSolver.solve(model, pin);
       vp.solverStatus = res.status; vp.conflictingIds = new Set(res.conflictingIds);
-      const box = document.getElementById('swb-solver-box');
+      const box = $g('swb-solver-box');
       box.className = `swb-solver ${res.status}`;
-      document.getElementById('swb-solver-msg').textContent = res.status === 'fully' ? 'Fully constrained' : `Under-constrained (${res.dof} DoFs)`;
+      $g('swb-solver-msg').textContent = res.status === 'fully' ? 'Fully constrained' : `Under-constrained (${res.dof} DoFs)`;
       return res;
     };
     solveFn = solve;
 
     const updateUI = () => {
-      document.getElementById('swb-cnt-c').textContent = model.constraints.length;
-      document.getElementById('swb-cnt-e').textContent = model.geometries.length;
+      $g('swb-cnt-c').textContent = model.constraints.length;
+      $g('swb-cnt-e').textContent = model.geometries.length;
       const lc = document.getElementById('swb-list-c'), le = document.getElementById('swb-list-e');
       lc.innerHTML = ''; le.innerHTML = '';
       for (const c of model.constraints) {
@@ -572,7 +575,7 @@
         return best;
       },
       isConstruction: () => constructionMode,
-      autoConst: () => document.getElementById('swb-auto').checked,
+      autoConst: () => $g('swb-auto').checked,
       isShiftLock: () => !!(bridge.isShiftLock && bridge.isShiftLock()),
       syncCtxBar: () => bridge.syncCtxBar?.(),
       opts,
@@ -728,7 +731,7 @@
         applyConstraintSwb(tp);
         return;
       }
-      if (e.target.closest('#swb-btn-const')) { constructionMode = !constructionMode; document.getElementById('swb-btn-const').classList.toggle('const-on', constructionMode); }
+      if (e.target.closest('#swb-btn-const')) { constructionMode = !constructionMode; $g('swb-btn-const').classList.toggle('const-on', constructionMode); }
       if (e.target.closest('#swb-finish')) finishToPcb(e);
       if (e.target.closest('#swb-exit')) exitSketch();
     });
@@ -767,7 +770,7 @@
       else if (k === 'c') { e.stopImmediatePropagation(); setSwbTool('chamfer'); }
       else if (k === 'r') { e.stopImmediatePropagation(); setSwbTool('rectangle'); }
       else if (k === 'g') { e.stopImmediatePropagation(); setSwbTool('polygon'); }
-      else if (k === 'n') { e.stopImmediatePropagation(); document.getElementById('swb-btn-const').click(); }
+      else if (k === 'n') { e.stopImmediatePropagation(); $g('swb-btn-const').click(); }
       else if (k === 'x') { e.stopImmediatePropagation(); setSwbTool('point'); }
       else if (e.key === 'Delete' || e.key === 'Backspace') {
         e.stopImmediatePropagation();
@@ -883,7 +886,7 @@
                 ctxMenu.style.left = `${e.clientX + 4}px`;
                 ctxMenu.style.top = `${e.clientY + 4}px`;
                 ctxMenu.style.display = 'block';
-                document.getElementById('swb-del-joint').onclick = () => {
+                $g('swb-del-joint').onclick = () => {
                   ctxMenu.style.display = 'none';
                   model.pushHistory();
                   const r = global.SketchOps.removeJointPoint(model, gid, pos);
@@ -918,22 +921,22 @@
 
   function openValuePopupImpl(cx, cy) {
     const dlg = document.getElementById('swb-dlg');
-    document.getElementById('swb-dlg-hd').textContent = 'Trace width';
-    document.getElementById('swb-dlg-lbl').textContent = 'Width:';
-    document.getElementById('swb-dlg-unit').textContent = 'mm';
-    document.getElementById('swb-dlg-slider-row').style.display = 'flex';
-    document.getElementById('swb-dlg-rng').value = '0.8';
-    document.getElementById('swb-dlg-chk').parentElement.style.display = 'none';
+    $g('swb-dlg-hd').textContent = 'Trace width';
+    $g('swb-dlg-lbl').textContent = 'Width:';
+    $g('swb-dlg-unit').textContent = 'mm';
+    $g('swb-dlg-slider-row').style.display = 'flex';
+    $g('swb-dlg-rng').value = '0.8';
+    $g('swb-dlg-chk').parentElement.style.display = 'none';
     const outRow = document.getElementById('swb-dlg-out'), solidChk = document.getElementById('swb-dlg-solid');
     outRow.style.display = 'flex';
     outRow.querySelector('input[name="swb-out"][value="cu"]').checked = true; solidChk.checked = false;   // mỗi lần mở: mặc định Dây đồng
     const outMode = () => (outRow.querySelector('input[name="swb-out"]:checked') || {}).value || 'cu';
     const cancelBtn = document.getElementById('swb-dlg-cancel');
-    const wRows = [document.getElementById('swb-dlg-slider-row'), document.getElementById('swb-dlg-lbl').parentElement];
+    const wRows = [document.getElementById('swb-dlg-slider-row'), $g('swb-dlg-lbl').parentElement];
     const syncOut = () => {
       const m = outMode(); solidChk.disabled = m !== 'paint'; if (solidChk.disabled) solidChk.checked = false;
       wRows.forEach((r) => { r.style.display = m === 'saw' ? 'none' : 'flex'; });   // Saw: không có độ rộng
-      document.getElementById('swb-dlg-hd').textContent = m === 'saw' ? 'Saw board' : 'Trace width';
+      $g('swb-dlg-hd').textContent = m === 'saw' ? 'Saw board' : 'Trace width';
     };
     outRow.querySelectorAll('input[name="swb-out"]').forEach((r) => { r.onchange = syncOut; });
     syncOut();
@@ -1040,7 +1043,7 @@
       bridge.setTool('sel');
       (async () => { for (const pts of sawQ) await bridge.saw(pts); })();   // cưa lần lượt từng nét
     };
-    document.getElementById('swb-dlg-ok').onclick = commit;
+    $g('swb-dlg-ok').onclick = commit;
     cancelBtn.onclick = closeFinish;
   }
 

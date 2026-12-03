@@ -264,7 +264,10 @@
     z-index: 80 !important;
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important; /* 1 hàng, vuốt ngang: không che nửa bản vẽ */
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
     align-items: center !important;
     gap: 5px !important;
     height: auto !important;

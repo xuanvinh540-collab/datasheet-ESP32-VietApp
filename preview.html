@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Device Simulator · Pindexio Full Web</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #090d14;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      flex: none;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #141b27;
+      border-bottom: 1px solid #232d3f;
+      z-index: 1000;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 700;
+      color: #00aeef;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: #1f2b3e;
+      color: #cbd5e1;
+      border: 1px solid #33435c;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #00aeef; border-color: #00aeef; color: #fff; }
+    .btn.active { background: #00aeef; border-color: #00aeef; color: #fff; }
+    
+    .viewport-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: radial-gradient(circle at center, #111827 0%, #06090e 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .device-container {
+      position: relative;
+      background: #000;
+      box-shadow: 0 0 0 4px #262c36, 0 0 0 7px #12161f, 0 25px 60px rgba(0,0,0,0.85);
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .device-container.landscape {
+      width: 1560px;
+      height: 720px;
+      border-radius: 46px;
+    }
+    .device-container.portrait {
+      width: 520px;
+      height: 960px;
+      border-radius: 52px;
+    }
+    .device-container.desktop {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+      border: 0;
+    }
+
+    .island {
+      position: absolute;
+      background: #000;
+      z-index: 999;
+      pointer-events: none;
+      transition: all 0.25s;
+    }
+    .landscape .island {
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 110px;
+      border-radius: 20px;
+      display: block;
+    }
+    .portrait .island {
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 32px;
+      border-radius: 20px;
+      display: block;
+    }
+    .desktop .island {
+      display: none;
+    }
+
+    .frame-wrap {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #041e42;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>📱 Simulator &amp; Desktop Inspector</span>
+      <span class="badge" id="resBadge">1560 × 720 px (iPhone Landscape)</span>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btnLandscape" onclick="setMode('landscape')">🔄 Xoay Ngang Max</button>
+      <button class="btn" id="btnPortrait" onclick="setMode('portrait')">📱 Xoay Dọc Max</button>
+      <button class="btn" id="btnDesktop" onclick="setMode('desktop')">💻 Desktop PC 100%</button>
+      <button class="btn" onclick="toggleFullScreen()">⛶ Toàn màn hình</button>
+      <button class="btn" onclick="reloadFrame()">🔁 Tải lại</button>
+    </div>
+  </header>
+
+  <div class="viewport-area" id="vpArea">
+    <div class="device-container landscape" id="device">
+      <div class="island"></div>
+      <div class="frame-wrap">
+        <iframe id="appFrame" src="/?v=1794384372#pcblab"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setMode(mode) {
+      const dev = document.getElementById('device');
+      const vp = document.getElementById('vpArea');
+      const btnL = document.getElementById('btnLandscape');
+      const btnP = document.getElementById('btnPortrait');
+      const btnD = document.getElementById('btnDesktop');
+      const badge = document.getElementById('resBadge');
+      
+      btnL.classList.remove('active');
+      btnP.classList.remove('active');
+      btnD.classList.remove('active');
+
+      if (mode === 'landscape') {
+        dev.className = 'device-container landscape';
+        vp.style.padding = '10px';
+        btnL.classList.add('active');
+        badge.textContent = '1560 × 720 px (iPhone Landscape)';
+      } else if (mode === 'portrait') {
+        dev.className = 'device-container portrait';
+        vp.style.padding = '10px';
+        btnP.classList.add('active');
+        badge.textContent = '520 × 960 px (iPhone Portrait)';
+      } else if (mode === 'desktop') {
+        dev.className = 'device-container desktop';
+        vp.style.padding = '0';
+        btnD.classList.add('active');
+        badge.textContent = window.innerWidth + ' × ' + (window.innerHeight - 52) + ' px (Full PC Desktop)';
+      }
+    }
+
+    function reloadFrame() {
+      const frame = document.getElementById('appFrame');
+      frame.src = frame.src;
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>

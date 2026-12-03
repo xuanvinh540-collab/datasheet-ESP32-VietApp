@@ -2,7 +2,7 @@
    Bỏ dòng <script> trong index.html để về như cũ. */
 (function () {
   const M = {
-    plUndo: ["Hoàn", "Undo"], plRedo: ["Làm lại", "Redo"], plFlip: ["Lật", "Flip"], plRats: ["Dây bay", "Ratsnest"], plRatEdit: ["Edit", "Edit"],
+    plUndo: ["Hoàn", "Undo"], plRedo: ["Làm lại", "Redo"], plFlip: ["Lật", "Flip"], plRats: ["Dây bay", "Ratsnest"], plRatEdit: ["Nối chân", "Link"],
     plSnap: ["Snap", "Snap"], plWidth: ["Rộng", "Width"], plZin: ["Phóng", "Zoom +"], plZout: ["Thu", "Zoom −"], plFit: ["Vừa", "Fit"],
     plArr: ["Xếp", "Arrange"], plFitBoard: ["Co bo", "Fit bd"], plReset: ["Mới", "Reset"], plTms: ["Thước", "Ruler"], plTcs: ["Dim", "Dim"],
     plCheck: ["Kiểm", "Check"], plFull: ["Tràn", "Full"], plLay: ["Bố cục", "Layout"], plLayFlip: ["Đổi bên", "Swap"]

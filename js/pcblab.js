@@ -3048,7 +3048,7 @@
   function finishRoute(end, hit) {   // hit: đầu cuối chạm chân / lỗ / đường (không cần lỗ mới)
     const r = ui.route, last = r.pts[r.pts.length - 1], pts = [...r.pts, ...posture(last, end)];
     const clean = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
-    if (r.free >= 1 && !hit && !holeOK(end[0], end[1], r.net, pads())) { delete r.pendJoin; return toast(L("Đầu dây quá sát chân hoặc đường khác – không đặt lỗ được ở đây.", "Wire end too close to a pin or another trace – can't put a hole here.")); }
+    if (r.free >= 1 && !hit && !holeOK(end[0], end[1], r.net, pads(), true)) { delete r.pendJoin; return toast(L("Đầu dây quá sát chân hoặc đường khác – không đặt lỗ được ở đây.", "Wire end too close to a pin or another trace – can't put a hole here.")); }
     if (clean.length >= 2) {
       checkpoint(); let net = r.net;
       if (r.pendJoin) { adopt(...r.pendJoin); if (net === r.pendJoin[0]) net = r.pendJoin[1]; }
@@ -3134,7 +3134,7 @@
     J.picks.push(pr); if (J.picks.length < 2) return drawJump();
     let [a, b] = J.picks; if (a.s > b.s) [a, b] = [b, a];
     const P = pads(), why = Math.hypot(a.q[0] - b.q[0], a.q[1] - b.q[1]) < JP_MIN ? L("Hai điểm cắt phải cách nhau ít nhất 5,08 mm (2 ô).", "The two cut points must be at least 5.08 mm (2 grid steps) apart.")
-      : !holeOK(a.q[0], a.q[1], t.net, P) || !holeOK(b.q[0], b.q[1], t.net, P) ? L("Chỗ cắt quá sát chân linh kiện hoặc đường khác – chọn chỗ thoáng hơn.", "Cut point too close to a pin or another trace – pick a clearer spot.")
+      : !holeOK(a.q[0], a.q[1], t.net, P, true) || !holeOK(b.q[0], b.q[1], t.net, P, true) ? L("Chỗ cắt quá sát chân linh kiện hoặc đường khác – chọn chỗ thoáng hơn.", "Cut point too close to a pin or another trace – pick a clearer spot.")
         : !S.jIns && !lineOK(a.q, b.q, t.net, P) ? L("Dây nhảy sẽ đè lên chân linh kiện khác mạng – chọn chỗ khác.", "The jumper would pass over a pin of another net – pick another spot.") : "";
     if (why) { J.picks.pop(); drawJump(); return toast(why); }
     checkpoint();
@@ -3522,7 +3522,7 @@
     startRoute(J.net, b); toast(L("Đã đặt dây nhảy – vẽ tiếp đường đồng từ lỗ thứ 2.", "Jumper placed – keep drawing copper from the 2nd hole.") + warnTail);
   }
   /* ---------- công cụ kiểu bút chì: Chọn · Line · Bút dây nhảy · Trim · Fillet (F) · Chamfer (C) ---------- */
-  const TOOLS = () => ({ rat: [L("Sửa dây bay", "Edit ratsnest"), L("Bấm chân 1 → chân 2 để thêm dây bay; bấm sợi dây bay để gỡ; Esc để thoát", "Click pin 1 → pin 2 to add ratsnest; click a ratsnest line to remove; Esc to exit")], sel: [L("Chọn", "Select"), L("Kéo linh kiện, chọn đường, kéo nền để di chuyển (Esc)", "Drag parts, select traces, drag the background to pan (Esc)")],
+  const TOOLS = () => ({ rat: [L("Nối / tách chân", "Link / unlink pins"), L("Bấm chân 1 → chân 2 để nối (xanh: được, cam: hỏi, đỏ: không cho); bấm sợi dây bay để tách chân ở đầu gần nhất; Esc thoát", "Click pin 1 → pin 2 to link (green: ok, orange: asks, red: blocked); click a ratsnest line to unlink the nearest pin; Esc to exit")], sel: [L("Chọn", "Select"), L("Kéo linh kiện, chọn đường, kéo nền để di chuyển (Esc)", "Drag parts, select traces, drag the background to pan (Esc)")],
     cu: ["Route", L("Vẽ dây đồng trực tiếp: bấm bất kỳ đâu → bấm các góc → bấm chân / đường để nối, chuột phải / Enter để dừng (L)", "Direct copper route: click anywhere → click corners → click a pin / trace to connect, right-click / Enter to stop (L)")],
     sk: ["Sketch Route", L("Vẽ đường mạch tham số bằng Sketch (ràng buộc kích thước, góc, điểm)", "Parametric trace routing with Sketch constraints (dimensions, angles, snap)")],
     jw: [STUDIO ? "Jumper pad" : L("Bút dây nhảy", "Jumper pen"), L("Bấm X → các điểm A, B… (tự tạo lỗ) → chân đích Y; chuột phải để dừng. Sau đó đổi nét thành đồng hoặc tô bằng Pen (J)", "Click X → points A, B… (holes added) → target pin Y; right-click stops. Then convert to copper or trace over with the Pen (J)")],
@@ -4659,24 +4659,78 @@
     }
     return best;
   }
+  /* ---------- Nối / tách chân (nút Edit dây bay) ----------
+     App không lưu dây bay: dây bay chỉ là cách vẽ các chân CHUNG MẠNG chưa có đồng nối. Công cụ này vì vậy sửa MẠNG CỦA CHÂN:
+     - Nối chân A → chân B: B (hoặc chân linh kiện khi nối vào board) vào mạng của bên kia. Chỉ chuyển ĐÚNG chân đó, không đổi tên cả mạng
+       (không gộp 2 mạng thật → không chập IO4 với IO5, không biến tín hiệu thành GND). Mạng tạm (~n / SWB_n) thì gộp được.
+     - Gợi ý đỏ = không cho nối; cam = hỏi trước; xanh = nối luôn. Áp cho mọi cặp chân (module ↔ board và module ↔ module).
+     - Bấm sợi dây bay: tách chân ở đầu gần chỗ bấm khỏi mạng (đánh dấu "tự tách" để app không tự gán lại).
+     - Chân bị chuyển / tách mà đang có đường đồng / dây nhảy chạm vào: hỏi, đồng ý thì gỡ các đường đó (tránh đồng mang mạng cũ). */
+  const pinRole = x => { const f = FP[x.c.fp], p = f && f.pads && f.pads[x.i]; return p && p.role && p.role !== "n" && (!f.mine || p.conf >= .5) ? p.role : null; };
+  const hostNetOf = x => {
+    if (!isHost(x.c)) return null;
+    if (x.net) return x.net;
+    const H = hostInfo();
+    if (H.alias) for (const k in H.alias) if (H.alias[k] === x.name) return k;
+    return x.name;
+  };
+  const pinNet = x => isHost(x.c) ? hostNetOf(x) : ((x.c.nets && x.c.nets[x.name]) || null);
+  const realNet = n => !!n && !isFree(n);
+  function linkHint(a, b) {
+    const ok = msg => ({ lvl: "ok", color: "#22c55e", msg }), red = msg => ({ lvl: "red", color: "#ef4444", msg });
+    if (isHost(a.c) && isHost(b.c)) return red(L("Hai chân của board chủ: không nối được", "Two host-board pins: cannot link"));
+    if (a.c === b.c) return red(L("Cùng một linh kiện", "Same part"));
+    const na = pinNet(a), nb = pinNet(b);
+    if (na && nb && na === nb) return ok(L("Đã cùng mạng " + na, "Already on net " + na));
+    if (isHost(b.c)) return ratPinHint(a, b);
+    if (isHost(a.c)) return ratPinHint(b, a);
+    // module ↔ module: nguồn phải khớp nguồn, chân nguồn không nối vào chân tín hiệu
+    const PWN = { g: "GND", 3: "3V3", 5: "5V" }, ra = pinRole(a), rb = pinRole(b);
+    const pa = PWN[ra] || (PWR.has(na) ? na : null), pb = PWN[rb] || (PWR.has(nb) ? nb : null);
+    if (pa && pb && pa !== pb) return red(L(`Sai nguồn: ${pa} với ${pb}`, `Power mismatch: ${pa} with ${pb}`));
+    if ((pa && !pb && rb && rb !== "n" && b.c.fp !== "R") || (pb && !pa && ra && ra !== "n" && a.c.fp !== "R")) return red(L("Chân nguồn nối vào chân tín hiệu", "Power pin to a signal pin"));
+    return ok(L("Nối được", "Can link"));
+  }
+  // đường đồng / dây nhảy đang chạm chân x (cùng mạng cũ): sẽ phải gỡ khi chân đổi mạng
+  const copperAt = (x, net) => {
+    const r = (x.r || PAD_R) + .05, hit = e => Math.hypot(e[0] - x.x, e[1] - x.y) < r;
+    return { traces: S.traces.filter(t => t.net === net && (hit(t.pts[0]) || hit(t.pts[t.pts.length - 1]))), jumpers: S.jumpers.filter(j => j.net === net && (hit(j.a) || hit(j.b))) };
+  };
+  const setPinNet = (x, net) => {
+    if (isHost(x.c)) return false;
+    const f = FP[x.c.fp], k0 = f && f.pads && f.pads[x.i] ? f.pads[x.i].name : x.name, k1 = x.name;
+    x.c.nets = x.c.nets || {};
+    if (k0 !== k1 && x.c.nets[k0] !== undefined) delete x.c.nets[k0];
+    if (net) { x.c.nets[k1] = net; if (x.c.unwired) { delete x.c.unwired[k1]; if (!Object.keys(x.c.unwired).length) delete x.c.unwired; } }
+    else { delete x.c.nets[k1]; (x.c.unwired = x.c.unwired || {})[k1] = 1; }   // tự tách: app không tự gán lại chân này
+    return true;
+  };
+  // hỏi khi chân sắp đổi mạng mà còn đồng chạm vào; trả về danh sách cần gỡ (rỗng = không có), null = người dùng huỷ
+  async function askCopper(x, oldNet, verb) {
+    if (!oldNet) return { traces: [], jumpers: [] };
+    const cu = copperAt(x, oldNet), n = cu.traces.length + cu.jumpers.length;
+    if (!n) return cu;
+    const ok = await confirmBox(L(`${x.c.id}.${x.name} đang có ${n} đường đồng / dây nhảy (mạng ${oldNet}) chạm vào. ${verb} sẽ gỡ các đường này.`, `${x.c.id}.${x.name} has ${n} traces / jumpers (net ${oldNet}) touching it. ${verb} removes them.`), { title: L("Gỡ đường đồng?", "Remove traces?"), ok: L("Gỡ và tiếp tục", "Remove and continue") });
+    return ok ? cu : null;
+  }
+  const dropCopper = cu => { if (!cu) return; S.traces = S.traces.filter(t => !cu.traces.includes(t)); S.jumpers = S.jumpers.filter(j => !cu.jumpers.includes(j)); };
   function drawRatEdit(p) {
     LY.tmp.innerHTML = "";
     const pd0 = padAt(p), pd = (pd0 && !pd0.jw && !pd0.hole) ? pd0 : null;
     if (ui.rat && ui.rat.a) {
       const a = ui.rat.a, b = pd ? [pd.x, pd.y] : [p.x, p.y];
-      const srcIsHost = isHost(a.c);
-      for (const q of pads()) {
-        if (q.jw || q.hole || q === a || q.c === a.c) continue;
-        const needsR0 = (a.c.fp === "hcsr04" && /^ECHO$/i.test(a.name) && !hostInfo().v5) || (a.c.fp === "led" && a.name === "A");
-        if (srcIsHost ? isHost(q.c) : (!isHost(q.c) && !(needsR0 && q.c.fp === "R"))) continue;
-        const rh = srcIsHost ? ratPinHint(q, a) : ratPinHint(a, q);
-        el("circle", { cx: q.x, cy: q.y, r: (q.r || PAD_R) + 0.42, fill: "none", stroke: rh.color, "stroke-width": 0.36, opacity: 0.9 }, LY.tmp);
+      for (const q of pads()) {   // gợi ý màu cho MỌI chân nối được (module ↔ board, module ↔ module)
+        if (q.jw || q.hole || q.c === a.c) continue;
+        if (isHost(a.c) && isHost(q.c)) continue;
+        const rh = linkHint(a, q);
+        el("circle", { cx: q.x, cy: q.y, r: (q.r || PAD_R) + 0.42, fill: "none", stroke: rh.color, "stroke-width": 0.36, opacity: rh.lvl === "red" ? 0.45 : 0.9 }, LY.tmp);
       }
       el("circle", { cx: a.x, cy: a.y, r: (a.r || PAD_R) + 0.55, fill: "none", stroke: "#38bdf8", "stroke-width": 0.45 }, LY.tmp);
       el("line", { x1: a.x, y1: a.y, x2: b[0], y2: b[1], stroke: "#38bdf8", "stroke-width": 0.4, "stroke-dasharray": "1.6 1" }, LY.tmp);
       if (pd && pd !== a) {
-        const rh = srcIsHost ? ratPinHint(pd, a) : ratPinHint(a, pd);
+        const rh = linkHint(a, pd);
         el("circle", { cx: pd.x, cy: pd.y, r: (pd.r || PAD_R) + 0.65, fill: "none", stroke: rh.color, "stroke-width": 0.55 }, LY.tmp);
+        $("#plHint").textContent = (rh.lvl === "red" ? "⛔ " : rh.lvl === "warn" ? "⚠ " : "✓ ") + rh.msg;
       }
       return;
     }
@@ -4684,58 +4738,62 @@
       el("circle", { cx: pd.x, cy: pd.y, r: (pd.r || PAD_R) + 0.55, fill: "none", stroke: "#38bdf8", "stroke-width": 0.45 }, LY.tmp);
     } else {
       const rt = ratAt(p);
-      if (rt) el("line", { x1: rt.a.x, y1: rt.a.y, x2: rt.b.x, y2: rt.b.y, stroke: "#ef4444", "stroke-width": 0.55 }, LY.tmp);
+      if (rt) {
+        el("line", { x1: rt.a.x, y1: rt.a.y, x2: rt.b.x, y2: rt.b.y, stroke: "#ef4444", "stroke-width": 0.55 }, LY.tmp);
+        const v = ratVictim(rt, p); if (v) el("circle", { cx: v.x, cy: v.y, r: (v.r || PAD_R) + 0.55, fill: "none", stroke: "#ef4444", "stroke-width": 0.45 }, LY.tmp);   // chân sẽ bị tách
+      }
     }
   }
-  function ratDown(p) {
+  // bấm vào dây bay: tách chân ở đầu gần chỗ bấm (không tách chân board chủ)
+  const ratVictim = (rt, p) => {
+    const dA = Math.hypot(p.x - rt.a.x, p.y - rt.a.y), dB = Math.hypot(p.x - rt.b.x, p.y - rt.b.y);
+    return isHost(rt.a.c) ? (isHost(rt.b.c) ? null : rt.b) : isHost(rt.b.c) ? rt.a : (dB <= dA ? rt.b : rt.a);
+  };
+  async function ratDown(p) {
     const pd0 = padAt(p), pd = (pd0 && !pd0.jw && !pd0.hole) ? pd0 : null;
-    const pinKey = x => { const f = FP[x.c.fp]; return (f && f.pads && f.pads[x.i] ? f.pads[x.i].name : x.name); };
-    const setPinNet = (x, net) => {
-      if (isHost(x.c)) return false;
-      x.c.nets = x.c.nets || {};
-      const k1 = x.name, k0 = pinKey(x);
-      if (k0 !== k1 && x.c.nets[k0] !== undefined) delete x.c.nets[k0];
-      if (net) x.c.nets[k1] = net; else delete x.c.nets[k1];
-      return true;
-    };
+    const done = () => { ui.rat = null; LY.tmp.innerHTML = ""; $("#plHint").textContent = TOOLS().rat[1]; };
     if (ui.rat && ui.rat.a) {
       const a = ui.rat.a;
-      if (!pd || (pd.c === a.c && pd.i === a.i)) { ui.rat = null; LY.tmp.innerHTML = ""; return; }
-      if (a.net && pd.net && a.net === pd.net) { ui.rat = null; LY.tmp.innerHTML = ""; return toast(L("Hai chân này đã chung mạng " + a.net, "Both pins are already on net " + a.net)); }
+      if (!pd || (pd.c === a.c && pd.i === a.i)) return done();
+      const h = linkHint(a, pd), na = pinNet(a), nb = pinNet(pd);
+      if (na && nb && na === nb) { done(); return toast(L("Hai chân này đã cùng mạng " + na, "Both pins are already on net " + na)); }
+      if (h.lvl === "red") { done(); return toast(L("Không nối: ", "Not linked: ") + h.msg); }
+      // chân nào đổi mạng: nối vào board → chân linh kiện; mạng tạm → nhận mạng thật; còn lại → chân bấm sau (B) theo mạng của A
+      let mover = pd, net = na;
+      if (isHost(pd.c)) { mover = a; net = nb; }
+      else if (isHost(a.c)) { mover = pd; net = na; }
+      else if (!realNet(na) && realNet(nb)) { mover = a; net = nb; }
+      const oldNet = pinNet(mover), freeMerge = !!oldNet && isFree(oldNet) && !!net;
+      const moving = realNet(oldNet) && oldNet !== net;   // chân đang thuộc mạng thật khác: CHUYỂN chân (không gộp mạng)
+      if (h.lvl === "warn" || moving) {
+        const msg = (h.lvl === "warn" ? h.msg + ". " : "") + (moving ? L(`${mover.c.id}.${mover.name} sẽ chuyển từ ${oldNet} sang ${net} (các chân khác của ${oldNet} giữ nguyên).`, `${mover.c.id}.${mover.name} moves from ${oldNet} to ${net} (other pins of ${oldNet} stay).`) : "");
+        if (!(await confirmBox(msg, { title: L("Nối chân?", "Link pins?"), ok: L("Nối", "Link") }))) return done();
+      }
+      const cu = moving ? await askCopper(mover, oldNet, L("Chuyển chân", "Moving the pin")) : { traces: [], jumpers: [] };
+      if (cu === null) return done();
       checkpoint();
-      const hostNet = x => {
-        if (!isHost(x.c)) return null;
-        if (x.net) return x.net;
-        const H = hostInfo();
-        if (H.alias) for (const k in H.alias) if (H.alias[k] === x.name) return k;
-        return x.name;
-      };
-      let net = hostNet(a) || (PWR.has(a.net) ? a.net : null) || hostNet(pd) || (PWR.has(pd.net) ? pd.net : null) || a.net || pd.net;
-      if (!net) {
-        const used = usedNets(); let k = 1; while (used.has("N" + k)) k++;
-        net = "N" + k;
-      }
-      const okA = isHost(a.c) || setPinNet(a, net), okB = isHost(pd.c) || setPinNet(pd, net);
-      if (a.net && a.net !== net && !isHost(a.c) && !PWR.has(a.net)) {
-        for (const m of S.comps) if (m.nets) for (const k in m.nets) if (m.nets[k] === a.net) m.nets[k] = net;
-      }
-      if (pd.net && pd.net !== net && !isHost(pd.c) && !PWR.has(pd.net)) {
-        for (const m of S.comps) if (m.nets) for (const k in m.nets) if (m.nets[k] === pd.net) m.nets[k] = net;
-      }
-      ui.rat = null; LY.tmp.innerHTML = ""; render(); panel();
-      if (okA || okB) toast(L(`Đã nối dây bay: ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`, `Added ratsnest: ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`));
-      return;
+      if (!net) { const used = usedNets(); let k = 1; while (used.has("N" + k)) k++; net = "N" + k; }
+      if (freeMerge) renameNet(oldNet, net);   // mạng tạm (dây vẽ tự do) → gộp cả đồng của nó vào mạng thật
+      for (const x of [a, pd]) { const cur = pinNet(x); if (!isHost(x.c) && cur && isFree(cur) && cur !== net) renameNet(cur, net); }
+      dropCopper(cu);
+      setPinNet(mover, net);
+      if (!isHost(a.c) && !pinNet(a)) setPinNet(a, net);   // A chưa có mạng: nhận luôn mạng chung
+      if (!isHost(pd.c) && !pinNet(pd)) setPinNet(pd, net);
+      done(); render(); panel();
+      return toast(L(`Đã nối ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`, `Linked ${a.c.id}.${a.name} ↔ ${pd.c.id}.${pd.name} (${net})`) + (cu.traces.length + cu.jumpers.length ? L(` · gỡ ${cu.traces.length + cu.jumpers.length} đường cũ`, ` · removed ${cu.traces.length + cu.jumpers.length} old traces`) : ""));
     }
     if (pd) { ui.rat = { a: pd }; drawRatEdit(p); return; }
     const rt = ratAt(p);
     if (rt) {
-      const dA = Math.hypot(p.x - rt.a.x, p.y - rt.a.y), dB = Math.hypot(p.x - rt.b.x, p.y - rt.b.y);
-      const victim = isHost(rt.a.c) ? (isHost(rt.b.c) ? null : rt.b) : isHost(rt.b.c) ? rt.a : (dB <= dA ? rt.b : rt.a);
-      if (!victim) return toast(L("Không thể xoá dây nội bộ của board chủ.", "Cannot remove internal host board net."));
-      checkpoint();
-      setPinNet(victim, null);
+      const victim = ratVictim(rt, p);
+      if (!victim) return toast(L("Không tách được chân của board chủ.", "Cannot unlink a host-board pin."));
+      const oldNet = pinNet(victim), cu = await askCopper(victim, oldNet, L("Tách chân", "Unlinking the pin"));
+      if (cu === null) return;
+      const r0 = analyze().rats.length;
+      checkpoint(); dropCopper(cu); setPinNet(victim, null);
       LY.tmp.innerHTML = ""; render(); panel();
-      toast(L(`Đã gỡ dây bay khỏi ${victim.c.id}.${victim.name}`, `Removed ratsnest from ${victim.c.id}.${victim.name}`));
+      const r1 = analyze().rats.length;
+      toast(L(`Đã tách ${victim.c.id}.${victim.name} khỏi ${oldNet}`, `Unlinked ${victim.c.id}.${victim.name} from ${oldNet}`) + L(` · dây bay ${r0} → ${r1}`, ` · ratsnest ${r0} → ${r1}`) + (cu.traces.length + cu.jumpers.length ? L(` · gỡ ${cu.traces.length + cu.jumpers.length} đường`, ` · removed ${cu.traces.length + cu.jumpers.length} traces`) : ""));
     }
   }
   function cancel() { ui.dim = null; if (ui.nb) { ui.nb = null; LY.tmp.innerHTML = ""; } ui.place = null; ui.saw = null; ui.trim = null; ui.meas = null; ui.measList = null; if (ui.tool === "cs" && (!ui.cs || !ui.cs.fixed)) { ui.cs = null; if (LY.cs) LY.cs.innerHTML = ""; } renderCsPop(); ui.mode = "idle"; ui.route = null; ui.jump = null; ui.hole = null; ui.jf = null; ui.weld1 = null; ui.rat = null; ui.drag = null; LY.tmp.innerHTML = ""; svg.classList.remove("routing"); $("#plHint").textContent = ""; if (typeof syncCtxBar === "function") syncCtxBar(); }
@@ -5729,7 +5787,7 @@
       const s = ui.sel; if (!s) return;
       if (s.t === "dim") { checkpoint(); S.dims = (S.dims || []).filter(d => d.id !== s.id); ui.sel = null; ui.dimBad = null; save(); render(); return; }
       if (s.t === "cs") return cmd.deleteConstructLine();
-      const isSinglePad = c => !!(c && FP[c.fp] && FP[c.fp].pins && FP[c.fp].pins.length === 1 && !FP[c.fp].mount);
+      const isSinglePad = c => !!(c && FP[c.fp] && !FP[c.fp].mount && new Set((FP[c.fp].pads || []).map(p => p.name)).size === 1);
       if (s.t === "m" && ui.ms) { const m = ui.ms; checkpoint(); let nets = [], hasReal = false; for (const id of m.c) { const c = S.comps.find(x => x.id === id); if (!isSinglePad(c)) { hasReal = true; nets = nets.concat(unwire(id)); } } S.comps = S.comps.filter(c => !m.c.includes(c.id)); S.traces = S.traces.filter(t => !m.t.includes(t.id)); S.jumpers = S.jumpers.filter(j => !m.j.includes(j.id)); S.art = (S.art || []).filter(a => !m.a.includes(a.id)); gcHoles(); if (hasReal) prune(); const n = m.t.length + m.j.length + m.c.length + m.a.length; ui.sel = null; ui.ms = null; ui.hlNet = null; render(); toast(L(`Đã xoá ${n} đối tượng.`, `Deleted ${n} objects.`)); if (hasReal) afterParts([], nets); return; }
       if (s.t === "a") { checkpoint(); S.art = (S.art || []).filter(x => x.id !== s.id); ui.sel = null; render(); return; }
       if (s.t === "j") { checkpoint(); S.jumpers = S.jumpers.filter(j => j.id !== s.id); gcHoles(); ui.sel = null; ui.hlNet = null; render(); }
@@ -6425,6 +6483,7 @@
       && (!a.txt || (typeof a.txt.s === "string" && a.txt.s.length <= 40 && ["x", "y", "h", "p0x", "p0y", "pvx", "pvy"].every(k => num(a.txt[k])))) && (a.ang === undefined || num(a.ang));
     if (d.art !== undefined && (!Array.isArray(d.art) || d.art.length > 400 || !d.art.every(okArt))) return L("Hình vẽ trong file không hợp lệ.", "The file contains an invalid drawing.");
     for (const j of d.jumpers) if (!j || !pt(j.a) || !pt(j.b)) return L("Có dây nhảy không hợp lệ trong file.", "The file contains an invalid jumper.");
+    if (SITE && window.BOARDS && d.mcu && !BOARDS.some(b => b.id === d.mcu)) { const k = String(d.mcu).toLowerCase().replace(/[^a-z0-9]/g, ""), m = BOARDS.filter(b => b.id.replace(/-/g, "").includes(k) || String(b.name || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(k)); const seg = BOARDS.map(b => ({ b, i: b.id.split("-").indexOf(k) })).filter(x => x.i >= 0).sort((x, y) => x.i - y.i); if (k.length >= 2 && m.length === 1) d.mcu = m[0].id; else if (seg.length) d.mcu = seg[0].b.id; }
     if (SITE && window.BOARDS && d.mcu && !BOARDS.some(b => b.id === d.mcu)) return L(`Board "${d.mcu}" của dự án không có trong Pindexio.`, `The project's board "${d.mcu}" is not available in Pindexio.`);
     return null;
   }
@@ -6665,6 +6724,47 @@
 
   /* ---------- Template: mẫu mạch dựng sẵn (file .pdi trong thư mục templates/, danh sách ở templates/index.json) ---------- */
   let TPL = null;
+  // thanh công cụ ngang không đủ chỗ: nút cuối (không mở menu riêng) dồn vào nút "⋯"; bấm mục trong ⋯ = bấm nút gốc
+  (() => {
+    let more = null, pop = null, busy = false;
+    const fitBar = () => {
+      const bar = document.getElementById("plBar"); if (!bar || busy || !bar.getClientRects().length) return; busy = true;
+      try {
+        const all = [...bar.querySelectorAll(":scope > button.tb")].filter(b => b.id && !["plMore", "plExport", "plAuto", "plHelpBtn"].includes(b.id) && !b.hasAttribute("data-popbtn"));   // nút chính (Xuất, Tự đi dây) luôn hiện
+        all.forEach(b => b.classList.remove("pl-ovf"));
+        if (!more) { more = document.createElement("button"); more.type = "button"; more.className = "tb ico"; more.id = "plMore"; more.title = L("Thêm công cụ", "More tools"); more.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'; more.onclick = e => { e.stopPropagation(); togglePop(); }; }
+        if (more.parentNode !== bar) bar.appendChild(more);
+        more.style.display = "none";
+        const hid = [];
+        if (bar.scrollWidth > bar.clientWidth + 1) { more.style.display = ""; for (let i = all.length - 1; i >= 0 && bar.scrollWidth > bar.clientWidth + 1; i--) { all[i].classList.add("pl-ovf"); hid.unshift(all[i]); } }
+        more.hidden = !hid.length; more.style.display = hid.length ? "" : "none"; more._hid = hid;
+      } finally { busy = false; }
+    };
+    const togglePop = () => {
+      if (pop) { pop.remove(); pop = null; return; }
+      pop = document.createElement("div"); pop.className = "pl-pop on"; pop.style.cssText = "position:fixed;z-index:60;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:160px";
+      for (const b of more._hid || []) { const it = document.createElement("button"); it.type = "button"; it.className = "tb"; it.style.cssText = "justify-content:flex-start;gap:8px;width:100%"; it.innerHTML = (b.querySelector("svg") ? b.querySelector("svg").outerHTML : "") + "<span>" + ((b.querySelector("span:not(.sl)") || {}).textContent || b.title || "").split(/ – |: | [(]/)[0] + "</span>"; it.disabled = b.disabled; it.onclick = () => { pop.remove(); pop = null; b.click(); }; pop.appendChild(it); }
+      document.body.appendChild(pop); const r = more.getBoundingClientRect(); pop.style.top = r.bottom + 4 + "px"; pop.style.left = Math.max(4, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 4)) + "px";
+      setTimeout(() => document.addEventListener("pointerdown", function h(e) { if (pop && !pop.contains(e.target)) { pop.remove(); pop = null; } if (!pop) document.removeEventListener("pointerdown", h); }), 0);
+    };
+    const st = document.createElement("style"); st.textContent = "#plBar > .pl-ovf{display:none !important}"; document.head.appendChild(st);
+    window.addEventListener("resize", () => requestAnimationFrame(fitBar)); setInterval(fitBar, 1500); setTimeout(fitBar, 300);
+  })();
+  // bo trống (chỉ có board chủ, chưa có dây): 3 lối bắt đầu ở giữa bản vẽ cho người mới; tự ẩn khi đã có linh kiện
+  setInterval(() => {
+    const st = document.getElementById("plStage"); if (!st || !st.getClientRects().length) return;
+    const empty = !STUDIO && !S.comps.some(c => !isHost(c)) && !S.traces.length && !S.jumpers.length;
+    let box = document.getElementById("plStart");
+    if (!empty) { if (box) box.remove(); return; }
+    if (box) return;
+    box = document.createElement("div"); box.id = "plStart";
+    box.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:90%";
+    const b = (k, t) => `<button type="button" class="pl-wire" data-st="${k}" style="width:auto;margin:0;padding:10px 16px">${t}</button>`;
+    box.innerHTML = b("tpl", L("Mở mạch mẫu", "Open a template")) + (document.getElementById("plWire") ? b("wire", L("Lấy mạch từ Wiring", "Import from Wiring")) : "") + b("add", L("Thêm linh kiện", "Add parts"));
+    box.onclick = e => { const k = e.target.closest("[data-st]")?.dataset.st; if (k === "tpl") templatesDialog(); else if (k === "wire") document.getElementById("plWire")?.click(); else if (k === "add") { const q = document.getElementById("plSearch"); if (q) { q.scrollIntoView({ block: "nearest" }); q.focus(); } } };
+    if (getComputedStyle(st).position === "static") st.style.position = "relative";
+    st.appendChild(box);
+  }, 800);
   async function templatesDialog() {
     const old = ROOT.querySelector("#plTplBox"); if (old) old.remove();
     const d = document.createElement("div"); d.id = "plTplBox"; d.className = "pl-beta"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
@@ -7201,6 +7301,20 @@
       };
     }
     if (sel) {
+      const bNet = $("#plSelNet");
+      if (bNet) bNet.onclick = () => { const ids = S.traces.filter(t => t.net === sel.net).map(t => t.id); ui.sel = { t: "t", id: sel.id, ids }; ui.hlNet = sel.net; render(); };
+      const iW = $("#plTW");
+      if (iW) {
+        const apply = () => {
+          const w = +String(iW.value).replace(",", "."); if (!(w > 0)) return; const v = r3(Math.max(.2, Math.min(5, w)));
+          const ids = ui.sel && ui.sel.ids && ui.sel.ids.length > 1 ? ui.sel.ids : [sel.id], ts = S.traces.filter(t => ids.includes(t.id));
+          if (ts.every(t => Math.abs(traceW(t) - v) < 1e-6)) return;
+          checkpoint(); for (const t of ts) t.w = v;
+          if (!isFree(sel.net) && S.traces.every(t => t.net !== sel.net || ids.includes(t.id))) (S.netW = S.netW || {})[sel.net] = v;   // chọn cả mạng → nhớ cho autoroute
+          analyze(); save(); render();
+        };
+        iW.onchange = apply; iW.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); apply(); } e.stopPropagation(); };
+      }
       const bIns = $("#plTraceToIns");
       if (bIns) bIns.onclick = () => {
         const t = sel; if (!t || !t.pts || t.pts.length < 2) return;
@@ -7270,12 +7384,12 @@
     const k = !ids && ui.sel && ui.sel.k != null && sel.pts[ui.sel.k + 1] ? Math.hypot(sel.pts[ui.sel.k + 1][0] - sel.pts[ui.sel.k][0], sel.pts[ui.sel.k + 1][1] - sel.pts[ui.sel.k][1]) : null;
     const row = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
     return `<div class="box"><h4>${ids ? L(`Chuỗi ${ts.length} đường đang chọn`, `Selected chain of ${ts.length} traces`) : L("Đường đang chọn", "Selected trace")}</h4><table class="tinfo">
-      ${row(L("Mạng", "Net"), `<b>${isFree(sel.net) ? L("(chưa gán mạng)", "(no net)") : attr(sel.net)}</b>`)}
+      ${row(L("Mạng", "Net"), `<b>${isFree(sel.net) ? L("(chưa gán mạng)", "(no net)") : attr(sel.net)}</b>${isFree(sel.net) ? "" : ` <button type="button" class="tb" id="plSelNet" style="height:22px;padding:0 6px;margin-left:4px">${L("Chọn cả mạng", "Select net")}</button>`}`)}
       ${row(L("Nối", "Connects"), ends.length ? ends.map(attr).join(" ↔ ") : L("chưa chạm chân nào", "no pin yet"))}
       ${open ? row(L("Đầu hở", "Open ends"), `<span class="warnc">${open}</span>`) : ""}
       ${row(ids ? L("Tổng dài", "Total length") : L("Độ dài", "Length"), `<b>${mm1(total)}</b>${k != null ? ` · ${L("đoạn chọn", "segment")} ${mm1(k)}` : ""}`)}
       ${row(L("Số đoạn", "Segments"), segs + (ids ? ` · ${ts.length} ${L("đường", "traces")}` : ""))}
-      ${row(L("Độ rộng", "Width"), ws.map(mm1).join(" – "))}
+      ${row(L("Độ rộng", "Width"), `<input id="plTW" list="plTWl" inputmode="decimal" value="${ws.length === 1 ? String(Math.round(ws[0] * 100) / 100).replace(".", L(",", ".")) : ""}" placeholder="${ws.map(mm1).join(" – ")}" style="width:70px"> mm<datalist id="plTWl">${[.3, .4, .5, .6, .8, 1, 1.2, 1.5, 2, 2.5, 3].map(v => `<option value="${String(v).replace(".", L(",", "."))}">`).join("")}</datalist>`)}
       ${row(L("Trạng thái", "State"), ts.every(t => t.lock) ? L("🔒 đã khoá (tự vẽ / đã sửa)", "🔒 locked (hand-drawn / edited)") : ts.some(t => t.lock) ? L("một phần đã khoá", "partly locked") : L("tự động", "auto"))}
       </table>${!ids ? `<button type="button" class="tb" id="plTraceToIns" style="width:100%;justify-content:center;margin-top:8px;height:28px;border-color:rgba(234,179,8,.55);color:#eab308">↪ ${L("Đổi thành dây nhảy có vỏ", "Convert to insulated jumper")}</button>` : ""}</div>`;
   }
@@ -7860,7 +7974,7 @@
     comp: '<rect x="7" y="8.5" width="10" height="7" rx="1.5"/><path d="M2 12h5M17 12h5M10 8.5v7M14 8.5v7"/>', newb: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>', tcs: '<path d="M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/>', check: '<path d="M4 12l5 5L20 6"/>', sch: '<rect x="2" y="3" width="8" height="6" rx="1.2"/><rect x="14" y="3" width="8" height="6" rx="1.2"/><rect x="8" y="15" width="8" height="6" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/>', tsel: '<path d="M6 3l12 9-5.5 1.2L15 20l-2.5 1-2.6-6.6L6 18z"/>', tcu: '<path d="M3 19l7-11 4 6 7-10" stroke-width="3.2"/>', tsk: '<path d="M4 18l5-10 6 4 5-8" stroke-width="1.8"/><circle cx="4" cy="18" r="1.8"/><circle cx="9" cy="8" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="20" cy="4" r="1.8"/>', ttr: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/><path d="M8.1 8.1L12 12"/>', ter: '<path d="M9 20h11"/><path d="M4 15l9-9 6 6-8 8H8z"/><path d="M9 10l6 6"/>', ttf: '<path d="M4 17h11V6"/><path d="M15 17h5M15 6V2" stroke-dasharray="2 2" opacity=".55"/><circle cx="15" cy="17" r="2"/>', ttc: '<path d="M4 18h7l7-7V4"/><path d="M11 18h7v-7" stroke-dasharray="2 2" opacity=".55"/><circle cx="11" cy="18" r="1.7"/><circle cx="18" cy="11" r="1.7"/>', wire: '<path d="M4 19c4-1 3-8 8-8s4-7 8-8"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="3" r="1.6"/>', hole: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', pour: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12l8-8M4 20L20 4M12 20l8-8"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>', jump: '<circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M7 16.2L17 7.8"/>', flip: '<path d="M12 3v18"/><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>', redo: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>', del: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', auto: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/>', scheme: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', clear: '<path d="M4 4l16 16M20 4L4 20"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', rats: '<path d="M4 18L20 6" stroke-dasharray="3 3"/>', ratEdit: '<path d="M4 18L15 7" stroke-dasharray="2.5 2"/><circle cx="4" cy="18" r="1.8"/><circle cx="15" cy="7" r="1.8"/><path d="M14 19l5-5 2 2-5 5-3 1z"/>', zin: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/>', zout: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>', unwire: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>', re: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>', arr: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', fitB: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><path d="M8 8h8v8H8z"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>', full: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>' };
     // chữ dưới icon: 1–2 từ; tên đầy đủ + giải thích nằm ở title (rê chuột)
     const SHORT = { plSnap: "Snap", plWidth: L("Độ rộng", "Width"), plTjw: STUDIO ? "Jumper pad" : L("Dây nhảy", "Jumper"), plTcs: L("Dim", "Dim"), plAuto: "AutoRoute", plUnwire: L("Gỡ dây", "Unwire"), plClear: L("Xoá hết", "Clear"), plZin: L("Phóng", "Zoom +"), plZout: L("Thu", "Zoom −"),
-      plRatEdit: "Edit", plFit: L("Vừa", "Fit"), plFlip: L("Lật", "Flip"), plUndo: L("Hoàn tác", "Undo"), plRedo: L("Làm lại", "Redo"), plArr: L("Sắp xếp", "Arrange"), plReset: L("Làm mới", "Reset"), plPour: L("Mass", "Pour") };
+      plRatEdit: L("Nối chân", "Link"), plFit: L("Vừa", "Fit"), plFlip: L("Lật", "Flip"), plUndo: L("Hoàn tác", "Undo"), plRedo: L("Làm lại", "Redo"), plArr: L("Sắp xếp", "Arrange"), plReset: L("Làm mới", "Reset"), plPour: L("Phủ đồng", "Pour") };
     const b = (id, i, t, tip, ico) => `<button type="button" class="tb${ico ? " ico" : ""}" id="${id}" title="${!t || !tip || tip.startsWith(t) ? tip || t : t + " – " + tip}"><svg viewBox="0 0 24 24">${ic[i]}</svg><span>${SHORT[id] || t}</span></button>`;
     const sep = '<span class="sep"></span>';
     // trong Pindexio: cùng nhóm chế độ với tab Wiring (Nối dây | Breadboard | Mạch in PCB) để chuyển qua lại 1 chạm
@@ -7882,7 +7996,7 @@
     // Fill / Chamfer không nằm trên thanh dọc: nút ◂ cạnh Pen mở menu xổ bên trái (thu / mở, nhớ trạng thái)
     const WELD = ["tr", "tf", "tc", "ex"];
     const DIMB = b("plTcs", "tcs", L("Dim", "Dim"), TOOLS().cs[1]).replace("<button ", '<button data-tool="cs" ');
-    $("#plVbar").innerHTML = (STUDIO ? b("plNewBoard", "newb", L("Tạo PCB", "New PCB"), L("Tạo hình & kích thước bo PCB (Chữ nhật / Tròn / Đa giác)", "Create PCB shape & size (Rect / Circle / Polygon)")) : "") + (STUDIO ? "" : b("plAuto", "auto", "AutoRoute", L("AutoRoute: bấm để tự đi dây ngay và mở bảng chọn kiểu (Vuông góc / Kiểu 45° / Ngắn nhất), độ thoáng, độ rộng dây. Phím A = đi dây ngay.", "AutoRoute: click to route immediately and open options (90° / 45° / Shortest, spacing, width). A = route now."))) + `<div class="pl-tools">${Object.entries(TOOLS()).filter(([k]) => ![...WELD, "ms", "cs", "sk", "rat", "pt"].includes(k) || k === "tr").map(([k, [t, tip]]) => (k === "tr" ? (true ? b("plTcomp", "comp", "Pin comps", L("Pin comps: cặp 2 chân (SMD / chân cắm) theo kích thước chuẩn hoặc tuỳ chỉnh. Đặt lên đường đồng để tự cắt và nối", "Pin comps: 2-pin pad pair (SMD / through-hole) at standard or custom sizes. Drop on a trace to splice in")) : "") + b("plTph", "ph", "Pin / Pad", L("Pin / Pad: chọn số chân, bước chân, đường kính, tròn/vuông, xoay, SMD rồi click đặt lên bo", "Pin / Pad: set pins, pitch, pad diameter, round/square, rotate, SMD and click to place")) + b("plTsk", "tsk", "Sketch Route", TOOLS().sk[1]).replace("<button ", '<button data-tool="sk" ') + b("plTtr", "edit", L("Sửa dây", "Edit"), L("Trim (T) · Fillet (F) · Chamfer (C) · Extend (E): bấm để mở, bấm lại để tắt", "Trim (T) · Fillet (F) · Chamfer (C) · Extend (E): click to open, click again to close")).replace("<button ", '<button data-tool="tr" ') : b("plT" + k, k === "jw" ? "jump" : k === "dr" ? "draw" : "t" + k, t, tip).replace("<button ", `<button data-tool="${k}" `) + (k === "cu" ? DIMB : ""))).join("")}</div>`
+    $("#plVbar").innerHTML = (STUDIO ? b("plNewBoard", "newb", L("Tạo PCB", "New PCB"), L("Tạo hình & kích thước bo PCB (Chữ nhật / Tròn / Đa giác)", "Create PCB shape & size (Rect / Circle / Polygon)")) : "") + (STUDIO ? "" : b("plAuto", "auto", "AutoRoute", L("AutoRoute: bấm để tự đi dây ngay và mở bảng chọn kiểu (Vuông góc / Kiểu 45° / Ngắn nhất), độ thoáng, độ rộng dây. Phím A = đi dây ngay.", "AutoRoute: click to route immediately and open options (90° / 45° / Shortest, spacing, width). A = route now."))) + `<div class="pl-tools">${Object.entries(TOOLS()).filter(([k]) => ![...WELD, "ms", "cs", "sk", "rat", "pt"].includes(k) || k === "tr").map(([k, [t, tip]]) => (k === "tr" ? (true ? b("plTcomp", "comp", L("Cặp chân", "Pin pairs"), L("Pin comps: cặp 2 chân (SMD / chân cắm) theo kích thước chuẩn hoặc tuỳ chỉnh. Đặt lên đường đồng để tự cắt và nối", "Pin comps: 2-pin pad pair (SMD / through-hole) at standard or custom sizes. Drop on a trace to splice in")) : "") + b("plTph", "ph", "Pin / Pad", L("Pin / Pad: chọn số chân, bước chân, đường kính, tròn/vuông, xoay, SMD rồi click đặt lên bo", "Pin / Pad: set pins, pitch, pad diameter, round/square, rotate, SMD and click to place")) + b("plTsk", "tsk", "Sketch Route", TOOLS().sk[1]).replace("<button ", '<button data-tool="sk" ') + b("plTtr", "edit", L("Sửa dây", "Edit"), L("Trim (T) · Fillet (F) · Chamfer (C) · Extend (E): bấm để mở, bấm lại để tắt", "Trim (T) · Fillet (F) · Chamfer (C) · Extend (E): click to open, click again to close")).replace("<button ", '<button data-tool="tr" ') : b("plT" + k, k === "jw" ? "jump" : k === "dr" ? "draw" : "t" + k, t, tip).replace("<button ", `<button data-tool="${k}" `) + (k === "cu" ? DIMB : ""))).join("")}</div>`
       + b("plUnwire", "unwire", L("Gỡ dây", "Unwire"), L("Gỡ dây: đang chọn linh kiện → gỡ dây nối vào linh kiện đó; không chọn linh kiện → xoá hết mọi đường đồng & dây nhảy (Ctrl+Z để lấy lại)", "Unwire: part selected → remove wires on that part; nothing selected → clear all traces & jumpers (Ctrl+Z to undo)")) + b("plPour", "pour", L("Phủ mass", "GND pour"), L("Đổ đồng GND vào chỗ trống (khe chỉnh ở bảng bên phải, nan nhiệt)", "Fill free areas with GND copper (clearance set in the right panel, thermal spokes)"));
     $("#plAlpha").oninput = e => { S.alpha = e.target.value / 100; render(); };
     $("#plTips").innerHTML = tipsHTML(); $("#plHelpBtn").onclick = toggleHelp; $("#plFile").onclick = toggleFileMenu; $("#plLayers").onclick = layerMenu; ensureLayers(); applyLayers();
@@ -7901,6 +8015,7 @@
           toast(L("Trên iPhone: bấm Chia sẻ (⎙) → Thêm vào MH chính để mở tràn viền 100%, hoặc bấm aA → Ẩn thanh công cụ.", "On iPhone: tap Share → Add to Home Screen for 100% fullscreen.")); 
         }
       };
+      document.addEventListener("fullscreenchange", () => setTimeout(() => { try { fit(); } catch (e) { } }, 250));   // khung đổi cỡ: căn lại bản vẽ vừa board
       document.addEventListener("fullscreenchange", syncFull);
       document.addEventListener("webkitfullscreenchange", syncFull);
       syncFull();
@@ -7961,7 +8076,7 @@
       const place = k => {
         const el = P[k], d = st.it[k] || { m: "dock", e: DEF[k] }; el.classList.toggle("pl-float", d.m === "float");
         el.style.width = (k === "list" || k === "side") && st.w[k] ? st.w[k] + "px" : "";
-        if (d.m === "float") { if (el.parentNode !== ROOT) ROOT.appendChild(el); el.style.left = d.x + "px"; el.style.top = d.y + "px"; el.style.height = d.h ? Math.min(d.h, Math.max(160, ROOT.clientHeight - d.y - 6)) + "px" : ""; if (k === "bar") el.style.width = ""; }
+        if (d.m === "float") { if (el.parentNode !== ROOT) ROOT.appendChild(el); el.style.left = `min(${d.x}px, calc(100% - 120px))`; el.style.top = `min(${d.y}px, calc(100% - 60px))`;   /* khung nhỏ lại (fullscreen, cửa sổ hẹp): khung nổi luôn còn trong màn hình */ el.style.height = d.h ? Math.min(d.h, Math.max(160, ROOT.clientHeight - d.y - 6)) + "px" : ""; if (k === "bar") el.style.width = ""; }
         else dockInto(k, d.e);
       };
       const applyAll = () => {
@@ -8942,6 +9057,14 @@
     const score = s => s.unroutedCount * 1000 + s.drcCount * 100 + (s.hotJumpers || 0) * 300 + (s.gndIslands || 0) * 150 + s.jumpers * 20 + .02 * s.board.w * s.board.h;
     const compNets = c => new Set(analyze().P.filter(p => p.c === c && p.net).map(p => p.net));
     const unrouteNets = nets => { S.traces = S.traces.filter(t => t.lock || !nets.has(t.net)); S.jumpers = S.jumpers.filter(j => !j.auto || !nets.has(j.net)); };
+    // tên chân dễ dãi cho agent: "12" = "GPIO12" = "IO12" = "GP12" = "D12" (chỉ đổi khi khớp đúng 1 chân, không phân biệt hoa thường)
+    const pinKey = x => String(x).toUpperCase().replace(/^(GPIO|IO|GP|PIN|P|D)(?=\d)/, "");
+    const pinFix = (names, k) => { if (names.includes(k)) return k; const u = names.filter(n => n.toUpperCase() === String(k).toUpperCase()); if (u.length === 1) return u[0]; const m = names.filter(n => pinKey(n) === pinKey(k)); return m.length === 1 ? m[0] : k; };
+    const normPins = (fp, nets) => { const f = FP[fp]; if (!f || !nets) return nets; const names = [...new Set(f.pads.map(p => p.name))], o = {}; for (const [k, v] of Object.entries(nets)) o[pinFix(names, k)] = v; return o; };
+    // mạng trỏ vào chân board chủ: "GPIO4"/"4" → "IO4"; bí danh {BTN_A:"IO4"} → "IO4"
+    const hostPinNames = () => { const h = S.comps.find(isHost); return h && FP[h.fp] ? [...new Set(FP[h.fp].pads.map(p => p.name))] : []; };
+    const normNetVals = (nets, alias) => { if (!nets) return nets; const H = hostPinNames(), o = {}; for (const [k, v] of Object.entries(nets)) { let n = v; if (n != null && alias && alias[n] != null) n = String(alias[n]); if (n != null && H.length && !H.includes(n) && /^(GPIO|IO|GP|D)?\d+$/i.test(n)) { const f = pinFix(H, n); if (H.includes(f)) n = f; } o[k] = n; } return o; };
+    const singlePinNets = () => { const P = analyze().P, cs = {}; for (const p of P) if (p.net && !isFree(p.net) && p.c) (cs[p.net] = cs[p.net] || new Set()).add(p.c); return Object.keys(cs).filter(n => cs[n].size === 1 && !isHost([...cs[n]][0])); };   // mạng chỉ nằm trên 1 linh kiện (không phải board chủ) = không nối với gì
     const pinCheck = (fp, nets) => { const f = FP[fp]; if (!f) return; const valid = f.pads.map(p => p.name), bad = Object.keys(nets || {}).filter(k => !valid.includes(k)); if (bad.length) fail(`${fp}: không có chân ${bad.join(", ")}`, "Chân hợp lệ: " + valid.join(", ")); };
     const routeReport = only => {
       const s = summary(), inS = n => !only || only.has(n);
@@ -8978,10 +9101,14 @@
       return routeReport(only);
     };
     const addComp = p => {
+      if (!FP[p.fp] && /^MY:/i.test(String(p.fp || ""))) fail("Không có footprint " + p.fp + " trong tab này", "Linh kiện MY: là linh kiện tự tạo, chỉ nằm trong thư viện trình duyệt của người dùng đã tạo nó. Dùng pinworld_search/pinworld_import để nhập linh kiện tương tự, hoặc nhờ người dùng mở file .pdi có chứa linh kiện đó (load_pdi mang theo linh kiện tự tạo).");
       if (!FP[p.fp]) { const q = String(p.fp || "").toLowerCase().split(/[_:]/)[0], sug = Object.keys(FP0).filter(k => k.toLowerCase().includes(q)).slice(0, 8); fail("Không có footprint " + p.fp, "Dùng list_parts {q} để tra mã." + (sug.length ? " Gần giống: " + sug.join(", ") : "")); }
+      if (p.nets) p = { ...p, nets: normNetVals(normPins(p.fp, p.nets), p.net_alias || addComp.alias) };
       pinCheck(p.fp, p.nets);
+      if (p.anchor === "center" && FP[p.fp]) { const b = compBox({ fp: p.fp, x: 0, y: 0, rot: normRot(p.rot) }); if (b) p = { ...p, x: r3((+p.x || 0) - (b.x0 + b.x1) / 2), y: r3((+p.y || 0) - (b.y0 + b.y1) / 2) }; }
       const ref = p.ref && !S.comps.some(c => c.id === p.ref) ? String(p.ref) : agentId(p.fp);
       const c = { id: ref, fp: p.fp, x: r3(+p.x || 0), y: r3(+p.y || 0), rot: normRot(p.rot), ...(p.val ? { val: String(p.val) } : {}), ...(p.nets ? { nets: { ...p.nets } } : {}), ...(p.lock ? { lock: true } : {}) };
+      if (p.nets && !isHost(c) && FP[c.fp]) { const un = {}; for (const pd of FP[c.fp].pads) if (!(pd.name in c.nets)) un[pd.name] = true; if (Object.keys(un).length) c.unwired = un; }   // agent đã khai mạng: chân không khai để trống, không tự nối mặc định
       if (!p.nets && !isHost(c)) { c.nets = autoNets(p.fp, ref); if (autoNets.lack && autoNets.lack.length) c._lackWarn = warnLackPins(autoNets.lack, true); }
       S.comps.push(c);
       if (isHost(c)) { const lk = reautoForHost(true); if (lk.length) c._lackWarn = warnLackPins(lk, true); }
@@ -9117,12 +9244,12 @@
       }
       if (action === "remove_part") {
         const ids = Array.isArray(args.ids) ? args.ids : [args.id]; const gone = [];
-        for (const id of ids) { const c = findComp(id), nets = compNets(c); S.comps = S.comps.filter(x => x !== c); unrouteNets(nets); gone.push(id); }
+        for (const id of ids) { const c = findComp(id), nets = compNets(c); S.comps = S.comps.filter(x => x !== c); const one = !!FP[c.fp] && !FP[c.fp].mount && new Set((FP[c.fp].pads || []).map(p => p.name)).size === 1; if (!one) unrouteNets(nets); gone.push(id); }   // Pad đơn: giữ đường mạch (như xoá trên UI)
         refresh(); return { removed: gone, ...summary() };
       }
       if (action === "set_nets") {
         const c = findComp(args.id); if (!args.nets || typeof args.nets !== "object") fail("Thiếu nets", "Ví dụ {id:'R1', nets:{'1':'LED_A','2':'GND'}}; giá trị null để bỏ nối.");
-        pinCheck(c.fp, args.nets); const old = compNets(c);
+        args = { ...args, nets: normNetVals(normPins(c.fp, args.nets), args.net_alias) }; pinCheck(c.fp, args.nets); const old = compNets(c);
         c.nets = args.replace ? {} : { ...(c.nets || {}) }; for (const [k, v] of Object.entries(args.nets)) c.nets[k] = v == null || v === "" ? null : String(v);
         unrouteNets(new Set([...old, ...compNets(c)])); refresh(); return { id: c.id, nets: c.nets, ...summary() };
       }
@@ -9188,11 +9315,12 @@
         if (args.board) S.board = { w: r3(Math.max(10, +args.board.w || 60)), h: r3(Math.max(10, +args.board.h || 40)), rx: 1.5 };
         if (args.net_widths) S.netW = { ...(S.netW || {}), ...args.net_widths };
         S.pour = args.pour_gnd !== false;
-        const errs = []; for (const [i, p] of args.parts.entries()) { try { addComp(p); } catch (e) { errs.push({ i, fp: p.fp, error: e.message, hint: e.hint }); } }
+        addComp.alias = args.net_alias || null; const errs = []; for (const [i, p] of args.parts.entries()) { try { addComp(p); } catch (e) { errs.push({ i, fp: p.fp, error: e.message, hint: e.hint }); } }
         const placed = args.parts.every(p => p.x != null && p.y != null);
         const rep = placed || S.comps.length < 2 ? doRoute(args) : arrangeBest({ ...args, autoroute: true, tries: args.tries || 3 });
         if (args.fit !== false && placed && !args.board) { fitBoardTo(roomy()); refresh(); fit(); }
-        return { partErrors: errs, parts: S.comps.map(c => ({ id: c.id, fp: c.fp, x: c.x, y: c.y, rot: c.rot || 0 })), ...rep };
+        addComp.alias = null; const lone = singlePinNets();
+        return { partErrors: errs, ...(lone.length ? { singlePinNets: lone, singlePinHint: "Các mạng này chỉ có 1 chân nên không nối với gì. Nếu muốn nối vào board chủ, dùng đúng tên chân board (vd IO4) hoặc net_alias {TÊN: 'IO4'}." } : {}), parts: S.comps.map(c => ({ id: c.id, fp: c.fp, x: c.x, y: c.y, rot: c.rot || 0 })), ...rep };
       }
       if (action === "batch") {
         const ops = Array.isArray(args.ops) ? args.ops : fail("Thiếu ops", "ops:[{action:'add_part', args:{...}}, ...]");
@@ -9250,5 +9378,7 @@
       renew() { const was = aiOn; this.off(); aiRoom = newRoom(); try { sessionStorage.setItem(RK, aiRoom); } catch (e) { } if (was) this.on(); },
       room: roomGet, url: () => `${MCP_HTTP}/mcp?room=${roomGet()}`, state: () => aiOn ? (aiWs && aiWs.readyState === 1 ? "on" : "wait") : "off"
     };
+    // link agent gửi người dùng: ?ai=PCB-XXXXXX → dùng đúng phòng đó và tự bật kết nối (người mới chỉ cần bấm link)
+    { const q = (() => { try { const v = sessionStorage.getItem("pindexio-ai-join"); sessionStorage.removeItem("pindexio-ai-join"); return v; } catch (e) { return null; } })(); if (q) { aiRoom = q.toUpperCase(); try { sessionStorage.setItem(RK, aiRoom); } catch (e) { } window.PINDEXIO_AI.on(); } }
   }
 })();

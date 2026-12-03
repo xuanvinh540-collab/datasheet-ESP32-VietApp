@@ -51,6 +51,27 @@
    "author": "Pindexio",
    "license": "CC0",
    "verified": false
+  },
+  {
+   "id": "esp32s3-wireless-modules",
+   "file": "esp32s3-wireless-modules.pdi",
+   "title": "ESP32-S3 + NFC, nRF24, CC1101, TFT 2.8\"",
+   "title_en": "ESP32-S3 + NFC, nRF24, CC1101, 2.8\" TFT",
+   "desc": "Bo 1 lớp cho ESP32-S3-DevKitC-1: NFC PN532 (I2C), nRF24L01+PA/LNA, CC1101 433 MHz, màn TFT 2.8\" ILI9341 có cảm ứng và thẻ SD, encoder EC11 và 2 nút HOME/BACK. SPI dùng chung, đổ đồng GND, có dây nhảy.",
+   "desc_en": "Single-layer board for ESP32-S3-DevKitC-1: PN532 NFC (I2C), nRF24L01+PA/LNA, CC1101 433 MHz, 2.8\" ILI9341 TFT with touch and SD, EC11 encoder and HOME/BACK buttons. Shared SPI, GND pour, uses jumpers.",
+   "tags": [
+    "ESP32-S3",
+    "NFC",
+    "nRF24",
+    "CC1101",
+    "TFT",
+    "SPI",
+    "wireless"
+   ],
+   "size": "94×135 mm",
+   "author": "Pindexio",
+   "license": "CC0",
+   "verified": false
   }
  ]
 }

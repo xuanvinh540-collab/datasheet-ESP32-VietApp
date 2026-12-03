@@ -13,7 +13,7 @@
     if (!d.svg && !d.passive && !d.mine && !d.pins.some(x => x[1] === "gnd")) d.pins.unshift(["VCC", d.vcc === "5V" ? "pwr.5v" : "pwr.3v3"], ["GND", "gnd"]);
     if (d.svg && !d.svgData) fetch(d.svg).then(r => r.text()).then(t => { if (t.includes("xlink:") && !t.includes("xmlns:xlink")) t = t.replace("<svg", '<svg xmlns:xlink="http://www.w3.org/1999/xlink"'); d.svgData = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(t))); if (B.boardId) draw(); }).catch(() => {});
   }
-  const B = { boardId: null, buses: [{}], mods: [], tab: "mods", cam: null, arm: null, spread: 1.1, style: 0, arrMode: 0, arrLast: null, selM: null, selW: null, dropOpen: true, q: "", brot: 0, needPlace: false, bb: { on: false, n: 1, board: null } };
+  const B = { boardId: null, buses: [{}], mods: [], tab: "mods", cam: null, arm: null, spread: 1.1, style: 0, arrMode: 0, arrLast: null, selM: null, selW: null, dropOpen: true, q: "", brot: 0, bflip: false, flip: false, needPlace: false, bb: { on: false, n: 1, board: null } };
   Object.defineProperty(B, "bus", { get() { return B.buses[CUR] || (B.buses[CUR] = {}); }, set(v) { B.buses[CUR] = v; } });
   const CATS = window.MOD_CATS || [];
   // tên hiển thị góc phải trên khung vẽ
@@ -33,18 +33,28 @@
      Board vẽ trong <g transform> rồi đặt lại vào góc phần tư dương: khung board luôn là [0, bw()] × [0, bh()].
      PADS là bản sao chân board đã đổi sang toạ độ khung vẽ, mọi phép tính dây dùng PADS thay cho A.pins. */
   const ROT_SIDE = { L: "T", T: "R", R: "B", B: "L" };
+  const FLIP_SIDE = { L: "R", R: "L", T: "T", B: "B" };
+  const flipSide = sd => FLIP_SIDE[sd] || sd;
   const rotSide = (sd, r) => { for (let i = 0; i < ((r || 0) / 90 | 0) % 4; i++) sd = ROT_SIDE[sd] || sd; return sd; };
   const brot = () => B.brot || 0;
+  const bflip = () => !!B.bflip;
+  const vflip = () => !B.bb.on && !!B.flip;
   const bw = () => brot() % 180 ? board().h : board().w;
   const bh = () => brot() % 180 ? board().w : board().h;
-  function bpt(x, y) { const b = board(), r = brot(); return r === 90 ? { x: b.h - y, y: x } : r === 180 ? { x: b.w - x, y: b.h - y } : r === 270 ? { x: y, y: b.w - x } : { x, y }; }
-  const bTransform = () => { const b = board(), r = brot(); return r === 90 ? `translate(${b.h} 0) rotate(90)` : r === 180 ? `translate(${b.w} ${b.h}) rotate(180)` : r === 270 ? `translate(0 ${b.w}) rotate(270)` : ""; };
+  const vx = x => vflip() ? bw() - x : x;
+  function bpt(x, y) { const b = board(), fx = bflip() ? b.w - x : x, r = brot(); return r === 90 ? { x: b.h - y, y: fx } : r === 180 ? { x: b.w - fx, y: b.h - y } : r === 270 ? { x: y, y: b.w - fx } : { x: fx, y }; }
+  const bTransform = () => {
+    const b = board(), r = brot();
+    const rt = r === 90 ? `translate(${b.h} 0) rotate(90)` : r === 180 ? `translate(${b.w} ${b.h}) rotate(180)` : r === 270 ? `translate(0 ${b.w}) rotate(270)` : "";
+    const ft = bflip() ? `translate(${b.w} 0) scale(-1 1)` : "";
+    return [rt, ft].filter(Boolean).join(" ");
+  };
   let PADS = [], padsKey = "";
   function pads() {
-    const key = board().id + ":" + brot();
+    const key = board().id + ":" + brot() + ":" + (bflip() ? 1 : 0);
     if (key !== padsKey) {
       PADS = []; padsKey = key;
-      for (const h of board().headers) for (const p of h.pins) { const q = bpt(p.x, p.y); PADS.push(Object.assign(Object.create(p), { x: q.x, y: q.y, side: rotSide(h.side, brot()) })); }
+      for (const h of board().headers) for (const p of h.pins) { const q = bpt(p.x, p.y); PADS.push(Object.assign(Object.create(p), { x: q.x, y: q.y, side: rotSide(bflip() ? flipSide(h.side) : h.side, brot()) })); }
     }
     return PADS;
   }
@@ -184,30 +194,33 @@
   const modW = d => d.w || NW;
   const modH = d => d.h || (HH + d.pins.length * RH);
   const svg = () => $("#bsvg");
-  const toSvg = e => { const s = svg(), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); };
+  const toView = e => { const s = svg(), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); };
+  const toSvg = e => { const s = svg(), w = $("#bworld") || s, pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(w.getScreenCTM().inverse()); };
   const mrot = m => m.rot || 0;
+  const mflip = m => !!m.flip;
   const mw = m => mrot(m) % 180 ? modH(M[m.type]) : modW(M[m.type]);     // kích thước khung sau khi xoay
   const mh = m => mrot(m) % 180 ? modW(M[m.type]) : modH(M[m.type]);
   const rotPt = (x, y, cx, cy, r) => { const dx = x - cx, dy = y - cy; return r === 90 ? { x: cx - dy, y: cy + dx } : r === 180 ? { x: cx - dx, y: cy - dy } : r === 270 ? { x: cx + dy, y: cy - dx } : { x, y }; };
   const mCenter = m => ({ x: m.pos.x + mw(m) / 2, y: m.pos.y + mh(m) / 2 });
   function sockPos(m, k) {
-    const d = M[m.type], pin = d.pins[k], r = mrot(m), c = mCenter(m);
+    const d = M[m.type], pin = d.pins[k], r = mrot(m), fl = mflip(m), c = mCenter(m);
     const x0 = c.x - modW(d) / 2, y0 = c.y - modH(d) / 2;             // góc trên-trái khi chưa xoay
     let u, dir;
     if (d.svg && pin[3] != null) {
-      const [vx, vy, vw, vh] = d.vb.length === 4 ? d.vb : [0, 0, d.vb[0], d.vb[1]];
-      u = { x: x0 + (pin[3] - vx) / vw * d.w, y: y0 + (pin[4] - vy) / vh * d.h }; dir = pin[5] || d.pinDir || "T";
+      const [vx0, vy0, vw, vh] = d.vb.length === 4 ? d.vb : [0, 0, d.vb[0], d.vb[1]];
+      u = { x: x0 + (pin[3] - vx0) / vw * d.w, y: y0 + (pin[4] - vy0) / vh * d.h }; dir = pin[5] || d.pinDir || "T";
     } else { u = { x: x0, y: y0 + HH + k * RH + RH / 2 }; dir = "L"; }
+    if (fl) { u.x = 2 * c.x - u.x; dir = flipSide(dir); }
     const q = rotPt(u.x, u.y, c.x, c.y, r);
     return { x: q.x, y: q.y, dir: rotSide(dir, r), k, m };
   }
   const wirePath = (a, p) => {
     if (a.dir === "T" || a.dir === "B") {
       const dy = (a.dir === "T" ? -1 : 1) * Math.max(8, Math.abs(a.y - p.y) * .45);
-      return `M${a.x} ${a.y} C${a.x} ${a.y + dy} ${p.x + 8} ${p.y} ${p.x} ${p.y}`;
+      return `M${a.x} ${a.y} C${a.x} ${a.y + dy} ${p.x + (p.side === "L" ? -8 : 8)} ${p.y} ${p.x} ${p.y}`;
     }
-    const dx = Math.max(6, Math.abs(a.x - p.x) * .5);
-    return `M${a.x} ${a.y} C${a.x - dx} ${a.y} ${p.x + dx} ${p.y} ${p.x} ${p.y}`;
+    const dx = Math.max(6, Math.abs(a.x - p.x) * .5), sx = a.dir === "R" ? dx : -dx, px = p.side === "L" ? -dx : dx;
+    return `M${a.x} ${a.y} C${a.x + sx} ${a.y} ${p.x + px} ${p.y} ${p.x} ${p.y}`;
   };
   let boardBox = null;
   const sideOf = p => p.side || "R";
@@ -236,13 +249,31 @@
   }
   function rotateMod(i) {
     const m = B.mods[i]; if (!m) return;
-    const c = mCenter(m); m.rot = (mrot(m) + 90) % 360; m.pos = { x: c.x - mw(m) / 2, y: c.y - mh(m) / 2 };
+    const c = mCenter(m); m.rot = (mrot(m) + (vflip() ? 270 : 90)) % 360; m.pos = { x: c.x - mw(m) / 2, y: c.y - mh(m) / 2 };
     delete m.route; save(); refresh();
   }
+  function flipMod(i) {
+    const m = B.mods[i]; if (!m) return;
+    m.flip = !m.flip; delete m.route; save(); refresh();
+    A.toast(`${M[m.type].short}: ${m.flip ? "Mặt sau (đã lật)" : "Mặt trước"}`);
+  }
   function rotateBoard() {
-    B.brot = (brot() + 90) % 360;
+    B.brot = (brot() + (vflip() ? 270 : 90)) % 360;
     for (const m of B.mods) { m.manual = false; delete m.route; }       // board đổi hình dạng: xếp lại toàn bộ linh kiện
     B.needPlace = true; B.cam = null; save(); refresh();
+  }
+  function flipBoard() {
+    B.bflip = !bflip();
+    for (const m of B.mods) delete m.route;
+    save(); refresh();
+    A.toast(`${board().name}: ${bflip() ? "Mặt sau (đã lật)" : "Mặt trước"}`);
+  }
+  function toggleViewFlip(force) {
+    const next = typeof force === "boolean" ? force : !B.flip;
+    if (next === !!B.flip) return;
+    if (B.cam) B.cam.x = bw() - B.cam.x - B.cam.w;
+    B.flip = next; save(); refresh();
+    A.toast(B.flip ? "Mặt sau: nhìn từ dưới (lật gương)" : "Mặt trước: mặt cắm linh kiện");
   }
 
   // 3 phương án tự động sắp xếp linh kiện quanh main board (nhấn Sắp xếp tự nhảy ngay không ghi chú)
@@ -323,12 +354,14 @@
     const step = 1.25 * sp, baseGap = 2.6 * sp, pinStep = 1.12 * sp;
     const items = [];
     for (const [mi, m] of B.mods.entries()) {
-      const d = M[m.type], mSide = modSideOf(m), nPins = d.pins.length;
+      const d = M[m.type], mSide = modSideOf(m), nPins = d.pins.length, socks = d.pins.map((_, k) => sockPos(m, k));
+      const xOrd = [...socks.keys()].sort((i, j) => socks[i].x - socks[j].x || i - j), rankX = [];
+      xOrd.forEach((pi, rnk) => { rankX[pi] = rnk; });
       d.pins.forEach(([label, role], k) => {
         const p = pinByName(getPin(m, label) || "");
         if (!p) return;
-        const a = sockPos(m, k), pSide = sideOf(p);
-        const pinOrder = mSide === "R" ? k : (nPins - 1 - k);
+        const a = socks[k], pSide = sideOf(p);
+        const pinOrder = mSide === "R" ? rankX[k] : (nPins - 1 - rankX[k]);
         const ay = a.dir === "T" ? m.pos.y - (2.1 * sp + pinOrder * pinStep)
                  : a.dir === "B" ? m.pos.y + mh(m) + (2.1 * sp + pinOrder * pinStep) : a.y;
         const sameSide = (mSide === "R" && pSide === "R") || (mSide === "L" && pSide === "L");
@@ -436,7 +469,8 @@
     if (hostOf(m)) return; const it = xrItems(m, mi); if (!it.length) return; const sev = it.some(i => i.sev === "red") ? "red" : "orange", c = mCenter(m), rot = mrot(m) ? { transform: `rotate(${mrot(m)} ${c.x} ${c.y})` } : {};
     const g = el("g", { class: "xr xr-" + sev, ...rot }, parent);
     el("rect", { x: c.x - w / 2 - 1, y: c.y - h / 2 - 1, width: w + 2, height: h + 2, rx: 1.5, class: "xrbox" }, g);
-    const b = el("g", { class: "xrbadge", transform: `translate(${c.x + w / 2 + 1} ${c.y - h / 2 - 1})` }, g); el("circle", { r: 1.5 }, b); el("text", { y: .6, "text-anchor": "middle", "font-size": 1.7 }, b, it.length);
+    const bx = mflip(m) ? c.x - w / 2 - 1 : c.x + w / 2 + 1;
+    const b = el("g", { class: "xrbadge", transform: `translate(${bx} ${c.y - h / 2 - 1})` }, g); el("circle", { r: 1.5 }, b); el("text", { y: .6, "text-anchor": "middle", "font-size": 1.7, ...(vflip() ? { transform: "scale(-1 1)" } : {}) }, b, it.length);
     b.addEventListener("pointerdown", e => { e.stopPropagation(); xrPanel(m.type, mi); });
   }
   /* ----- Đồng bộ PCB → Wiring: hỏi trước, có bản sao để hoàn tác ----- */
@@ -491,20 +525,56 @@
     p.querySelectorAll("[data-pcb]").forEach(b => b.onclick = () => A.openPcbLab(false));
     { const host = (document.querySelector("#bsvg") || document.body).parentNode; if (getComputedStyle(host).position === "static") host.style.position = "relative"; host.appendChild(p); }
   }
+  function drawBackStencil(parent, x, y, wMax, hMax, isBoard, flipAttr) {
+    if (!isBoard && Math.min(wMax, hMax) < 11) return;
+    const sc = isBoard ? 1 : Math.max(0.68, Math.min(1, Math.min(wMax, hMax) / 18));
+    const fs = (isBoard ? 2.1 : 1.45) * sc;
+    el("text", { x, y, "dominant-baseline": "central", "font-size": fs, class: "back-stencil" + (isBoard ? " brd-stencil" : " mod-stencil"), ...flipAttr(x, "middle") }, parent, "BACK");
+  }
   function draw() {
     if (B.mods.some(m => !M[m.type])) { B.mods = B.mods.filter(m => M[m.type]); save(); }   // linh kiện đã bị xoá khỏi "Linh kiện của tôi": bỏ khỏi mạch thay vì làm hỏng tab
-    if (B.bb.on && window.BBOARD && BBOARD.ok()) return BBOARD.draw();
-    const s = svg(); s.innerHTML = "";
-    const bg = el("g", { class: "brd" }, s); if (brot()) bg.setAttribute("transform", bTransform());
+    const s = svg();
+    if (B.bb.on && window.BBOARD && BBOARD.ok()) { s.classList.remove("is-back"); const fc = $("#bface"); if (fc) fc.hidden = true; return BBOARD.draw(); }
+    const isVFlip = vflip(), boardBack = bflip() !== isVFlip;
+    s.innerHTML = ""; s.classList.toggle("is-back", isVFlip);
+    const worldG = el("g", { id: "bworld" }, s); if (isVFlip) worldG.setAttribute("transform", `translate(${bw()} 0) scale(-1 1)`);
+    const bg = el("g", { class: "brd" + (boardBack ? " brd-back" : "") }, worldG), bt = bTransform(); if (bt) bg.setAttribute("transform", bt);
     A.drawPCB(bg, true);                                  // board không nhãn lớn, chỉ pad + tên nhỏ
-    const [vx, vy, vw, vh] = (bg.getAttribute("viewBox") || "0 0 0 0").split(" ").map(Number); bg.removeAttribute("viewBox");
-    const c1 = bpt(vx, vy), c2 = bpt(vx + vw, vy + vh);
+    bg.querySelectorAll(".padname").forEach(t => t.remove());   // vẽ lại ở lớp ngoài (#blabels) để luôn đọc xuôi khi xoay 180° / lật mặt
+    if (boardBack) {
+      const bGrp = bg.querySelector(".board");
+      if (bGrp) {
+        const ghost = el("g", { class: "pcb-front-ghost" });
+        while (bGrp.firstChild) ghost.appendChild(bGrp.firstChild);
+        el("rect", { x: 0, y: 0, width: board().w, height: board().h, rx: 1.2, class: "pcb-back-base" }, bGrp);
+        bGrp.appendChild(ghost);
+        el("rect", { x: .7, y: .7, width: board().w - 1.4, height: board().h - 1.4, rx: .8, class: "pcb-back-rim" }, bGrp);
+      }
+    }
+    const [vx0, vy0, vw, vh] = (bg.getAttribute("viewBox") || "0 0 0 0").split(" ").map(Number); bg.removeAttribute("viewBox");
+    const c1 = bpt(vx0, vy0), c2 = bpt(vx0 + vw, vy0 + vh);
     boardBox = { x: Math.min(c1.x, c2.x), y: Math.min(c1.y, c2.y), w: Math.abs(c2.x - c1.x), h: Math.abs(c2.y - c1.y) };
     if (B.needPlace || B.mods.some(m => !m.pos)) { autoPlace(); B.needPlace = false; B.cam = null; save(); }
-    const glow = el("g", { id: "glow" }, s), wires = el("g", { id: "wires" }, s), nodes = el("g", {}, s);
+    // Thứ tự lớp vật lý: khi lật mặt sau (isVFlip hoặc modBack), thân board & linh kiện nằm DƯỚI lớp dây (#wires)
+    // để thấy trọn vẹn đường dây dẫn từ pad của board tới tận chân pin mà không bị thân linh kiện che khuất.
+    const backNodes = el("g", { class: "bnodes-back" }, worldG);
+    const stencilsG = el("g", { class: "back-stencils", "pointer-events": "none" }, worldG);
+    const glow = el("g", { id: "glow" }, worldG);
+    const wires = el("g", { id: "wires" }, worldG);
+    const frontNodes = el("g", { class: "bnodes-front" }, worldG);
+    const topsG = el("g", { id: "btops" }, worldG);
+    const lblG = el("g", { id: "blabels", "pointer-events": "none" }, s), wLblG = el("g", { id: "wlabels" }, lblG);
+    for (const p of pads()) {
+      const X = vx(p.x), Y = p.y, sd = isVFlip ? flipSide(p.side) : p.side;
+      const inX = sd === "L" ? 1 : sd === "R" ? -1 : 0, inY = sd === "T" ? 1 : sd === "B" ? -1 : 0;
+      el("text", { x: X + inX * 1.6, y: Y + inY * 1.8, "text-anchor": inX > 0 ? "start" : inX < 0 ? "end" : "middle", "dominant-baseline": "central", "font-size": .95, class: "padname" }, lblG, p.name);
+    }
+    const flipTxt = (x, anchor) => isVFlip ? { "text-anchor": (anchor || "start") === "end" ? "start" : (anchor || "start") === "middle" ? "middle" : "end", transform: `translate(${2 * x} 0) scale(-1 1)` } : (anchor ? { "text-anchor": anchor } : {});
+    if (boardBack) drawBackStencil(stencilsG, bw() / 2, bh() / 2, bw(), bh(), true, flipTxt);
     const { map: routeMap, count: lane } = computeRoutes();
     for (const [mi, m] of B.mods.entries()) {
-      const d = M[m.type], w = modW(d), h = modH(d);
+      const d = M[m.type], w = modW(d), h = modH(d), modBack = mflip(m) !== isVFlip, wireAbove = isVFlip || modBack;
+      const nodeLayer = wireAbove ? backNodes : frontNodes;
       d.pins.forEach(([label, role]) => { if (hostOf(m)) return; const p = pinByName(getPin(m, label) || ""); if (!p) return;
         const c = COLOR[role] || d.color, info = routeMap[`${mi}:${label}`]; if (!info) return;
         const { pts, w: wObj } = info;
@@ -515,48 +585,70 @@
         const pe = el("path", { d: pd, stroke: isWarn ? "#ffa300" : c, class: "bwire" + (isSel ? " sel" : "") + (isWarn ? " warn" : ""), ...tag }, wires);
         const is3vBrd = !/^5/.test((board() && board().logic) || "");
         const wNote = (m.type === "hcsr04" && /^ECHO$/i.test(label) && is3vBrd) ? " (1k+2k)" : (m.type === "led" && /^A$/i.test(label)) ? " (220Ω)" : "";
-        wireLabels(pe, label + wNote, c, tag, wires);
+        wireLabels(pe, label + wNote, c, tag, wLblG);
         const hit = el("path", { d: pd, class: "whit", ...tag }, wires);
         hit.addEventListener("pointerdown", e => {
           if (e.button === 2) return;
           selectWire(mi, label);
           if (B.style === 2) e.stopPropagation(); else dragSeg(e, mi, label, pts);
         });
-        const end = el("circle", { cx: p.x, cy: p.y, r: 1.25, fill: isWarn ? "#ffa300" : c, "fill-opacity": .35, stroke: isWarn ? "#ffa300" : c, "stroke-width": .5, class: "wend" + (isWarn ? " warn" : ""), "data-wm": mi, "data-wl": label }, wires);
+        const end = el("circle", { cx: p.x, cy: p.y, r: 1.25, fill: isWarn ? "#ffa300" : c, "fill-opacity": .35, stroke: isWarn ? "#ffa300" : c, "stroke-width": .5, class: "wend" + (isWarn ? " warn" : ""), "data-wm": mi, "data-wl": label }, topsG);
         end.addEventListener("pointerdown", e => startWire(e, mi, label, true)); });
-      const g = el("g", { class: "bnode", "data-m": mi }, nodes);
-      xrMark(m, mi, d, w, h, nodes);
+      const g = el("g", { class: "bnode" + (modBack ? " is-back" : ""), "data-m": mi }, nodeLayer);
+      xrMark(m, mi, d, w, h, topsG);
       const head = el("g", { class: "bhead", "data-m": mi }, g);
       if (d.svg) {
-        // Vẽ trực tiếp ảnh SVG của module, nối dây thẳng vào chân trên SVG
-        const c = mCenter(m), img = el("image", { href: d.svgData || d.svg, x: c.x - w / 2, y: c.y - h / 2, width: w, height: h, preserveAspectRatio: "none" }, head);
-        if (mrot(m)) img.setAttribute("transform", `rotate(${mrot(m)} ${c.x} ${c.y})`);
+        // Vẽ trực tiếp ảnh SVG của module; khi ở mặt sau thì thân module nằm dưới lớp dây, còn chân socket nằm trên lớp dây
+        const c = mCenter(m), ox = c.x - w / 2, oy = c.y - h / 2;
+        if (modBack) {
+          const bk = el("rect", { x: ox, y: oy, width: w, height: h, rx: 1.1, class: "mod-back-bg" }, head);
+          if (mrot(m)) bk.setAttribute("transform", `rotate(${mrot(m)} ${c.x} ${c.y})`);
+        }
+        const img = el("image", { href: d.svgData || d.svg, x: ox, y: oy, width: w, height: h, preserveAspectRatio: "none", ...(modBack ? { class: "mod-back-img" } : {}) }, head);
+        const mTf = [mrot(m) ? `rotate(${mrot(m)} ${c.x} ${c.y})` : "", mflip(m) ? `translate(${2 * c.x} 0) scale(-1 1)` : ""].filter(Boolean).join(" ");
+        if (mTf) img.setAttribute("transform", mTf);
+        const sockParent = wireAbove ? topsG : g;
         d.pins.forEach(([label, role], k) => {
           const a = sockPos(m, k), n = getPin(m, label), armed = B.arm && B.arm.m === mi && B.arm.label === label;
           const rc = COLOR[role] || d.color;
-          const so = el("circle", { cx: a.x, cy: a.y, r: .85, fill: n ? rc : "rgba(0,0,0,.35)", "fill-opacity": n ? .85 : .5, stroke: armed ? "#fff" : rc, "stroke-width": armed ? .65 : .4, class: "sock" + (armed ? " armed" : ""), "data-m": mi, "data-l": label }, g);
+          if (modBack) el("circle", { cx: a.x, cy: a.y, r: 1.18, class: "sock-pad", "pointer-events": "none" }, sockParent);
+          const so = el("circle", { cx: a.x, cy: a.y, r: .85, fill: n ? rc : "rgba(0,0,0,.5)", "fill-opacity": n ? .92 : .6, stroke: armed ? "#fff" : rc, "stroke-width": armed ? .65 : .45, class: "sock" + (armed ? " armed" : ""), "data-m": mi, "data-l": label }, sockParent);
           el("title", {}, so, `${d.short} · ${label}${n ? " → " + n : " (kéo để nối)"}`);
           so.addEventListener("pointerdown", e => startWire(e, mi, label));
+          if (modBack) {
+            const X = vx(a.x), Y = a.y, sd = isVFlip ? flipSide(a.dir) : a.dir;
+            if (sd === "T" || sd === "B") {
+              const py = Y + (sd === "T" ? 1.45 : -1.45);
+              el("text", { x: X, y: py, "text-anchor": sd === "T" ? "end" : "start", "dominant-baseline": "central", "font-size": .82, class: "mpin-back", transform: `rotate(-90 ${X} ${py})` }, lblG, label);
+            } else {
+              const inX = sd === "L" ? 1.45 : -1.45;
+              el("text", { x: X + inX, y: Y - .88, "text-anchor": sd === "L" ? "start" : "end", "dominant-baseline": "central", "font-size": .8, class: "mpin-back" }, lblG, label);
+            }
+          }
         });
+        if (modBack) drawBackStencil(stencilsG, c.x, c.y, mw(m), mh(m), false, flipTxt);
       } else {
         // hộp linh kiện: vẽ ở toạ độ chưa xoay rồi xoay cả nhóm quanh tâm
-        const c = mCenter(m), o = { x: c.x - w / 2, y: c.y - h / 2 }, tf = mrot(m) ? { transform: `rotate(${mrot(m)} ${c.x} ${c.y})` } : {};
+        const c = mCenter(m), o = { x: c.x - w / 2, y: c.y - h / 2 }, fl = mflip(m), tf = mrot(m) ? { transform: `rotate(${mrot(m)} ${c.x} ${c.y})` } : {};
         const bx = el("g", tf, g); if (mrot(m)) head.setAttribute("transform", tf.transform);
-        el("rect", { x: o.x, y: o.y, width: NW, height: h, rx: 1, class: "modbox", stroke: d.color }, bx).addEventListener("pointerdown", e => { if (e.button !== 2) startNode(e, mi); });   // kéo / chọn được cả thân hộp, không chỉ thanh tên
-        el("rect", { x: o.x, y: o.y, width: NW, height: HH - .4, rx: 1, fill: d.color }, head);
-        el("text", { x: o.x + 1.2, y: o.y + HH / 2 - .2, "dominant-baseline": "central", "font-size": 1.5, class: "modt" }, head, d.short);
-        el("text", { x: o.x + NW - 1.2, y: o.y + HH / 2 - .2, "text-anchor": "end", "dominant-baseline": "central", "font-size": 1.1, class: "modt" }, head, d.vcc);
+        el("rect", { x: o.x, y: o.y, width: NW, height: h, rx: 1, class: "modbox" + (modBack ? " back" : ""), stroke: d.color }, bx).addEventListener("pointerdown", e => { if (e.button !== 2) startNode(e, mi); });   // kéo / chọn được cả thân hộp, không chỉ thanh tên
+        el("rect", { x: o.x, y: o.y, width: NW, height: HH - .4, rx: 1, fill: d.color, ...(modBack ? { "fill-opacity": .68 } : {}) }, head);
+        el("text", { x: o.x + 1.2, y: o.y + HH / 2 - .2, "dominant-baseline": "central", "font-size": 1.5, class: "modt", ...flipTxt(o.x + 1.2, "start") }, head, d.short);
+        el("text", { x: o.x + NW - 1.2, y: o.y + HH / 2 - .2, "dominant-baseline": "central", "font-size": 1.1, class: "modt", ...flipTxt(o.x + NW - 1.2, "end") }, head, d.vcc);
         d.pins.forEach(([label], k) => {
-          const a = { x: o.x, y: o.y + HH + k * RH + RH / 2 }, n = getPin(m, label), armed = B.arm && B.arm.m === mi && B.arm.label === label;
-          el("text", { x: a.x + 2, y: a.y, "dominant-baseline": "central", "font-size": 1.25, class: "mptxt" }, bx, label);
-          el("text", { x: a.x + NW - 1, y: a.y, "text-anchor": "end", "dominant-baseline": "central", "font-size": 1.1, class: "mpval" }, bx, n || "kéo ●");
+          const sx = fl ? o.x + NW : o.x, ay = o.y + HH + k * RH + RH / 2, n = getPin(m, label), armed = B.arm && B.arm.m === mi && B.arm.label === label;
+          const lx = fl ? o.x + NW - 2 : o.x + 2, vx2 = fl ? o.x + 1 : o.x + NW - 1;
+          el("text", { x: lx, y: ay, "dominant-baseline": "central", "font-size": 1.25, class: "mptxt", ...flipTxt(lx, fl ? "end" : "start") }, bx, label);
+          el("text", { x: vx2, y: ay, "dominant-baseline": "central", "font-size": 1.1, class: "mpval", ...flipTxt(vx2, fl ? "start" : "end") }, bx, n || "kéo ●");
           const rc = COLOR[d.pins[k][1]] || d.color;
-          const so = el("circle", { cx: a.x, cy: a.y, r: .95, fill: n ? rc : "var(--surface)", stroke: rc, "stroke-width": .45, class: "sock" + (armed ? " armed" : ""), "data-m": mi, "data-l": label }, bx);
+          const a = sockPos(m, k);
+          const so = el("circle", { cx: wireAbove ? a.x : sx, cy: wireAbove ? a.y : ay, r: .95, fill: n ? rc : "var(--surface)", stroke: rc, "stroke-width": .45, class: "sock" + (armed ? " armed" : ""), "data-m": mi, "data-l": label }, wireAbove ? topsG : bx);
           so.addEventListener("pointerdown", e => startWire(e, mi, label));
         });
+        if (modBack) drawBackStencil(stencilsG, c.x, c.y, mw(m), mh(m), false, flipTxt);
       }
       head.addEventListener("pointerdown", e => { if (e.button !== 2) startNode(e, mi); });
-      if (B.selM === mi) el("rect", { x: m.pos.x - 1, y: m.pos.y - 1, width: mw(m) + 2, height: mh(m) + 2, rx: 1, class: "bsel" }, g);
+      if (B.selM === mi) el("rect", { x: m.pos.x - 1, y: m.pos.y - 1, width: mw(m) + 2, height: mh(m) + 2, rx: 1, class: "bsel" }, topsG);
     }
     // dây đang chọn: tên 2 chân ở 2 đầu, góc trái trên khung vẽ
     const wi = $("#bwinfo"), sw = B.selW && B.mods[B.selW.m];
@@ -569,30 +661,37 @@
       }
     }
     const nm = $("#bname");
-    if (nm) {   // tên bố cục / kiểu dây: góc phải TRÊN khung vẽ
-      nm.innerHTML = `<div><span>Bố cục:</span> ${esc(B.arrLast == null ? "Tự do" : ARR_NAMES[B.arrLast])}</div><div><span>Dây:</span> ${esc(STYLE_NAMES[B.style])}</div>${brot() ? `<div><span>Board:</span> ${brot()}°</div>` : ""}`;
+    if (nm) {   // tên bố cục / kiểu dây / trạng thái lật mặt: góc phải TRÊN khung vẽ
+      const bStat = [brot() ? brot() + "°" : "", bflip() ? "Mặt sau" : ""].filter(Boolean).join(" · ");
+      nm.innerHTML = `<div><span>Bố cục:</span> ${esc(B.arrLast == null ? "Tự do" : ARR_NAMES[B.arrLast])}</div><div><span>Dây:</span> ${esc(STYLE_NAMES[B.style])}</div>${bStat ? `<div><span>Board:</span> ${esc(bStat)}</div>` : ""}${isVFlip ? `<div class="bn-back"><span>Mặt xem:</span> Mặt sau (Back)</div>` : ""}`;
       nm.style.top = svg().getBoundingClientRect().top - svg().parentElement.getBoundingClientRect().top + 10 + "px";
+    }
+    const bf = $("#bflip"); if (bf) bf.setAttribute("aria-pressed", isVFlip);
+    const fc = $("#bface");
+    if (fc) {
+      fc.hidden = false;
+      fc.querySelectorAll("[data-side]").forEach(b => b.classList.toggle("on", (+b.dataset.side === 1) === isVFlip));
     }
     if (B.arm) showGlow(B.mods[B.arm.m], B.arm.label);
     // khung nhìn: board + toàn bộ node cả bên Trái lẫn bên Phải, có thể pan/zoom
     const minX = B.mods.map(m => m.pos.x - 8), maxX = B.mods.map(m => m.pos.x + mw(m) + 8);
     const minY = B.mods.map(m => m.pos.y - 10), maxY = B.mods.map(m => m.pos.y + mh(m) + 10);
-    const pad = 4 + lane * 1.2 * B.spread;
-    const world = { x: Math.min(boardBox.x - pad, ...minX), y: Math.min(boardBox.y - pad, ...minY), w: 0, h: 0 };
-    world.w = Math.max(boardBox.x + boardBox.w + (B.mods.length ? pad : 50), ...maxX) - world.x;
+    const pad = 4 + lane * 1.2 * B.spread, padX0 = B.mods.length ? pad : 27;
+    const world = { x: Math.min(boardBox.x - padX0, ...minX), y: Math.min(boardBox.y - pad, ...minY), w: 0, h: 0 };
+    world.w = Math.max(boardBox.x + boardBox.w + padX0, ...maxX) - world.x;
     world.h = Math.max(boardBox.y + boardBox.h + pad, ...maxY) - world.y;
-    if (!B.cam) B.cam = { ...world };
+    if (!B.cam) B.cam = { x: isVFlip ? bw() - world.x - world.w : world.x, y: world.y, w: world.w, h: world.h };
     s.setAttribute("viewBox", `${B.cam.x} ${B.cam.y} ${B.cam.w} ${B.cam.h}`);
   }
-  // tên dây: 1 nhãn; dây dài thêm tới 3 nhãn rải đều dọc dây
+  // tên dây: 1 nhãn; dây dài thêm tới 3 nhãn rải đều dọc dây (luôn đọc xuôi ở lớp #wlabels)
   function wireLabels(pe, label, c, tag, parent) {
     const L = pe.getTotalLength(); if (L < 6) return;
     const n = L > 70 ? 3 : L > 35 ? 2 : 1;
     for (let i = 1; i <= n; i++) {
       const t = L * i / (n + 1), p = pe.getPointAtLength(t), q = pe.getPointAtLength(Math.min(L, t + .6));
-      const vert = Math.abs(q.x - p.x) < Math.abs(q.y - p.y) * .4;
-      el("text", { x: p.x, y: p.y, "text-anchor": "middle", "font-size": 1.45, class: "wlabel", ...tag,
-        transform: vert ? `rotate(-90 ${p.x} ${p.y}) translate(0 -.55)` : "translate(0 -.55)" }, parent, label);
+      const vert = Math.abs(q.x - p.x) < Math.abs(q.y - p.y) * .4, x = vx(p.x), y = p.y;
+      el("text", { x, y, "text-anchor": "middle", "font-size": 1.45, class: "wlabel", ...tag,
+        transform: vert ? `rotate(-90 ${x} ${y}) translate(0 -.55)` : "translate(0 -.55)" }, parent, label);
     }
   }
   // Kiểm tra độ tương thích: null = OK, { sev: "warn"|"ban", msg: "..." }
@@ -678,7 +777,7 @@
     if (loose === "pad") showGlow(m, label); else $("#glow").innerHTML = "";
     // dây đang nối của chân này ẩn đi, thay bằng dây tạm bám theo con trỏ (khi nắm đầu dây thì làm mờ dây khác)
     const mine = x => x.dataset.wm === String(mi) && x.dataset.wl === label;
-    $("#wires").querySelectorAll("path,circle,text").forEach(x => { if (mine(x)) x.style.display = "none"; else x.style.opacity = .25; });
+    s.querySelectorAll("#wires path, #wires circle, #wires text, #btops .wend, #wlabels text").forEach(x => { if (mine(x)) x.style.display = "none"; else x.style.opacity = .25; });
     const anchor = loose === "sock" ? { x: padPin.x, y: padPin.y, dir: "L" } : a;
     const far = loose === "sock" ? a : padPin;
     const tmp = el("path", { d: padPin ? wirePath(anchor, far) : "", stroke: COLOR[M[m.type].pins[k][1]] || M[m.type].color, class: "bwire" + (padPin ? "" : " tmp") }, $("#wires"));
@@ -924,12 +1023,12 @@
         // thanh công cụ kiểu KiCad: nút phẳng icon + chữ, ngăn nhóm bằng vạch dọc
         // chỉ hiện icon (gọn hàng như PCB Maker); rê chuột xem tên + mô tả
         // icon: dùng bộ icon SVG của PCB Maker ("svg:tên") cho giống nhau giữa hai tab; không có thì giữ emoji
-        const SVGI = { spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', sync: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>', arr: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', scheme: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', check: '<path d="M4 12l5 5L20 6"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>', wire: '<path d="M4 19c4-1 3-8 8-8s4-7 8-8"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="3" r="1.6"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>' };
+        const SVGI = { spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>', sync: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>', arr: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', scheme: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', check: '<path d="M4 12l5 5L20 6"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>', wire: '<path d="M4 19c4-1 3-8 8-8s4-7 8-8"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="3" r="1.6"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>', flip: '<path d="M12 3v18"/><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>' };
         const tb = (id, ic, t, tip) => `<button type="button" class="bbtn" id="${id}" title="${tip}" aria-label="${t}"><i aria-hidden="true">${String(ic).startsWith("svg:") ? `<svg viewBox="0 0 24 24">${SVGI[ic.slice(4)] || ""}</svg>` : ic}</i><span>${t}</span></button>`;
         // chế độ: Nối dây (mặc định) | Breadboard – bấm Breadboard lần nữa để đổi 1 → 2 → 3 tấm
         tools.innerHTML = `<span class="bmode" role="group" aria-label="Chế độ">` + tb("bmwire", "svg:wire", "Nối dây", "Chế độ nối dây mặc định") + tb("bbtog", "▦", "Breadboard", "Cắm lên breadboard; bấm lần nữa để đổi số tấm 1 → 2 → 3") + tb("bmpcb", "🖨", "PCB Maker", "Làm bo mạch in 1 lớp từ mạch này (in ủi nhiệt, ăn mòn tại nhà)") + `</span>`
           + tb("bauto", "svg:spark", "Auto Wire", "Auto Wire: tự nối các chân linh kiện chưa nối vào chân hợp lý của board (nguồn, GND, bus I2C / SPI, GPIO). Không đụng chân bạn đã nối tay.").replace('class="bbtn"', 'class="bbtn key"')
-          + `<span class="bwtools">` + tb("barr", "svg:arr", "Arrange", "Đổi cách sắp xếp linh kiện").replace('class="bbtn"', 'class="bbtn key"') + tb("bstyle", "svg:scheme", "Style","Đổi kiểu đi dây").replace('class="bbtn"', 'class="bbtn key"') + tb("brot", "svg:rot", "Xoay", "Xoay board 90°")
+          + `<span class="bwtools">` + tb("barr", "svg:arr", "Arrange", "Đổi cách sắp xếp linh kiện").replace('class="bbtn"', 'class="bbtn key"') + tb("bstyle", "svg:scheme", "Style","Đổi kiểu đi dây").replace('class="bbtn"', 'class="bbtn key"') + tb("brot", "svg:rot", "Xoay", "Xoay board 90°") + tb("bflip", "svg:flip", "Lật", "Lật mặt: xem mặt trước / mặt sau (V)")
           + `<span class="bsep"></span><label class="bslider" title="Dãn dây"><i aria-hidden="true">↔</i><input id="bspread" type="range" min="0.6" max="2.8" step="0.1" value="${B.spread}" aria-label="Dãn dây"><output id="bspreadv">×${B.spread}</output></label></span>`
           + `<span class="bbtools" hidden>` + tb("bbstyle", "🔀", "Đi dây", "Đổi kiểu dây: vuông góc / tách / cong / vát 45°") + `<label class="bslider" title="Dãn dây"><i aria-hidden="true">↔</i><input id="bbspread" type="range" min="0.6" max="2.8" step="0.1" value="${B.spread}" aria-label="Dãn dây"><output id="bbspreadv">×${B.spread}</output></label>`
           + tb("bbghost", "👁", "Viền", "Ẩn nhanh linh kiện, chỉ để viền mỏng định vị (bấm lần nữa để hiện lại)")
@@ -940,6 +1039,7 @@
         bar.insertBefore(tools, zoomBox); if (zoomBox) tools.appendChild(zoomBox); zoomBox && zoomBox.appendChild(tools.querySelector("#bpng"));   // Export cuối cùng bên phải, đi cùng cụm zoom
         $("#barr").onclick = () => arrangeModules(); $("#bauto").onclick = () => autoWireAll(); ["bsync", "bxchk"].forEach(id => $("#" + id).classList.add("big"));
         $("#brot").onclick = () => rotateBoard();
+        $("#bflip").onclick = () => toggleViewFlip();
         $("#bstyle").onclick = () => cycleStyle();
         $("#bspread").oninput = e => setSpread(+e.target.value);
         $("#bpng").onclick = () => exportDialog();
@@ -957,11 +1057,17 @@
     }
     if (!$("#btitle")) { const t = document.createElement("div"); t.id = "btitle"; t.className = "btitle"; $("#bboard").after(t); }
     if (!$("#bname")) { const nm = document.createElement("div"); nm.id = "bname"; nm.className = "bname"; s.after(nm); }
+    if (!$("#bface")) {
+      const fc = document.createElement("div"); fc.id = "bface"; fc.className = "bface"; fc.setAttribute("role", "group"); fc.setAttribute("aria-label", "Mặt xem");
+      fc.innerHTML = `<button type="button" data-side="0" title="Xem mặt trước (V)">Mặt trước</button><button type="button" data-side="1" title="Xem mặt sau / lật gương (V)">Mặt sau</button>`;
+      fc.addEventListener("click", e => { const b = e.target.closest("[data-side]"); if (b) toggleViewFlip(+b.dataset.side === 1); });
+      s.after(fc);
+    }
     if (!$("#buyBtnW")) { const bb = document.createElement("a"); bb.id = "buyBtnW"; bb.className = "buy-btn"; bb.hidden = true; bb.target = "_blank"; bb.rel = "noopener sponsored nofollow"; s.after(bb); A.redrawBuy(); }   // nút Mua tại đây, góc phải dưới
     if (!$("#bwinfo")) { const wi = document.createElement("div"); wi.id = "bwinfo"; wi.className = "bwinfo"; wi.hidden = true; s.after(wi); }
-    // chuột phải: menu Xoá / Tự nối chân
+    // chuột phải: menu Xoá / Tự nối chân / Xoay / Lật mặt
     s.addEventListener("contextmenu", e => {
-      const node = e.target.closest(".bnode"), w = e.target.closest("[data-wm]"), mcu = B.bb.on && e.target.closest(".bbmcu");
+      const node = e.target.closest(".bnode, .sock[data-m]"), w = e.target.closest("[data-wm]"), mcu = B.bb.on && e.target.closest(".bbmcu");
       e.preventDefault();
       if (mcu) {
         const k = +mcu.dataset.h; B.selX = { t: "board", k }; B.selM = B.selW = null; B.bb.cur = k; draw();
@@ -969,20 +1075,25 @@
       } else if (node) {
         const i = +node.dataset.m; B.selM = i; B.selW = null; draw();
         const mv = B.bb.on ? hosts().filter(h => h !== hostOf(B.mods[i])).map(h => ["🔁 Cắm vào " + hostBoard(h).name, () => { const m = B.mods[i]; unwireMod(i, true); m.host = h; autoAssign(m); cleanBus(); save(); refresh(); }]) : [];
-        ctxMenu(e, [...mv, ...(mv.length ? ["-"] : []), ["⟳ Xoay 90°", () => rotateMod(i), "R"], ["✨ Tự nối chân", () => autoMod(i)], "-", ["🔌 Xoá nối dây linh kiện", () => unwireMod(i)], ["🗑 Xoá linh kiện", () => removeMod(i), "Del"], ...WIRE_ITEMS()]);
+        ctxMenu(e, [...mv, ...(mv.length ? ["-"] : []), ["⟳ Xoay 90°", () => rotateMod(i), "R"], ...(!B.bb.on ? [["⇋ Lật mặt linh kiện", () => flipMod(i), "F"]] : []), ["✨ Tự nối chân", () => autoMod(i)], "-", ["🔌 Xoá nối dây linh kiện", () => unwireMod(i)], ["🗑 Xoá linh kiện", () => removeMod(i), "Del"], ...WIRE_ITEMS()]);
       } else if (w) {
         const i = +w.dataset.wm, l = w.dataset.wl; selectWire(i, l);
         ctxMenu(e, [["✨ Tự nối lại chân này", () => rewire(i, l)], ["✨ Tự nối chân linh kiện", () => autoMod(i)], "-", ["🔌 Xoá nối dây", () => removeWire(i, l), "Del"], ["🔌 Xoá nối dây linh kiện", () => unwireMod(i)], ...WIRE_ITEMS()]);
       } else if (B.bb.on && window.BBOARD) {
         const bi = BBOARD.bbAt(toSvg(e));
         ctxMenu(e, [["＋ Thêm breadboard", () => { if (B.bb.n >= 3) return A.toast("Tối đa 3 breadboard."); B.bb.n++; B.cam = null; save(); refresh(); }], ...(B.bb.n > 1 ? [["－ Xoá breadboard này", () => { B.bb.sel = bi; BBOARD.removeBB(); save(); refresh(); }]] : []), ...WIRE_ITEMS().filter(x => x === "-" || !/kiểu đi dây/.test(x[0])), "-", ["⬇ Xuất ảnh PNG", () => exportAs("png")]]);
-      } else ctxMenu(e, [["🧲 Sắp xếp linh kiện", arrangeModules], ["⟳ Xoay board 90°", rotateBoard], ...(B.mods.length ? ["-", ["✨ Tự nối tất cả chân", () => { B.mods.forEach(autoAssign); save(); refresh(); }], ["🔌 Xoá hết nối dây", () => { B.mods.forEach((m, j) => unwireMod(j, true)); save(); refresh(); A.toast("Đã xoá hết nối dây"); }]] : []), ...WIRE_ITEMS(), "-", ["⬇ Xuất ảnh PNG", () => exportAs("png")]]);
+      } else ctxMenu(e, [["🧲 Sắp xếp linh kiện", arrangeModules], ["⟳ Xoay board 90°", rotateBoard], ["⇋ Lật mặt board", flipBoard, "F"], ["⇋ Xem mặt trước / mặt sau", () => toggleViewFlip(), "V"], ...(B.mods.length ? ["-", ["✨ Tự nối tất cả chân", () => { B.mods.forEach(autoAssign); save(); refresh(); }], ["🔌 Xoá hết nối dây", () => { B.mods.forEach((m, j) => unwireMod(j, true)); save(); refresh(); A.toast("Đã xoá hết nối dây"); }]] : []), ...WIRE_ITEMS(), "-", ["⬇ Xuất ảnh PNG", () => exportAs("png")]]);
     });
     document.addEventListener("pointerdown", e => { if (!e.target.closest(".bmenu")) closeMenu(); if ($("#bsetBtn") && !e.target.closest(".bset, #bsetBtn")) toggleSet(false); }, true);
     addEventListener("keydown", e => {
       if (e.key === "Escape") { closeMenu(); toggleSet(false); }
-      if (A.state.tab === "build" && (e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && B.selM != null && !(e.target.closest && e.target.closest("input, textarea, select, [contenteditable]"))) { e.preventDefault(); rotateMod(B.selM); return; }
-      if (A.state.tab !== "build" || !["Delete", "Backspace"].includes(e.key) || e.target.closest("input, textarea, select, [contenteditable]")) return;
+      const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+      if (A.state.tab === "build" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
+        if ((e.key === "r" || e.key === "R") && B.selM != null) { e.preventDefault(); rotateMod(B.selM); return; }
+        if (!B.bb.on && (e.key === "v" || e.key === "V")) { e.preventDefault(); toggleViewFlip(); return; }
+        if (!B.bb.on && (e.key === "f" || e.key === "F")) { e.preventDefault(); if (B.selM != null && B.mods[B.selM]) flipMod(B.selM); else flipBoard(); return; }
+      }
+      if (A.state.tab !== "build" || !["Delete", "Backspace"].includes(e.key) || typing) return;
       if (B.selW || B.selM != null || (B.bb.on && B.selX)) { e.preventDefault(); deleteSel(); }
     });
     // kéo nền = di chuyển khung nhìn; cuộn = zoom; chạm pad khi đang chọn socket = nối
@@ -997,14 +1108,15 @@
       s.addEventListener("pointermove", mv); s.addEventListener("pointerup", up);
     });
     s.addEventListener("pointermove", e => { if (B.bb.on && window.BBOARD && e.buttons === 0) BBOARD.hover(toSvg(e)); });
-    s.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 / 1.15 : 1.15, toSvg(e)); }, { passive: false });
+    s.addEventListener("wheel", e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1 / 1.15 : 1.15, toView(e)); }, { passive: false });
     $("#bzin").onclick = () => zoom(1 / 1.3); $("#bzout").onclick = () => zoom(1.3); $("#bfit").onclick = () => { B.cam = null; draw(); };
   }
   // breadboard: tải js/breadboard.js lần đầu bật
   function syncBB() {
-    const on = !!(B.bb.on && window.BBOARD && BBOARD.ok()), t = $("#bbtog"), w = $("#bmwire");
+    const on = !!(B.bb.on && window.BBOARD && BBOARD.ok()), t = $("#bbtog"), w = $("#bmwire"), fc = $("#bface");
     if (t) { t.setAttribute("aria-pressed", on); t.querySelector("span").textContent = on ? `Breadboard ×${B.bb.n}` : "Breadboard"; } if (w) w.setAttribute("aria-pressed", !on);
     const wt = document.querySelector(".bwtools"), bt = document.querySelector(".bbtools"); if (wt) wt.hidden = on; if (bt) bt.hidden = !on;
+    if (fc) fc.hidden = on;
     const gh = $("#bbghost"); if (gh) gh.setAttribute("aria-pressed", !!B.bb.ghost);
     const op = $("#bbop"); if (op) { op.value = B.bb.op ?? .5; $("#bbopv").textContent = Math.round((B.bb.op ?? .5) * 100) + "%"; }
   }
@@ -1017,12 +1129,12 @@
   async function resetView() {
     const tt = x => window.trEN ? trEN(x) : x;
     if (B.mods.length && !(await A.confirmBox(tt("Xoá hết linh kiện và dây nối, chỉ giữ board chính và 1 breadboard?"), { danger: true, title: tt("Xoá hết?"), ok: tt("Xoá hết"), cancel: tt("Huỷ") }))) return;
-    B.mods = []; B.buses = [{}]; B.brot = 0; B.arrLast = null; B.arm = null;
+    B.mods = []; B.buses = [{}]; B.brot = 0; B.bflip = false; B.flip = false; B.arrLast = null; B.arm = null;
     if (window.BBOARD) BBOARD.resetAll(); else B.bb = { ...B.bb, n: 1, board: null };
     B.cam = null; B.selM = B.selW = null; save(); refresh(); A.toast("Đã reset");
   }
   async function toggleBB() {
-    if (!window.BBOARD) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/breadboard.js?v=1795275101"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    if (!window.BBOARD) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/breadboard.js?v=1795275102"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
     if (!BBOARD.ok()) { A.toast("Board này không cắm breadboard được."); return; }
     if (B.bb.on) B.bb.n = B.bb.n % 3 + 1; else { B.bb.on = true; B.bb.n = 1; }   // vào tab breadboard luôn bắt đầu 1 tấm     // đang bật: bấm lần nữa xoay vòng 1 → 2 → 3 tấm
     B.cam = null; B.selM = B.selW = null; save(); refresh();
@@ -1133,16 +1245,17 @@
     const bt = $("#btitle"); if (bt) bt.textContent = b.name;
     if (!supported(b)) { box.innerHTML = `<p class="wtext">Chưa hỗ trợ board này.</p>`; return; }
     const W = warnings();
-    const cards = B.mods.map((m, i) => { const d = M[m.type]; return `<div class="bcard" style="--mc:${d.color}"><div class="bc-h"><b>${esc(d.name)}</b><span>${esc(d.iface)} · ${esc(d.vcc)}</span><button class="icon-btn bx" data-del="${i}" aria-label="Bỏ">✕</button></div>
+    const cards = B.mods.map((m, i) => { const d = M[m.type]; return `<div class="bcard" style="--mc:${d.color}"><div class="bc-h"><b>${esc(d.name)}${mflip(m) ? ' <em class="btag-back">BACK</em>' : ""}</b><span>${esc(d.iface)} · ${esc(d.vcc)}</span>${!B.bb.on ? `<button class="icon-btn bflp${mflip(m) ? " on" : ""}" data-flip="${i}" title="Lật mặt linh kiện (F)" aria-label="Lật mặt linh kiện">⇋</button>` : ""}<button class="icon-btn bx" data-del="${i}" aria-label="Bỏ">✕</button></div>
       <table class="btbl">${d.pins.map(([label]) => { const n = getPin(m, label); return `<tr><th>${esc(label)}</th><td>${n ? `<b>${esc(n)}</b>` : '<span class="muted">chưa nối</span>'}</td><td>${n ? `<button class="tap" data-un="${i}" data-l="${esc(label)}" title="Gỡ dây">✕</button>` : ""}</td></tr>`; }).join("")}</table></div>`; }).join("");
     box.innerHTML = `<div class="seg btabs"><button data-tab="mods" aria-pressed="${B.tab === "mods"}">Module</button><button data-tab="code" aria-pressed="${B.tab === "code"}">Code</button></div>
-      ${B.tab === "mods" ? `<p class="muted small bhint">Chọn linh kiện hoặc dây rồi nhấn Delete, hoặc nhấp chuột phải để mở menu Xoá / Tự nối chân / Xoay. Phím R xoay linh kiện đang chọn.</p>
+      ${B.tab === "mods" ? `<p class="muted small bhint">Chọn linh kiện hoặc dây rồi nhấn Delete, hoặc nhấp chuột phải để mở menu Xoá / Tự nối chân / Xoay / Lật. Phím R xoay, F lật linh kiện/board, V lật mặt toàn mạch.</p>
         <div class="blegend">${LEGEND.map(([r, t]) => `<span><i style="background:${COLOR[r]}"></i>${t}</span>`).join("")}</div>
         ${W.length ? `<div class="bwarn">${W.map(([t, s, k]) => `<div class="w-${t === "check" ? "warn" : t}">${t === "ban" ? "⛔" : t === "warn" || t === "check" ? "⚠" : t === "todo" ? "○" : "ℹ"} ${esc(s)}${k ? ` <button type="button" class="wok" data-wok="${esc(k)}">✓ Đã kiểm</button>` : ""}</div>`).join("")}</div>` : ""}${cards}`
       : `<pre class="code bcode">${esc(code())}</pre><button class="btn-share" data-copy>Copy #define</button>`}
       <div class="bexp"><button data-exp="png">⬇ Ảnh PNG</button><button data-exp="json">⬇ File .json</button><button data-exp="link">🔗 Link</button><label>⬆ Mở .json<input type="file" accept=".json,application/json" hidden></label></div>`;
     bindAddBtns(box);
     box.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { B.mods.splice(+x.dataset.del, 1); cleanBus(); B.arm = null; save(); refresh(); });
+    box.querySelectorAll("[data-flip]").forEach(x => x.onclick = () => flipMod(+x.dataset.flip));
     box.querySelectorAll("[data-un]").forEach(x => x.onclick = () => { setPin(B.mods[+x.dataset.un], x.dataset.l, null); save(); refresh(); });
     box.querySelectorAll("[data-wok]").forEach(x => x.onclick = () => { const [ty, l] = x.dataset.wok.split("|"); const m = B.mods.find(q => M[q.type].short === ty && !(q.ok && q.ok[l])); if (m) { (m.ok = m.ok || {})[l] = true; save(); refresh(); } });   // Đã kiểm: tắt cảnh báo của chân này
     const au = box.querySelector("[data-auto]"); if (au) au.onclick = () => { B.mods.forEach(autoAssign); save(); refresh(); };
@@ -1155,19 +1268,21 @@
   function refresh() { draw(); side(); syncBB(); }
 
   /* ---------- Lưu / export ---------- */
-  const dump = () => ({ board: A.state.b.id, bus: B.buses[0] || {}, buses: B.buses, mods: B.mods, spread: B.spread, style: B.style, brot: brot(), bb: B.bb });
+  const dump = () => ({ board: A.state.b.id, bus: B.buses[0] || {}, buses: B.buses, mods: B.mods, spread: B.spread, style: B.style, brot: brot(), ...(bflip() ? { bflip: true } : {}), ...(B.flip ? { flip: true } : {}), bb: B.bb });
   function load(o) {
     if (!o || o.board !== board().id) { A.toast("File này của board khác."); return; }
     B.buses = Array.isArray(o.buses) ? o.buses.map(x => x || {}) : [o.bus || {}]; B.mods = (o.mods || []).filter(m => M[m.type]);
     if (typeof o.spread === "number") B.spread = o.spread;
     if (typeof o.style === "number") B.style = o.style % 4;
     B.brot = [0, 90, 180, 270].includes(o.brot) ? o.brot : 0;
+    B.bflip = !!o.bflip;
+    B.flip = !!o.flip;
     B.bb = o.bb && typeof o.bb === "object" ? { on: !!o.bb.on, n: Math.min(3, Math.max(1, o.bb.n | 0 || 1)), board: o.bb.board || null, extra: Array.isArray(o.bb.extra) ? o.bb.extra.filter(x => window.BOARDS.some(b => b.id === x.id)) : [], cur: 0, op: typeof o.bb.op === "number" ? o.bb.op : .5, ghost: !!o.bb.ghost, sel: 0 } : { on: false, n: 1, board: null };
     if ($("#bspread")) { $("#bspread").value = B.spread; $("#bspreadv").textContent = "×" + B.spread; }
     B.cam = null; save();
   }
   function save() { try { localStorage.setItem("build:" + board().id, JSON.stringify(dump())); } catch (e) { } }
-  function restore() { CUR = 0; B.boardId = board().id; B.buses = [{}]; B.mods = []; B.arm = null; B.cam = null; B.brot = 0; B.bb = { on: false, n: 1, board: null, extra: [], cur: 0 }; try { const o = JSON.parse(localStorage.getItem("build:" + B.boardId) || "null"); if (o) load(o); } catch (e) { } }
+  function restore() { CUR = 0; B.boardId = board().id; B.buses = [{}]; B.mods = []; B.arm = null; B.cam = null; B.brot = 0; B.bflip = false; B.flip = false; B.bb = { on: false, n: 1, board: null, extra: [], cur: 0 }; try { const o = JSON.parse(localStorage.getItem("build:" + B.boardId) || "null"); if (o) load(o); } catch (e) { } }
   const popBom = () => {
     if (!window.showBomPopup) return;
     const items = (B.mods || []).map(m => { const d = M[m.type] || {}; return { name: d.name || m.type, query: (d.name || m.type).replace(/\(.*?\)/g, "").trim() }; });
@@ -1298,7 +1413,7 @@
       const c = document.createElement("canvas"); c.width = W * k; c.height = H * k;
       const g = c.getContext("2d"); g.scale(k, k);
       if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); }
-      g.fillStyle = ink; g.font = "bold 26px sans-serif"; g.textBaseline = "alphabetic"; g.fillText(`${b.name} · Pindex Wiring`, P, 46);
+      g.fillStyle = ink; g.font = "bold 26px sans-serif"; g.textBaseline = "alphabetic"; g.fillText(`${b.name} · Pindex Wiring${vflip() ? " (Mặt sau / Back)" : ""}`, P, 46);
       if (best) best.draw(g, (W - best.w * s) / 2, HEAD + (H - HEAD - FOOT - best.h * s) / 2, s);
       if (logo) {   // logo pindexio to rõ góc phải dưới
         const z = 40; g.font = "bold 28px sans-serif"; g.textAlign = "right"; g.textBaseline = "middle";

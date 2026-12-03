@@ -1,0 +1,1197 @@
+[
+ {
+  "name": "get_state",
+  "description": "Trạng thái bo: kích thước, linh kiện (id, fp, x, y, rot, nets), số dây, DRC, mạng chưa nối. Gọi đầu tiên.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "get_rules",
+  "description": "Quy tắc thiết kế lấy từ code: khe hở, pad, dây nhảy, độ rộng, mass, quy ước xoay và đánh số header.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "get_geometry",
+  "description": "Hình học thật (mm, đã xoay): toạ độ từng chân + bán kính + mạng, khung thân linh kiện, viền bo, đường đồng (id, pts, w), dây nhảy, lỗ. Lọc bằng nets/parts để bớt token.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "get_image",
+  "description": "Ảnh PNG nhỏ của bo để nhìn 1 lần (thay chụp màn hình). Nên gọi sau autoroute / build_from_netlist để kiểm tra trực quan mặt đồng và bố cục linh kiện trước khi bàn giao. layer: copper (mặt đồng, mặc định) | silk (in lụa) | parts (thân linh kiện). Dây chưa nối vẽ nét đỏ đứt. format:\"svg\" trả SVG chữ.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "layer": {
+     "type": "string",
+     "enum": [
+      "copper",
+      "silk",
+      "parts"
+     ]
+    },
+    "width": {
+     "type": "integer",
+     "description": "px, 200–1600, mặc định 700"
+    },
+    "mirror": {
+     "type": "boolean"
+    },
+    "rats": {
+     "type": "boolean"
+    },
+    "format": {
+     "type": "string",
+     "enum": [
+      "png",
+      "svg"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "check_current",
+  "description": "Kiểm dòng theo IPC-2221 (lớp ngoài): khai báo dòng từng mạng → độ rộng cần, đoạn quá hẹp, chiều dài, điện trở, sụt áp. Không truyền currents thì dùng dòng đã khai ở build_from_netlist/autoroute. Báo cả dây nhảy mang dòng vượt mức (jumperIssue).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "currents": {
+     "type": "object",
+     "description": "Mạng → ampe, vd {\"VM\":5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "dT": {
+     "type": "number",
+     "description": "Độ tăng nhiệt cho phép °C (mặc định 10)"
+    },
+    "copper_um": {
+     "type": "number",
+     "description": "Độ dày đồng µm (mặc định 35 = 1 oz)"
+    },
+    "jumper_max_current": {
+     "type": "number",
+     "description": "Dòng tối đa (A) cho phép đi qua dây nhảy (mặc định 1)."
+    }
+   },
+   "required": [
+    "currents"
+   ]
+  }
+ },
+ {
+  "name": "list_parts",
+  "description": "Tra danh sách linh kiện/footprint có sẵn trong Pindexio (kèm tên các chân) để dùng với add_part. Footprint chuẩn: dip8, to220, term2_508, term3_508 (cầu đấu vít 5,08), smd_2512 (shunt), mount_m2, mount_m3 (lỗ bắt vít M2/M3), R, C, ecap5/6/8, to92, irfz44n, pinHdr_N, smd_0402…1206, smd_sot23, smd_soic8.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "q": {
+     "type": "string",
+     "description": "Từ khoá lọc (vd: smd, led, esp, pinHdr, sot23)"
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Số kết quả tối đa",
+     "default": 40
+    }
+   }
+  }
+ },
+ {
+  "name": "build_from_netlist",
+  "description": "Lệnh cấp cao nên dùng: xoá bo, thêm linh kiện kèm nets, tự Sắp xếp thử nhiều seed + autoroute + đổ đồng GND, giữ bản điểm tốt nhất, trả báo cáo (failed, jumpersNeeded, drc, score). Có x,y cho mọi linh kiện thì giữ vị trí, chỉ đi dây. Sau khi xong nên gọi get_image kiểm tra trực quan. Lâu: 10–60 s. Mạch có dòng lớn: truyền currents để app tự tính độ rộng và tránh dây nhảy. Kết quả có gndIslands (đồng GND bị chia đảo) và hotJumpers (dây nhảy trên mạng dòng lớn) – cả hai đều phải bằng 0.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "fp": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string",
+        "description": "Tên tuỳ chọn, vd R1"
+       },
+       "val": {
+        "type": "string"
+       },
+       "nets": {
+        "type": "object",
+        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+        "additionalProperties": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "rot": {
+        "type": "number",
+        "enum": [
+         0,
+         90,
+         180,
+         270
+        ]
+       },
+       "lock": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "fp"
+      ]
+     }
+    },
+    "board": {
+     "type": "object",
+     "properties": {
+      "w": {
+       "type": "number"
+      },
+      "h": {
+       "type": "number"
+      }
+     }
+    },
+    "tries": {
+     "type": "integer",
+     "description": "Số seed thử (1–8, mặc định 3)"
+    },
+    "keep_host": {
+     "type": "boolean"
+    },
+    "fit": {
+     "type": "boolean"
+    },
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Chỉ đi các mạng này (giữ nguyên mạng khác)"
+    },
+    "max_jumpers": {
+     "type": "integer",
+     "description": "Giới hạn số dây nhảy tự đặt"
+    },
+    "no_jumpers": {
+     "type": "boolean",
+     "description": "Cấm dây nhảy"
+    },
+    "net_widths": {
+     "type": "object",
+     "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "pour_gnd": {
+     "type": "boolean",
+     "description": "Bật/tắt đổ đồng GND trước khi đi"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Giây, 1–60 (mặc định 10)"
+    },
+    "currents": {
+     "type": "object",
+     "description": "Dòng (A) theo mạng, vd {\"VIN\":5,\"GND\":5}. App tự đặt độ rộng đồng theo IPC-2221 (ΔT 10 °C, đồng 35 µm) và CẤM dây nhảy cho mạng > jumper_max_current. Nên khai thay vì tự đoán net_widths.",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "jumper_max_current": {
+     "type": "number",
+     "description": "Dòng tối đa (A) cho phép đi qua dây nhảy (mặc định 1)."
+    },
+    "no_jumper_nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Thêm mạng cấm dây nhảy (ngoài các mạng dòng lớn)."
+    },
+    "net_alias": {
+     "type": "object",
+     "description": "Bí danh mạng → chân board chủ, vd {\"BTN_A\":\"IO4\"}. Tên chân tự nhận 12 = GPIO12 = IO12."
+    }
+   },
+   "required": [
+    "parts"
+   ]
+  }
+ },
+ {
+  "name": "add_part",
+  "description": "Thêm 1 linh kiện. Gán mạng cho chân qua nets rồi gọi autoroute (đừng tự vẽ dây). Sai mã/chân → lỗi kèm gợi ý.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "fp": {
+     "type": "string"
+    },
+    "ref": {
+     "type": "string",
+     "description": "Tên tuỳ chọn, vd R1"
+    },
+    "val": {
+     "type": "string"
+    },
+    "nets": {
+     "type": "object",
+     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+     "additionalProperties": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "rot": {
+     "type": "number",
+     "enum": [
+      0,
+      90,
+      180,
+      270
+     ]
+    },
+    "lock": {
+     "type": "boolean"
+    },
+    "net_alias": {
+     "type": "object",
+     "description": "Bí danh mạng → chân board chủ, vd {\"BTN_A\":\"IO4\"}. Tên chân tự nhận 12 = GPIO12 = IO12."
+    },
+    "anchor": {
+     "type": "string",
+     "enum": [
+      "origin",
+      "center"
+     ],
+     "description": "center: x,y là tâm thân linh kiện sau xoay (khỏi đo gốc toạ độ từng module)."
+    }
+   },
+   "required": [
+    "fp"
+   ]
+  }
+ },
+ {
+  "name": "add_parts_batch",
+  "description": "Thêm nhiều linh kiện 1 lần (1 bước Hoàn tác); linh kiện lỗi báo riêng. autoroute:true thì đi dây luôn.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "fp": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string",
+        "description": "Tên tuỳ chọn, vd R1"
+       },
+       "val": {
+        "type": "string"
+       },
+       "nets": {
+        "type": "object",
+        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+        "additionalProperties": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "rot": {
+        "type": "number",
+        "enum": [
+         0,
+         90,
+         180,
+         270
+        ]
+       },
+       "lock": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "fp"
+      ]
+     }
+    },
+    "autoroute": {
+     "type": "boolean"
+    },
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Chỉ đi các mạng này (giữ nguyên mạng khác)"
+    },
+    "max_jumpers": {
+     "type": "integer",
+     "description": "Giới hạn số dây nhảy tự đặt"
+    },
+    "no_jumpers": {
+     "type": "boolean",
+     "description": "Cấm dây nhảy"
+    },
+    "net_widths": {
+     "type": "object",
+     "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "pour_gnd": {
+     "type": "boolean",
+     "description": "Bật/tắt đổ đồng GND trước khi đi"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Giây, 1–60 (mặc định 10)"
+    }
+   },
+   "required": [
+    "parts"
+   ]
+  }
+ },
+ {
+  "name": "move_part",
+  "description": "Dời linh kiện (x,y tuyệt đối hoặc dx,dy; tuỳ chọn rot). Mặc định gỡ đường tự đi của các mạng liên quan; autoroute:true đi lại.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "dx": {
+     "type": "number"
+    },
+    "dy": {
+     "type": "number"
+    },
+    "rot": {
+     "type": "number"
+    },
+    "keep_traces": {
+     "type": "boolean"
+    },
+    "autoroute": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "rotate_part",
+  "description": "Xoay linh kiện: rot tuyệt đối (0/90/180/270) hoặc by (+90 mặc định, chiều kim đồng hồ nhìn mặt trước).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "rot": {
+     "type": "number"
+    },
+    "by": {
+     "type": "number"
+    },
+    "keep_traces": {
+     "type": "boolean"
+    },
+    "autoroute": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "remove_part",
+  "description": "Xoá linh kiện (id hoặc ids) và đường tự đi của mạng liên quan.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "set_nets",
+  "description": "Đổi mạng của chân 1 linh kiện. replace:true thay toàn bộ.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "nets": {
+     "type": "object",
+     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+     "additionalProperties": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "replace": {
+     "type": "boolean"
+    },
+    "net_alias": {
+     "type": "object",
+     "description": "Bí danh mạng → chân board chủ, vd {\"BTN_A\":\"IO4\"}. Tên chân tự nhận 12 = GPIO12 = IO12."
+    }
+   },
+   "required": [
+    "id",
+    "nets"
+   ]
+  }
+ },
+ {
+  "name": "clear_board",
+  "description": "Xoá đường đồng, dây nhảy; mặc định xoá cả linh kiện (giữ board chủ). keep_parts:true chỉ xoá dây.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "keep_parts": {
+     "type": "boolean"
+    },
+    "remove_host": {
+     "type": "boolean"
+    },
+    "reset_widths": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "arrange",
+  "description": "Sắp xếp linh kiện có seed (cùng seed = cùng kết quả). tries:n thử n seed, autoroute:true đi dây mỗi lần và giữ bản tốt nhất (ít mạng hỏng, ít DRC, ít dây nhảy, bo nhỏ).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "seed": {
+     "type": "integer"
+    },
+    "seeds": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     }
+    },
+    "tries": {
+     "type": "integer"
+    },
+    "start_seed": {
+     "type": "integer"
+    },
+    "autoroute": {
+     "type": "boolean"
+    },
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Chỉ đi các mạng này (giữ nguyên mạng khác)"
+    },
+    "max_jumpers": {
+     "type": "integer",
+     "description": "Giới hạn số dây nhảy tự đặt"
+    },
+    "no_jumpers": {
+     "type": "boolean",
+     "description": "Cấm dây nhảy"
+    },
+    "net_widths": {
+     "type": "object",
+     "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "pour_gnd": {
+     "type": "boolean",
+     "description": "Bật/tắt đổ đồng GND trước khi đi"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Giây, 1–60 (mặc định 10)"
+    }
+   }
+  }
+ },
+ {
+  "name": "autoroute",
+  "description": "Tự đi dây (bo 1 mặt, tự đặt dây nhảy khi kẹt; cuối cùng dùng dây tầng 2 có vỏ nếu insulated bật). Tuỳ chọn: chỉ một số mạng, giới hạn/cấm dây nhảy, độ rộng theo mạng, đổ GND, bật/tắt và giới hạn dây tầng 2. Trả failed, jumpersNeeded (insulated/onPin), how (đếm cách nối), warnCount, hints. Xong nên gọi get_image kiểm tra trực quan. Mạch có dòng lớn: truyền currents để app tự tính độ rộng và tránh dây nhảy. Kết quả có gndIslands (đồng GND bị chia đảo) và hotJumpers (dây nhảy trên mạng dòng lớn) – cả hai đều phải bằng 0.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Chỉ đi các mạng này (giữ nguyên mạng khác)"
+    },
+    "max_jumpers": {
+     "type": "integer",
+     "description": "Giới hạn số dây nhảy tự đặt"
+    },
+    "no_jumpers": {
+     "type": "boolean",
+     "description": "Cấm dây nhảy"
+    },
+    "net_widths": {
+     "type": "object",
+     "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "pour_gnd": {
+     "type": "boolean",
+     "description": "Bật/tắt đổ đồng GND trước khi đi"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Giây, 1–60 (mặc định 10)"
+    },
+    "insulated": {
+     "type": "boolean",
+     "description": "Bật/tắt dây tầng 2 (dây có vỏ, bắt chéo được) cho chỗ vẫn kẹt. Mặc định bật. Lưu vào dự án."
+    },
+    "max_insulated": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "Giới hạn số dây tầng 2 tự đặt; null = không giới hạn. Lưu vào dự án."
+    },
+    "currents": {
+     "type": "object",
+     "description": "Dòng (A) theo mạng, vd {\"VIN\":5,\"GND\":5}. App tự đặt độ rộng đồng theo IPC-2221 (ΔT 10 °C, đồng 35 µm) và CẤM dây nhảy cho mạng > jumper_max_current. Nên khai thay vì tự đoán net_widths.",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "jumper_max_current": {
+     "type": "number",
+     "description": "Dòng tối đa (A) cho phép đi qua dây nhảy (mặc định 1)."
+    },
+    "no_jumper_nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Thêm mạng cấm dây nhảy (ngoài các mạng dòng lớn)."
+    }
+   }
+  }
+ },
+ {
+  "name": "set_net_width",
+  "description": "Độ rộng đồng cho mạng (mm, 0.2–5), vd dây công suất 1.5. {net,w} hoặc {widths:{...}}; w=0 bỏ.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "net": {
+     "type": "string"
+    },
+    "w": {
+     "type": "number"
+    },
+    "widths": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "add_trace",
+  "description": "Vẽ tay 1 đường đồng (khoá, autoroute giữ nguyên). Đầu/cuối đặt đúng toạ độ chân từ get_geometry.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "net": {
+     "type": "string"
+    },
+    "pts": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "w": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "net",
+    "pts"
+   ]
+  }
+ },
+ {
+  "name": "add_jumper",
+  "description": "Thêm dây nhảy giữa 2 điểm (dây trần dài 2,54–10,16 mm, lỗ Ø0,4). insulated:true = dây tầng 2 có vỏ (≥ 2,54 mm, không giới hạn dài, bắt chéo được).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "net": {
+     "type": "string"
+    },
+    "insulated": {
+     "type": "boolean",
+     "description": "Dây có vỏ (tầng 2)"
+    },
+    "a": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "b": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    }
+   },
+   "required": [
+    "net",
+    "a",
+    "b"
+   ]
+  }
+ },
+ {
+  "name": "delete_trace",
+  "description": "Xoá đường/dây nhảy theo ids, jumper_ids, net, hoặc all_unlocked.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "number"
+    },
+    "ids": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "jumper_ids": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "net": {
+     "type": "string"
+    },
+    "all_unlocked": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "pour_gnd",
+  "description": "Đổ đồng GND vào chỗ trống (nan nhiệt ở chân GND). Mặc định đi dây lại để bỏ đường GND thừa.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    },
+    "clearance": {
+     "type": "number"
+    },
+    "reroute": {
+     "type": "boolean"
+    },
+    "nets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Chỉ đi các mạng này (giữ nguyên mạng khác)"
+    },
+    "max_jumpers": {
+     "type": "integer",
+     "description": "Giới hạn số dây nhảy tự đặt"
+    },
+    "no_jumpers": {
+     "type": "boolean",
+     "description": "Cấm dây nhảy"
+    },
+    "net_widths": {
+     "type": "object",
+     "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "pour_gnd": {
+     "type": "boolean",
+     "description": "Bật/tắt đổ đồng GND trước khi đi"
+    },
+    "time_limit": {
+     "type": "number",
+     "description": "Giây, 1–60 (mặc định 10)"
+    }
+   }
+  }
+ },
+ {
+  "name": "batch",
+  "description": "Chạy nhiều lệnh liên tiếp trong 1 lần gọi (1 bước Hoàn tác), trả kết quả từng bước. ops:[{action,args}].",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ops": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "action": {
+        "type": "string"
+       },
+       "args": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "action"
+      ]
+     }
+    },
+    "stop_on_error": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ops"
+   ]
+  }
+ },
+ {
+  "name": "get_drc",
+  "description": "Chạy kiểm tra DRC: errors = lỗi khoảng cách / chập mạch; warnings = khó lắp ráp (dây nhảy dưới thân linh kiện…) hoặc mảng đồng GND bị chia đảo / cổ chai GND hẹp (< 0,7 mm), không chặn.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "export_pdi",
+  "description": "Trả nguyên file dự án .pdi (JSON) của bo hiện tại.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "load_pdi",
+  "description": "Nạp dự án .pdi (object như export_pdi trả về). Sai định dạng → lỗi thật. Đừng nhét dây vào đây: dùng autoroute.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "doc": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "doc"
+   ]
+  }
+ },
+ {
+  "name": "create_board",
+  "description": "Tạo khung bo PCB mới (chữ nhật, tròn hoặc đa giác).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "shape": {
+     "type": "string",
+     "enum": [
+      "rect",
+      "circle",
+      "poly"
+     ],
+     "default": "rect"
+    },
+    "w": {
+     "type": "number",
+     "description": "Chiều rộng mm (cho rect)",
+     "default": 50
+    },
+    "h": {
+     "type": "number",
+     "description": "Chiều cao mm (cho rect)",
+     "default": 30
+    },
+    "rx": {
+     "type": "number",
+     "description": "Bo góc mm",
+     "default": 1.5
+    },
+    "d": {
+     "type": "number",
+     "description": "Đường kính mm (cho circle/poly)",
+     "default": 40
+    },
+    "n": {
+     "type": "integer",
+     "description": "Số cạnh (cho poly)",
+     "default": 6
+    }
+   }
+  }
+ },
+ {
+  "name": "resize_board",
+  "description": "Đổi kích thước bo PCB hiện tại mà vẫn giữ nguyên linh kiện và đường mạch.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "w": {
+     "type": "number",
+     "description": "Chiều rộng mới (mm)"
+    },
+    "h": {
+     "type": "number",
+     "description": "Chiều cao mới (mm)"
+    },
+    "rx": {
+     "type": "number",
+     "description": "Bo góc (mm)"
+    }
+   }
+  }
+ },
+ {
+  "name": "set_route_config",
+  "description": "Chỉnh độ rộng đường mạch (Route size) cho dây tín hiệu (w_sig) và dây nguồn (w_pwr), đơn vị mm (0.2 - 3.0); bật/tắt và giới hạn dây tầng 2.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "w_sig": {
+     "type": "number",
+     "description": "Độ rộng dây tín hiệu (mm, vd: 0.4, 0.8)"
+    },
+    "w_pwr": {
+     "type": "number",
+     "description": "Độ rộng dây nguồn GND/3V3/5V (mm, vd: 1.0, 1.5)"
+    },
+    "apply_existing": {
+     "type": "boolean",
+     "description": "Áp dụng luôn cho các dây đã vẽ trên bo",
+     "default": false
+    },
+    "insulated": {
+     "type": "boolean",
+     "description": "Bật/tắt dây tầng 2 (dây có vỏ) khi autoroute kẹt"
+    },
+    "max_insulated": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "Giới hạn số dây tầng 2; null = không giới hạn"
+    }
+   }
+  }
+ },
+ {
+  "name": "get_bom",
+  "description": "Xuất danh sách linh kiện BOM (Bill of Materials) của mạch hiện tại: mã footprint, giá trị, số lượng, ký hiệu (Ref).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "pinworld_search",
+  "description": "Tìm linh kiện trong kho PinWorld (Fritzing parts) theo từ khoá.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "q"
+   ],
+   "properties": {
+    "q": {
+     "type": "string",
+     "description": "Từ khoá tìm kiếm (vd: dht22, oled, relay, ams1117)"
+    },
+    "limit": {
+     "type": "integer",
+     "description": "Số kết quả tối đa",
+     "default": 15
+    }
+   }
+  }
+ },
+ {
+  "name": "pinworld_import",
+  "description": "Tải 1 linh kiện từ PinWorld (theo fzp lấy từ pinworld_search) vào Linh kiện của tôi và nạp vào PCB. Có thể đặt luôn lên bo nếu truyền x, y.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "fzp"
+   ],
+   "properties": {
+    "fzp": {
+     "type": "string",
+     "description": "Mã file .fzp từ kết quả pinworld_search"
+    },
+    "x": {
+     "type": "number",
+     "description": "Toạ độ X (mm) nếu muốn đặt luôn lên bo"
+    },
+    "y": {
+     "type": "number",
+     "description": "Toạ độ Y (mm) nếu muốn đặt luôn lên bo"
+    },
+    "rot": {
+     "type": "number",
+     "description": "Góc xoay (0, 90, 180, 270)",
+     "default": 0
+    }
+   }
+  }
+ },
+ {
+  "name": "edit_mypart",
+  "description": "Sửa thông số footprint của 1 linh kiện đã lưu trong Linh kiện của tôi (PinWorld): tên, kích thước w/h (mm), trạng thái verified, hoặc từng chân (tên, vai trò role: g/3/5/d/c/k/m/s/n, toạ độ x/y mm).",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "fp"
+   ],
+   "properties": {
+    "fp": {
+     "type": "string",
+     "description": "Mã footprint trong Linh kiện của tôi (mine: true)"
+    },
+    "title": {
+     "type": "string",
+     "description": "Tên hiển thị mới"
+    },
+    "w": {
+     "type": "number",
+     "description": "Chiều rộng mới (mm)"
+    },
+    "h": {
+     "type": "number",
+     "description": "Chiều cao mới (mm)"
+    },
+    "verified": {
+     "type": "boolean",
+     "description": "Đánh dấu đã kiểm tra với datasheet"
+    },
+    "pads": {
+     "type": "array",
+     "description": "Danh sách chân cần sửa",
+     "items": {
+      "type": "object",
+      "properties": {
+       "index": {
+        "type": "integer",
+        "description": "Chỉ số chân (bắt đầu từ 0)"
+       },
+       "match_name": {
+        "type": "string",
+        "description": "Hoặc tìm theo tên chân hiện tại"
+       },
+       "name": {
+        "type": "string",
+        "description": "Tên chân mới"
+       },
+       "role": {
+        "type": "string",
+        "enum": [
+         "g",
+         "3",
+         "5",
+         "d",
+         "c",
+         "k",
+         "m",
+         "s",
+         "n"
+        ],
+        "description": "Vai trò: g=GND, 3=3V3, 5=5V, d=SDA, c=SCL, k=SCK, m=MOSI, s=Signal, n=None"
+       },
+       "x": {
+        "type": "number",
+        "description": "Toạ độ X mới của chân (mm)"
+       },
+       "y": {
+        "type": "number",
+        "description": "Toạ độ Y mới của chân (mm)"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "fit_board",
+  "description": "Thu bo vừa khít linh kiện + đường đồng (roomy:true chừa lề rộng, hoặc margin mm).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "roomy": {
+     "type": "boolean"
+    },
+    "margin": {
+     "type": "number"
+    }
+   }
+  }
+ },
+ {
+  "name": "auto_board",
+  "description": "Bật/tắt tự co giãn bo theo linh kiện.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "on": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "save_board_as_mypart",
+  "description": "Lưu cả bo PCB hiện tại thành 1 khối linh kiện tái sử dụng trong Linh kiện của tôi (mã MY:<id>, dùng được với add_part trên mạch khác). Chân của các header nối ra ngoài (connectors, mặc định tự chọn J1/pinHdr) trở thành chân của khối.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "title": {
+     "type": "string",
+     "description": "Tên hiển thị của khối (vd: Gamepad 8 nút)"
+    },
+    "connectors": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Danh sách id linh kiện cổng nối ra ngoài (vd: [\"J1\"]). Bỏ trống thì tự chọn các header J*/pinHdr."
+    },
+    "overwrite": {
+     "type": "boolean",
+     "description": "Ghi đè nếu đang mở sửa bản gốc hoặc trùng tên khối đã có (mặc định true)",
+     "default": true
+    }
+   }
+  }
+ },
+ {
+  "name": "open_mypart_source",
+  "description": "Mở bản thiết kế PCB gốc của 1 khối bo trong Linh kiện của tôi (mã MY:<id>) để chỉnh sửa lại linh kiện/đường mạch, sau đó gọi save_board_as_mypart để lưu đè.",
+  "inputSchema": {
+   "type": "object",
+   "required": [
+    "fp"
+   ],
+   "properties": {
+    "fp": {
+     "type": "string",
+     "description": "Mã footprint khối bo trong Linh kiện của tôi (vd: MY:gamepad-abc123)"
+    }
+   }
+  }
+ }
+]

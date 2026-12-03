@@ -75,7 +75,10 @@
     [/^Đã xoá (.+)$/, "Removed $1"],
     [/^(.+) không dùng được cho (.+)\.$/, "$1 can't be used for $2."],
     [/^Đã lưu (.+) vào (.+)$/, "Saved $1 to $2"],
-    [/^Đã tải (.+)$/, "Downloaded $1"]
+    [/^Đã tải (.+)$/, "Downloaded $1"],
+    [/^(.+): Mặt sau \(đã lật\)$/, "$1: Back side (flipped)"],
+    [/^(.+): Mặt trước$/, "$1: Front side"],
+    [/^(\d+°) · Mặt sau$/, "$1 · Back"]
   ];
   let lang = "vi";
   try { lang = localStorage.getItem("lang") || "vi"; } catch (e) { }
