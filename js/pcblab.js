@@ -499,6 +499,11 @@
     return msg;
   }
   const BUSV = H => new Set(Object.values((H && H.bus) || {}));   // chân bus I2C / SPI mặc định của board
+  const PGRP = [["T_", () => L("Cảm ứng", "Touch")], ["SD_", () => L("Thẻ SD", "SD card")]];
+  function pinGroups(c) {   // [{k, cap, pins:[tên chân đang dùng]}] – chỉ cụm có ≥ 2 chân
+    const f = FP[c.fp]; if (!f || isHost(c)) return [];
+    return PGRP.map(([k, cap]) => ({ k, cap: cap(), pins: [...new Set(f.pads.map((p, i) => p.name.startsWith(k) ? (c.pinNames && c.pinNames[i]) || p.name : null).filter(Boolean))] })).filter(g => g.pins.length > 1);
+  }
   function autoNets(fp, refHint) {   // nối sẵn khi thêm: nguồn, bus I2C / SPI, tín hiệu vào GPIO trống
     autoNets.lack = [];
     if (NOAUTO.has(fp) || (FP[fp] && FP[fp].mine)) { const z = {}; for (const p of FP[fp].pads) z[p.name] = null; return z; }
@@ -5831,6 +5836,21 @@
     autoRe() { S.autoRe = !S.autoRe; render(); toast(S.autoRe ? L("Bật: dời / thêm / xoá linh kiện là tự đi dây lại phần liên quan.", "On: moving / adding / removing parts re-routes the affected nets.") : L("Tắt tự đi lại: bấm Tự đi dây (A) khi cần.", "Auto re-route off: press Autoroute (A) when needed.")); },
     autoBoard() { S.autoB = !S.autoB; if (S.autoB) { checkpoint(); fitBoardTo(roomy()); fit(); } render(); toast(S.autoB ? L("Bật: khung bo tự co giãn theo linh kiện khi thêm / bớt / dời.", "On: the board resizes to the parts when adding / removing / moving.") : L("Tắt: khung bo giữ cố định.", "Off: the board size stays fixed.")); },
     // đổi mạng của 1 chân module: bỏ đường gắn vào chân đó; mạng cũ không còn ≥ 2 chân thì bỏ hết đường / dây nhảy của nó
+    setGroup(id, k, on) {
+      const c = S.comps.find(x => x.id === id), g = c && pinGroups(c).find(x => x.k === k); if (!g) return;
+      checkpoint(); c.nets = c.nets || {}; const touched = new Set();
+      if (!on) {
+        const P0 = pads().filter(q => q.c === c && g.pins.includes(q.name)), at = e => P0.some(q => Math.hypot(q.x - e[0], q.y - e[1]) < .05);
+        for (const pin of g.pins) { if (c.nets[pin]) touched.add(c.nets[pin]); c.nets[pin] = null; (c.unwired = c.unwired || {})[pin] = 1; if (c.auto) delete c.auto[pin]; }
+        if (c.auto && !Object.keys(c.auto).length) delete c.auto;
+        S.traces = S.traces.filter(t => !at(t.pts[0]) && !at(t.pts[t.pts.length - 1])); prune(); dropDangling(touched);
+      } else {
+        if (c.unwired) { for (const pin of g.pins) delete c.unwired[pin]; if (!Object.keys(c.unwired).length) delete c.unwired; }
+        const def = isHost(c) || !FP[c.fp] ? {} : autoNets(c.fp, c.id);
+        for (const pin of g.pins) if (!c.nets[pin] && def[pin]) { c.nets[pin] = def[pin]; touched.add(def[pin]); }
+      }
+      render(); afterParts([], [...touched]);
+    },
     setNet(id, pin, v) {
       const c = S.comps.find(x => x.id === id); if (!c) return;
       if (v === "+") { const u = usedNets(); let k = 1; while (u.has("N" + k)) k++; v = "N" + k; }
@@ -7292,6 +7312,7 @@
       ${bad ? `<h4>${L("Lỗi", "Errors")}</h4><div class="errs">${A.drc.slice(0, 8).map(v => `<div>⛔ ${v.s ? v.s.t.net : ""} ${v.msg}${v.u ? L(" với ", " vs ") + v.u.t.net : v.pad ? " " + v.pad.c.id + "·" + v.pad.name : ""}</div>`).join("")}${bad > 8 ? `<div>${L(`… và ${bad - 8} lỗi nữa`, `… and ${bad - 8} more`)}</div>` : ""}</div>` : ""}`;
     $$("[data-net]").forEach(b => b.onclick = () => { ui.hlNet = ui.hlNet === b.dataset.net ? null : b.dataset.net; ui.sel = null; render(); });
     $$("[data-pin]").forEach(s => s.onchange = () => cmd.setNet(selC.id, s.dataset.pin, s.value));
+    $$("[data-pgrp]").forEach(b => b.onchange = () => cmd.setGroup(selC.id, b.dataset.pgrp, b.checked));
     $$(".pins input.pin-nm").forEach(inp => {   // đổi tên chân ngay trong Properties (cùng logic với nhấp đúp)
       inp.onkeydown = ev => { if (ev.key === "Enter") inp.blur(); else if (ev.key === "Escape") { inp.value = inp.defaultValue; inp.blur(); } ev.stopPropagation(); };
       inp.onchange = () => {
@@ -7558,6 +7579,7 @@
       <label class="pv" style="justify-content:space-between;cursor:pointer"><span>${L("Xoay 180°", "Rotate 180°")}</span><input id="plPinRot180" type="checkbox"${c.rot === 180 ? " checked" : ""} style="width:auto"></label>
       <label class="pv" style="justify-content:space-between;cursor:pointer"><span>${L("SMD (không lỗ)", "SMD (no hole)")}</span><input id="plPinNoHole" type="checkbox"${f.noHole ? " checked" : ""} style="width:auto"></label>
     </div>` : ""}
+      ${pinGroups(c).length ? `<div class="pgrp" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 6px">${pinGroups(c).map(g => `<label class="bchk" style="margin:0"><input type="checkbox" data-pgrp="${g.k}"${g.pins.some(p => !(c.unwired && c.unwired[p])) ? " checked" : ""}> ${g.cap} (${g.pins.length})</label>`).join("")}</div>` : ""}
       <div class="pins">${names.length === f.pads.length
         ? f.pads.map((p, i) => { const n = (c.pinNames && c.pinNames[i]) || p.name; return `<label><input class="pin-nm" data-pni="${i}" value="${attr(n)}" placeholder="${attr(p.name)}" title="${L("Đổi tên chân (Enter để lưu)", "Rename pin (Enter to save)")}">${sel(n, (c.nets || {})[n])}</label>`; }).join("")
         : names.map(n => `<label><span>${n}</span>${sel(n, (c.nets || {})[n])}</label>`).join("")}</div>${pinStatusHTML(c)}${TIP[c.fp] ? `<p class="mut">💡 ${TIP[c.fp]}</p>` : ""}${foot}</div>`;
