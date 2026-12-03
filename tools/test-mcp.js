@@ -26,6 +26,10 @@ const check = (name, ok, info) => { res.push(`${ok ? "OK  " : "FAIL"} ${name}${i
     const d = r.data || {};
     check("template " + t.id, r.ok && !d.unroutedCount && !d.drcCount, r.ok ? `linh kiện ${d.comps}, chưa nối ${d.unroutedCount || 0}, DRC ${d.drcCount || 0}, dây nhảy ${d.jumpers ?? "?"}` : r.error);
   }
+  // 1b) DRC vẫn bắt lỗi thật: dây khác mạng chạy sát (không chạm) mép chân SOIC chữ nhật phải bị báo "sát chân"
+  await ex("load_pdi", { doc: JSON.parse(fs.readFileSync(path.join(ROOT, "templates/soic8-breakout.pdi"), "utf8")) });
+  { const t = await ex("add_trace", { net: "GND", pts: [[12, 14.6], [18, 14.6]] }); const d = (await ex("get_drc")).data || {};
+    check("DRC bắt dây đè chân SMD", t.ok && d.count > 0, t.ok ? `lỗi ${d.count}` : t.error); }
   // 2) tên chân / board / mạng dễ dãi (v7)
   const s3 = JSON.parse(fs.readFileSync(path.join(ROOT, "templates/esp32s3-wireless-modules.pdi"), "utf8")); s3.data.mcu = "s3";
   let r = await ex("load_pdi", { doc: s3 }); check("board bí danh 's3'", r.ok, r.error || "");

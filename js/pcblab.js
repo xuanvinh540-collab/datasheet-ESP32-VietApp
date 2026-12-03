@@ -792,7 +792,16 @@
     for (const [ax, ay, bx, by] of e) { const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0, q = Math.hypot(x - ax - t * dx, y - ay - t * dy); if (q < d) d = q; }
     return inRing(o.outer, x, y) && !o.holes.some(h => inRing(h, x, y)) ? d : -d;
   }
-  const mountHoles = () => { if (STUDIO) return []; const B = S.board; return [[3.5, 3.5], [B.w - 3.5, 3.5], [3.5, B.h - 3.5], [B.w - 3.5, B.h - 3.5]].filter(([x, y]) => bd(x, y) >= 2.5); };   // lỗ bắt vít chỉ giữ chỗ còn nằm trong bo
+  const padGapSeg = (p, a, b) => {
+    if (!(p.pw && p.ph)) return segDist(p.x, p.y, a[0], a[1], b[0], b[1]) - (p.r || PAD_R);
+    const hx = p.pw / 2, hy = p.ph / 2, x0 = p.x - hx, x1 = p.x + hx, y0 = p.y - hy, y1 = p.y + hy;
+    const inR = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    if (inR(a[0], a[1]) || inR(b[0], b[1])) return 0;
+    const C = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; let d = Infinity;
+    for (let k = 0; k < 4; k++) { const e0 = C[k], e1 = C[(k + 1) % 4]; d = Math.min(d, segSeg(a, b, e0, e1)); }
+    return d;
+  };
+  const mountHoles = () => { if (STUDIO) return []; const B = S.board; return [[3.5, 3.5], [B.w - 3.5, 3.5], [3.5, B.h - 3.5], [B.w - 3.5, B.h - 3.5]].filter(([x, y]) => bd(x, y) >= 2.5 && !((typeof A !== "undefined" && A && A.P) || []).some(p => p.c && S.comps.includes(p.c) && Math.hypot(p.x - x, p.y - y) < 1.6 + (p.r || PAD_R) + CLR)); };   // lỗ bắt vít chỉ giữ chỗ còn nằm trong bo và không vướng chân linh kiện (chân ưu tiên hơn lỗ vít)
   const PC = Q / 2, POUR_CLR = 1, POUR_EDGE = 1.5, SPOKE = .8, GND = "GND";
   let pourCache = { key: null };
   function pour() {
@@ -933,7 +942,7 @@
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
       for (let j = i + 1; j < segs.length; j++) { const u = segs[j]; if (u.t.net === s.t.net) continue; const d = segSeg(s.a, s.b, u.a, u.b); if (d < (s.w + u.w) / 2 + clr - 1e-6) bad.push({ s, u, x: (s.a[0] + s.b[0] + u.a[0] + u.b[0]) / 4, y: (s.a[1] + s.b[1] + u.a[1] + u.b[1]) / 4, msg: d < (s.w + u.w) / 2 ? L("chập", "short") : L("quá sát", "too close") }); }
-      for (const p of P) { if (p.net === s.t.net) continue; const d = segDist(p.x, p.y, s.a[0], s.a[1], s.b[0], s.b[1]); const pr = p.r || PAD_R; if (d < pr + s.w / 2 + clr - 1e-6) bad.push({ s, pad: p, x: p.x, y: p.y, msg: d < pr + s.w / 2 ? L("chạm chân", "touches pin") : L("sát chân", "too close to pin") }); }
+      for (const p of P) { if (p.net === s.t.net) continue; const g = padGapSeg(p, s.a, s.b); if (g < s.w / 2 + clr - 1e-6) bad.push({ s, pad: p, x: p.x, y: p.y, msg: g < s.w / 2 ? L("chạm chân", "touches pin") : L("sát chân", "too close to pin") }); }
       for (const [mx, my] of mhs) { const d = segDist(mx, my, s.a[0], s.a[1], s.b[0], s.b[1]); if (d < 1.6 + s.w / 2 + clr - 1e-6) bad.push({ s, x: mx, y: my, msg: d < 1.6 + s.w / 2 ? L("chạm lỗ bắt vít góc", "touches corner mounting hole") : L("sát lỗ bắt vít góc", "too close to corner mounting hole") }); }
       for (const [x, y] of [s.a, s.b]) if (bd(x, y) < EDGE) bad.push({ s, x, y, msg: L("sát mép bo", "too close to board edge") });
     }
