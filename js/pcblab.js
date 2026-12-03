@@ -6756,7 +6756,7 @@
     } else bar.insertBefore(document.getElementById("plMode"), bar.querySelector(":scope > .pl-grp") || bar.firstChild);
     if (!document.getElementById("plBasicCss")) { const c = document.createElement("style"); c.id = "plBasicCss";
       const hide = ["plLayers", "plRatEdit", "plTms", "plSch", "plRats", "plZin", "plZout", "plTcs", "plTcomp", "plTph", "plTsk", "plTdr", "plTsaw", "plTtr", "plPour", "plTweldBtn"].map(i => ".pcblab.pl-basic #" + i).join(",");
-      c.textContent = hide + ",.pcblab.pl-basic .pl-bar .alpha,.pcblab.pl-basic .pl-grp[data-g=plSnap],.pcblab.pl-basic .pl-grp[data-g=plLay]{display:none!important}.pcblab.pl-basic .pl-vbar .pl-tools #plTcs::before{content:none}.pcblab .pl-modebtn{flex:none;font-weight:600;padding:0 10px;border:1px solid var(--accent,#38bdf8)!important;border-radius:8px;color:var(--accent,#38bdf8)}.pcblab .pl-modebtn.on{background:var(--accent,#38bdf8);color:#04121d}";
+      c.textContent = hide + ",.pcblab.pl-basic .pl-bar .alpha,.pcblab.pl-basic .pl-grp[data-g=plSnap],.pcblab.pl-basic #plLayFlip{display:none!important}.pcblab.pl-basic .pl-vbar .pl-tools #plTcs::before{content:none}.pcblab .pl-modebtn{flex:none;font-weight:600;padding:0 10px;border:1px solid var(--accent,#38bdf8)!important;border-radius:8px;color:var(--accent,#38bdf8)}.pcblab .pl-modebtn.on{background:var(--accent,#38bdf8);color:#04121d}";
       document.head.appendChild(c); }
     if (vb) { vb.style.setProperty("--cap-route", JSON.stringify(L("Đi dây", "Routing"))); vb.style.setProperty("--cap-adv", JSON.stringify(L("Nâng cao", "Advanced"))); vb.style.setProperty("--cap-cu", JSON.stringify(L("Sửa đồng", "Copper"))); }
   }
@@ -8122,6 +8122,7 @@
         if (on) ["list", "bar", "vbar", "side"].forEach(place);
         else Object.values(P).forEach(el => { el.classList.remove("pl-float"); el.style.left = el.style.top = el.style.height = el.style.width = ""; });
         repos();
+        if (on) { const R = ROOT.getBoundingClientRect(), sg = stage.getBoundingClientRect(); if (R.width > 400 && R.height > 300 && (sg.width < 200 || sg.height < 150)) { st = { on: false, it: {}, w: {} }; save(); applyAll(); } }   // khung nổi bóp mất bản vẽ → tự về bố cục mặc định
       };
       const grips = {}, rs = {}, prev = mkd("dk-prev"); ROOT.appendChild(prev);
       Object.keys(P).forEach(k => {
