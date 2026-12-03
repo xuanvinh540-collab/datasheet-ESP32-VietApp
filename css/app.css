@@ -807,4 +807,4 @@ main:has(> section[data-panel="build"]:not([hidden])) { max-width: none; }
 .btag-back { display: inline-block; padding: 1px 5px; margin-left: 4px; border-radius: 4px; background: rgba(94, 234, 212, .16); border: 1px solid rgba(94, 234, 212, .5); color: #5eead4; font: 700 9.5px/1.2 var(--mono); font-style: normal; vertical-align: 1px; }
 :root[data-theme="light"] .bname .bn-back, :root[data-theme="light"] .btag-back { color: #0f766e; }
 :root[data-theme="light"] .btag-back { border-color: rgba(15, 118, 110, .45); background: rgba(15, 118, 110, .1); }
-#bsvg .bb-pname { fill: var(--fg); font-family: var(--mono); font-weight: 600; paint-order: stroke; stroke: var(--canvas); stroke-width: .25; pointer-events: none; }   /* tên chân ở chế độ Viền */
+#bsvg .bb-pname { fill: #12324a; font-family: var(--mono); font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: .35; pointer-events: none; }   /* tên chân ở chế độ Viền */
