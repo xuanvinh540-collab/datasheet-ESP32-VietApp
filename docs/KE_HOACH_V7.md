@@ -38,3 +38,6 @@ Thử: `python tools/serve.py . 8862` → http://localhost:8862/#pcblab
 1. Backup tag site + bản chép `mcp-worker`.
 2. Merge 3 bên v7 → site (giữ affiliates/analytics), `node tools/build-seo.js`, push main.
 3. `mcp-worker`: chép `tools/mcp_tools.json` → `src/tools.json` (đã giống), `npx wrangler deploy`.
+
+## Phát hiện từ tools/test-mcp.js (2026-12-03)
+- 3 template cũ lỗi DRC (có sẵn từ trước, cả trên web thật): `soic8-breakout` 12 "sát chân" (pad SOIC 1,27), `led-0603` và `adapter-254-127` chân/lỗ sát lỗ bắt vít góc (tính năng lỗ bắt vít thêm sau). Cần sửa template hoặc tắt lỗ bắt vít cho bo nhỏ.

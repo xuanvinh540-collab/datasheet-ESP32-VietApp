@@ -1,0 +1,10 @@
+{
+  // Pindexio MCP relay: tab pindexio.com (WebSocket) <-> AI (Remote MCP). Deploy: npx wrangler deploy
+  "name": "pindexio-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "routes": [{ "pattern": "mcp.pindexio.com", "custom_domain": true }],
+  "observability": { "enabled": true }
+}

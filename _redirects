@@ -2,3 +2,11 @@
 /m5stack-atoms3 / 301
 /en/m5stack-atoms3/ /en/ 301
 /en/m5stack-atoms3 /en/ 301
+# tài liệu nội bộ / mã bưu điện trong repo: không phục vụ công khai
+/mcp-worker/* / 302
+/docs/* / 302
+/AGENTS.md / 302
+/README.md / 302
+/PROJECT.md / 302
+/KE_HOACH_V7.md / 302
+/VIEC_CHO_LAN_DEPLOY_SAU.md / 302

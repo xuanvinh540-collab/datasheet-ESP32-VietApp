@@ -20,7 +20,7 @@ function bumpVersion() {
     const f = path.join(ROOT, file);
     fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(re, (m, a) => a + v));
   };
-  sub("index.html", /((?:css|js)\/[a-z0-9-]+\.(?:css|js)\?v=)\d+/g);
+  sub("index.html", /((?:css|js|sketchwb(?:\/[a-z0-9-]+)*)\/[a-z0-9-]+\.(?:css|js)\?v=)\d+/g);   // gồm cả sketchwb/… (trước bị sót nên sketchwb-pcb.js giữ số cũ)
   sub("js/app.js", /(js\/[a-z0-9-]+\.js\?v=)\d+/g);
   sub("js/build.js", /(js\/[a-z0-9-]+\.js\?v=)\d+/g);   // breadboard.js tải động từ build.js
   sub("sw.js", /(pindex-v)\d+/g);
