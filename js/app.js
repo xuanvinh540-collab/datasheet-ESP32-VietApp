@@ -674,7 +674,7 @@
     });
   }
   async function ensurePcb() {   // nhớ promise: mở 2 lần liền không tải / chạy pcblab.js hai lần
-    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275102"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275102"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275102"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275613"); })();
+    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275102"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275102"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275102"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275102"); })();
     await pcbLoad;
   }
   async function openPcbLab(fromWiring) {
