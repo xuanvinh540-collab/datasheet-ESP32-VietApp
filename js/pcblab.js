@@ -1723,6 +1723,7 @@
     const B = S.board;
     LY.root.setAttribute("transform", S.flip ? `translate(${B.w} 0) scale(-1 1)` : ""); svg.classList.toggle("back", !!S.flip);
     faceWidget();
+    if (B && !S.noBoard && !STUDIO) { const fz = r3(Math.max(2, Math.min(B.w, B.h) * .14)); el("text", { x: B.w / 2, y: B.h / 2, "text-anchor": "middle", "dominant-baseline": "central", "font-size": fz, "font-weight": 800, "letter-spacing": fz * .15, fill: "#fff", opacity: .14 }, LY.face, S.flip ? "BACK" : "FRONT"); }   // chữ mặt đang xem, mờ giữa bo (không chặn chuột)
     if (!S.noBoard) {
       const rx = B.rx != null ? B.rx : 1.5;
       if (B.poly) { const d = outlineD(); el("path", { d, "fill-rule": "evenodd", class: "fr4" }, LY.board); el("path", { d, "fill-rule": "evenodd", fill: "url(#grid)" }, LY.board); el("path", { d, "fill-rule": "evenodd", class: "edge" }, LY.board); }

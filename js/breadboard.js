@@ -231,6 +231,7 @@
       // chế độ Viền: board cũng chỉ còn viền mỏng như module
       if (B.bb.ghost) { el("rect", { x: 0, y: 0, width: G.b.w, height: G.b.h, rx: 1.2, stroke: "#f5d63d", class: "bb-ghost" }, bg); el("text", { x: G.b.w / 2, y: G.b.h / 2, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 2, class: "modt", transform: `rotate(-90 ${G.b.w / 2} ${G.b.h / 2})` }, bg, G.b.name); }
       else { const keep = A.state.b; A.state.b = G.b; try { A.drawPCB(bg, true); } finally { A.state.b = keep; } bg.removeAttribute("viewBox"); }
+      if (B.bb.ghost) { const cy = ty + G.b.w / 2; for (const q of G.pads) { const x = tx + q.x, y = ty + q.y, top = y < cy; el("circle", { cx: x, cy: y, r: .55, class: "bb-pin" }, root); el("text", { x, y: y + (top ? 1.1 : -1.1), "font-size": .85, "text-anchor": top ? "end" : "start", "dominant-baseline": "central", transform: `rotate(-90 ${x} ${y + (top ? 1.1 : -1.1)})`, class: "bb-pname" }, root, q.p.name || ""); } }
       if (k) uniqIds(bg, "_h" + k);   // id riêng cho board phụ (gradient/clip không đè nhau)
       if (multi) el("text", { x: tx + G.b.h / 2, y: ty - 1.2, "text-anchor": "middle", "font-size": 1.6, class: "bb-bname" + ((B.bb.cur || 0) === k ? " cur" : "") }, root, (k ? "U" + (k + 1) + " · " : "U1 · ") + G.b.name);
       bg.addEventListener("pointerdown", e => { if (e.button !== 2) { B.bb.cur = k; B.selX = { t: "board", k }; B.selM = B.selW = null; startDrag(e, "mcu" + k); } });
@@ -258,6 +259,7 @@
       else if (d.svg) el("image", { href: d.svgData || d.svg, x: 0, y: 0, width: q.g.w, height: q.g.h, preserveAspectRatio: "none" }, ig);
       else { el("rect", { x: 0, y: 0, width: q.g.w, height: q.g.h, rx: .8, fill: d.color, class: "bb-box" }, ig); if (d.icon) el("image", { href: d.icon, x: .5, y: .3, width: q.g.w - 1, height: q.g.h - 2.6, preserveAspectRatio: "xMidYMid meet" }, ig); el("text", { x: q.g.w / 2, y: q.g.h / 2 - .6, "text-anchor": "middle", "dominant-baseline": "central", "font-size": 1.6, class: "modt" }, ig, d.short); }
       q.g.pins.forEach(p => { const h = q.holes.find(x => x.k === p.k); el("path", { d: `M${q.ox + p.x} ${q.oy + p.y} L${hx(h.bi, h.c)} ${hy(h.bi, h.ri)}`, class: "bb-leg" }, g); el("circle", { cx: hx(h.bi, h.c), cy: hy(h.bi, h.ri), r: .55, class: "bb-pin" }, g); });
+      if (B.bb.ghost) { const cy = q.oy + q.g.H / 2; q.g.pins.forEach(p => { const x = q.ox + p.x, y = q.oy + p.y, top = y < cy, yy = y + (top ? .9 : -.9); el("text", { x, y: yy, "font-size": .75, "text-anchor": top ? "end" : "start", "dominant-baseline": "central", transform: `rotate(-90 ${x} ${yy})`, class: "bb-pname" }, g, p.k); }); }
       if (B.selM === mi) el("rect", { x: Math.min(q.ox, ...q.holes.map(h => hx(h.bi, h.c))) - 1, y: Math.min(q.oy, hy(m.bb.bi, m.bb.r)) - 1, width: Math.max(q.g.W, (q.holes.length - 1) * P) + 2, height: q.g.H + 3.4, rx: 1, class: "bsel" }, g);
       g.addEventListener("pointerdown", e => { if (e.button !== 2) startDrag(e, mi); });
     });
