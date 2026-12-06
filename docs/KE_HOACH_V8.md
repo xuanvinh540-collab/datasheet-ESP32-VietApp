@@ -162,7 +162,7 @@ Giữ như kế hoạch gốc, nối với phần đã có:
 ## Theo dõi
 - [x] 5.0 mốc v7 (ghi trong `tools/bench5/README.md`)
 - [x] Đợt 5: B1–B4 xong (commit 67546ab2), B5 không tái hiện được. Còn: p2i chỉ dùng `currents` cho bo to → Đợt 7 và 9
-- [x] Đợt 6 (phần chính): `pin_swap` + `pinMap` + nút "Tối ưu chân", chỉ giữ khi không kém. p4 1→0 dây nhảy; p1/p3 chưa giảm 30% (hướng tiếp: lượt 2 dồn từ cách gán tốt nhất)
+- [x] Đợt 6 (phần chính): `pin_swap` + `pinMap` + nút "Tối ưu chân", chỉ giữ khi không kém. p4 1→0 dây nhảy; p1/p3 chưa giảm 30% . Lượt 2 (06/12): chạy mọi seed với chân gốc → đổi chân trên bản tốt nhất → chạy lại mọi seed, chỉ giữ khi không kém. p2/p3 thử rồi bỏ (không tốt hơn); p1 gần như không có chân đổi được (màn SPI + cảm biến analog/bus). Mốc p1 "3 dây nhảy" cũ là seed 6 bo 226×117, điểm kém hơn. Muốn giảm thêm phải sửa cách đi dây / cân điểm (Đợt 7/9)
 - [ ] Đợt 7
 - [ ] Đợt 8
 - [ ] Đợt 9

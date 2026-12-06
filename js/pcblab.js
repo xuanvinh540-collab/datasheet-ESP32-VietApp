@@ -9271,7 +9271,23 @@
       arr(); if (!a.autoroute) return summary();
       return a.pin_swap ? swapTry(a, doRoute0(a), arr) : doRoute(a);
     };
+    // đổi chân 2 lượt: lượt 1 chạy mọi seed với chân gốc; đổi chân trên kết quả tốt nhất; lượt 2 chạy lại mọi seed với chân mới; chỉ giữ khi không kém
+    const arrangeSwap = a => {
+      const b = { ...a, pin_swap: false }, nets0 = S.comps.map(c => [c.id, c.nets ? { ...c.nets } : null]);
+      const setN = L => { for (const [id, n] of L) { const c = S.comps.find(x => x.id === id); if (c) c.nets = n ? { ...n } : c.nets; } };
+      const r1 = arrangeBest(b), st1 = JSON.stringify(S), sc1 = score(r1);
+      const keep = new Set(Array.isArray(a.keep_pins) ? a.keep_pins.map(String) : []), m = optPins(keep);
+      if (!m.length) { S = JSON.parse(st1); refresh(); return { ...r1, pinMap: [] }; }
+      const nets1 = S.comps.map(c => [c.id, c.nets ? { ...c.nets } : null]); setN(nets1);
+      const r2 = arrangeBest(b), sc2 = score(r2);
+      if (!(r2.unroutedCount <= r1.unroutedCount && r2.drcCount <= r1.drcCount && r2.jumpers <= r1.jumpers && sc2 < sc1)) { S = JSON.parse(st1); refresh(); fit(); return { ...r1, pinMap: [], pinTried: m.length, tried2: r2.tried }; }
+      const mp = {};
+      for (const c of S.comps) { const o = (nets0.find(e => e[0] === c.id) || [])[1]; if (!o || !c.nets) continue; for (const k in c.nets) if (o[k] && c.nets[k] !== o[k]) (mp[o[k] + ">" + c.nets[k]] = mp[o[k] + ">" + c.nets[k]] || []).push(c.id + "." + k); }
+      const pinMap = Object.entries(mp).map(([k, pins]) => { const [from, to] = k.split(">"); return { from, to, pins }; });
+      return { ...r2, tried1: r1.tried, pinMap, pinHint: "Đã đổi chân GPIO: cập nhật firmware theo pinMap (from → to)." };
+    };
     const arrangeBest = a => {
+      if (a.pin_swap && a.autoroute) return arrangeSwap(a);
       const seeds = Array.isArray(a.seeds) && a.seeds.length ? a.seeds.map(n => parseInt(n) || 1) : a.seed != null ? [parseInt(a.seed) || 1] : Array.from({ length: Math.max(1, Math.min(8, parseInt(a.tries) || 1)) }, (_, i) => (parseInt(a.start_seed) || 1) + i);
       const aa = { ...a, time_limit: a.time_limit || (seeds.length > 1 ? 4 : 0) };
       let best = null; const tried = [];

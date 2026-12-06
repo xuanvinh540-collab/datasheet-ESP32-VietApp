@@ -36,3 +36,10 @@ B5 (`set_nets` không nhận `NC_…`): không tái hiện được trên v7.
 | p4 | 1 dây nhảy | **0 dây nhảy**, đổi 5 chân |
 | p5 | 0 dây nhảy | như cũ |
 Chưa đạt mục tiêu giảm 30% dây nhảy cho p1/p3. Ghi nhận: một lần chạy lỗi (đổi chân dồn qua nhiều seed) cho p1 còn 3 dây nhảy → hướng tiếp: lượt 2 bắt đầu từ cách gán tốt nhất của lượt 1.
+
+### Đợt 6 lượt 2 (06/12/2026): 2 lượt seed, chỉ giữ khi không kém
+- p1s: 5 dây nhảy, không có chân đổi được
+- p2s: 3 dây nhảy, thử 6 chân, bỏ
+- p3s: 2 dây nhảy, thử 4 chân, bỏ
+- p4s: 0 dây nhảy, đổi 5 chân (bo đặt sẵn, không qua 2 lượt)
+- p5s: 0
