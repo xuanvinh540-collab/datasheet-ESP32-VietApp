@@ -1,0 +1,9 @@
+{"parts":[
+{"fp":"S3","ref":"U1","nets":{"3V3":"3V3","GND":"GND","5V":"5V","IO1":"IO1","IO2":"IO2","IO42":"IO42","IO41":"IO41","IO40":"IO40","IO39":"IO39","IO38":"IO38","IO37":"IO37","IO36":"IO36"}},
+{"fp":"st7789","ref":"DISP1","nets":{"GND":"GND","VCC":"3V3","SCL":"IO42","SDA":"IO41","RES":"IO40","DC":"IO39","CS":"IO38","BLK":"IO37"}},
+{"fp":"dht22","ref":"S1","nets":{"VCC":"3V3","SDA":"IO1","GND":"GND","NC":null}},
+{"fp":"R","ref":"R1","val":"10k","nets":{"1":"3V3","2":"IO1"}},
+{"fp":"ldr","ref":"S2","nets":{"VCC":"3V3","GND":"GND","AO":"IO2","DO":null}},
+{"fp":"buzzer","ref":"BZ1","nets":{"SIG":"IO36","GND":"GND"}},
+{"fp":"term2_508","ref":"J1","nets":{"1":"5V","2":"GND"}}
+],"tries":6}

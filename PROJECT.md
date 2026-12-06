@@ -46,4 +46,4 @@ Cách vá file lớn: script node thay chuỗi khớp đúng 1 lần, giữ CRLF
 
 ## Lịch sử
 Các bản cũ (mobop_*, smart, v6a, v7) nằm ở `W:\AI\Pindexio\_luu_tru\`; lịch sử git của v7: `refs/luu-tru/pindexio-v7`.
-Kế hoạch & việc tồn: `docs/KE_HOACH_V7.md`, `docs/VIEC_CHO_LAN_DEPLOY_SAU.md`.
+Kế hoạch hiện hành: `docs/KE_HOACH_V8.md` (bộ thử `tools/bench5/`, `tools/bench.js`). Cũ: `docs/KE_HOACH_V7.md`, `docs/VIEC_CHO_LAN_DEPLOY_SAU.md`.
