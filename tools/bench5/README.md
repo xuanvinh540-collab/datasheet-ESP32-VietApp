@@ -13,3 +13,16 @@
 Lưu ý: p2–p5 có đặt tên `NC_<chân>` cho chân không dùng, để tránh lỗi gán `null` (lỗi B1 trong `KE_HOACH_NANG_CAP_SAU_5_DU_AN.md`). Khi sửa xong B1, thêm một bản dùng `null` để thử.
 
 Cách chạy: mở PCB Maker, gửi `build_from_netlist` với nội dung từng file. Sau đó ghi `board`, `jumpers`, `drcCount`, `unroutedCount`, `gndIslands` và thời gian chạy vào bảng mốc.
+
+## Mốc v7 và sau Đợt 5 (06/12/2026, chạy máy bằng `node tools/bench5/run.js 8863 p1,p2,p2i,p3,p4,p4n,p5`)
+| Mạch | v7 trước Đợt 5 | Sau Đợt 5 (B1–B4) |
+|---|---|---|
+| p1 | 172×104 · 4–6 dây nhảy · 0–1 đảo GND (dao động theo thời gian chạy) | 172×104 · 5 dây nhảy · 0 đảo |
+| p2 | 173×104 · 7 dây nhảy · 5 đảo | 148×98 · 3 dây nhảy · 5 đảo · dòng đạt |
+| p2i (chỉ `currents`) | – | 225×125 · 8–9 dây nhảy · dòng đạt (bo to: việc của Đợt 7/9) |
+| p3 | 138×97 · 2 dây nhảy · 1 đảo | như cũ |
+| p4 / p4n (`null` thay `NC_`) | 136×100 · 1 dây nhảy · 2 đảo | như nhau: B1 đạt |
+| p5 | 130×92 · 0 dây nhảy · 0 đảo | như cũ |
+
+Lưu ý: kết quả đi dây phụ thuộc tốc độ máy (giới hạn thời gian), tab ẩn chạy chậm hơn nhiều. Chạy khi tab PCB Maker đang hiện.
+B5 (`set_nets` không nhận `NC_…`): không tái hiện được trên v7.

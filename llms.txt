@@ -29,5 +29,6 @@ get_state, get_rules, get_geometry, get_image, check_current, list_parts, build_
 - Tên chân dễ dãi: `12` = `GPIO12` = `IO12`. Mạng nối vào board chủ phải mang tên chân board (`IO4`) hoặc khai `net_alias: {"BTN_A": "IO4"}`.
 - `build_from_netlist` trả `singlePinNets`: các mạng chỉ có 1 linh kiện, tức đang hở.
 - Khai `nets` cho linh kiện thì chân không khai được để trống (app không tự nối mặc định).
+- Chân khai `null` cũng được để trống (không cần đặt tên `NC_…`). `lock:true` + x, y: linh kiện giữ nguyên chỗ (tương đối với board chủ) khi app tự xếp phần còn lại. Mỗi lần `build_from_netlist`/`clear_board` xoá độ rộng theo mạng của bo cũ, thêm `keep_widths:true` để giữ.
 - `add_part {anchor: "center"}`: x, y là tâm thân linh kiện sau xoay.
 - Linh kiện `MY:` là linh kiện tự tạo trong trình duyệt người dùng; agent khác không dùng được trừ khi nạp kèm file .pdi.

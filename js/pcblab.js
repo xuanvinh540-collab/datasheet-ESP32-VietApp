@@ -6358,15 +6358,22 @@
   // kiểu sắp xếp: bề rộng kệ linh kiện bên phải ESP32-S3 (gọn / rộng / dọc)
   const ARR_W = [110, 140, 75], ARR_N = () => [L("gọn", "compact"), L("rộng", "wide"), L("dọc", "tall")];
   function layoutParts(gapMM) {   // gapMM: khe giữa linh kiện (mặc định 8 mm), "thử sắp xếp lại" nới ra 12 / 16 mm   // U1 bên trái, linh kiện xếp kệ bên phải (module cao trước, R / C sau), rồi bo vừa khít
-    syncHost(); const u = S.comps.find(isHost); if (u) { u.x = 3 * G; u.y = 4 * G; u.rot = 0; }
+    syncHost(); const u = S.comps.find(isHost), LK = S.comps.filter(c => c.lock && c !== u);
+    if (u) { const dx = 3 * G - u.x, dy = 4 * G - u.y; if (LK.length && u.rot) { /* board xoay: giữ nguyên toạ độ để khỏi lệch nhóm khoá */ } else { u.x += dx; u.y += dy; u.rot = 0; for (const c of LK) { c.x += dx; c.y += dy; } } }
+    const LB = LK.map(compBox);
     // ESP32-S3 đứng bên trái, linh kiện xếp bên phải; hàng rào J1 nằm ngang trên cùng, linh kiện xếp bên dưới
     const hd = u && u.fp.startsWith("HDR:"), x0 = u && !hd ? compBox(u).x1 + 8 : 6, W = ARR_W[S.arr || 0] || 110, gap = gapMM || 8;   // khe 8 mm: đủ lối cho vài đường đồng giữa các linh kiện
     let cx = x0, cy = hd ? compBox(u).y1 + 8 : 6, rowH = 0;
-    const rest = S.comps.filter(c => c !== u).sort((a, b) => ((a.fp === "R" || a.fp === "C") - (b.fp === "R" || b.fp === "C")) || (FP[b.fp].body.h - FP[a.fp].body.h));
+    const rest = S.comps.filter(c => c !== u && !c.lock).sort((a, b) => ((a.fp === "R" || a.fp === "C") - (b.fp === "R" || b.fp === "C")) || (FP[b.fp].body.h - FP[a.fp].body.h));
     for (const c of rest) {
       c.rot = 0; c.x = 0; c.y = 0; const b = compBox(c), w = b.x1 - b.x0, h = b.y1 - b.y0;
       if (cx > x0 && cx + w > x0 + W) { cx = x0; cy += rowH + gap; rowH = 0; }
       c.x = Math.ceil((cx - b.x0) / G) * G; c.y = Math.ceil((cy - b.y0) / G) * G;
+      for (let k = 0; k < 60; k++) {   // đè linh kiện khoá: nhảy qua phải, hết kệ thì xuống hàng
+        const q = compBox(c), hit = LB.find(o => q.x0 < o.x1 + gap / 2 && q.x1 + gap / 2 > o.x0 && q.y0 < o.y1 + gap / 2 && q.y1 + gap / 2 > o.y0); if (!hit) break;
+        cx = hit.x1 + gap; if (cx + w > x0 + W) { cx = x0; cy += Math.max(rowH, h) + gap; rowH = 0; }
+        c.x = Math.ceil((cx - b.x0) / G) * G; c.y = Math.ceil((cy - b.y0) / G) * G;
+      }
       const nb = compBox(c); cx = nb.x1 + gap; rowH = Math.max(rowH, nb.y1 - cy);
     }
     fitBoardTo(roomy());   // lề rộng 4 phía: hàng chân ESP32 sát mép trái vẫn có lối ra
@@ -9166,7 +9173,7 @@
       if (a.currents && typeof a.currents === "object") {   // dòng (A) theo mạng → độ rộng tối thiểu theo IPC-2221 (giữ net_widths nếu lớn hơn)
         S.netI = { ...(S.netI || {}) }; S.netW = S.netW || {};
         S.netWant = { ...(S.netWant || {}) };
-        for (const [n, I] of Object.entries(a.currents)) { if (!(+I > 0)) { delete S.netI[n]; delete S.netWant[n]; continue; } S.netI[n] = +I; const w = Math.min(5, Math.max(ipcW(+I, +a.dT || 10, +a.copper_um || 35), .2)); S.netWant[n] = r3(w); S.netW[n] = r3(Math.min(w, Math.max(.6, Math.min(1.2, fitW(n))))); }
+        for (const [n, I] of Object.entries(a.currents)) { if (!(+I > 0)) { delete S.netI[n]; delete S.netWant[n]; continue; } S.netI[n] = +I; const w = Math.min(5, Math.max(ipcW(+I, +a.dT || 10, +a.copper_um || 35), .2)); S.netWant[n] = r3(w); S.netW[n] = r3(Math.max(PWR.has(n) ? W_PWR : W_SIG, Math.min(w, Math.max(.6, Math.min(1.2, fitW(n)))))); }
       }
       if (a.jumper_max_current != null) S.netIJ = Math.max(0, +a.jumper_max_current || 0);
       if (a.pour_gnd != null) S.pour = !!a.pour_gnd;
@@ -9195,7 +9202,7 @@
       if (p.anchor === "center" && FP[p.fp]) { const b = compBox({ fp: p.fp, x: 0, y: 0, rot: normRot(p.rot) }); if (b) p = { ...p, x: r3((+p.x || 0) - (b.x0 + b.x1) / 2), y: r3((+p.y || 0) - (b.y0 + b.y1) / 2) }; }
       const ref = p.ref && !S.comps.some(c => c.id === p.ref) ? String(p.ref) : agentId(p.fp);
       const c = { id: ref, fp: p.fp, x: r3(+p.x || 0), y: r3(+p.y || 0), rot: normRot(p.rot), ...(p.val ? { val: String(p.val) } : {}), ...(p.nets ? { nets: { ...p.nets } } : {}), ...(p.lock ? { lock: true } : {}) };
-      if (p.nets && !isHost(c) && FP[c.fp]) { const un = {}; for (const pd of FP[c.fp].pads) if (!(pd.name in c.nets)) un[pd.name] = true; if (Object.keys(un).length) c.unwired = un; }   // agent đã khai mạng: chân không khai để trống, không tự nối mặc định
+      if (p.nets && !isHost(c) && FP[c.fp]) { const un = {}; for (const pd of FP[c.fp].pads) if (!(pd.name in c.nets) || c.nets[pd.name] == null || c.nets[pd.name] === "") { un[pd.name] = true; if (pd.name in c.nets) c.nets[pd.name] = null; } if (Object.keys(un).length) c.unwired = un; }   // agent đã khai mạng: chân không khai để trống, không tự nối mặc định
       if (!p.nets && !isHost(c)) { c.nets = autoNets(p.fp, ref); if (autoNets.lack && autoNets.lack.length) c._lackWarn = warnLackPins(autoNets.lack, true); }
       S.comps.push(c);
       if (isHost(c)) { const lk = reautoForHost(true); if (lk.length) c._lackWarn = warnLackPins(lk, true); }
@@ -9337,13 +9344,15 @@
       if (action === "set_nets") {
         const c = findComp(args.id); if (!args.nets || typeof args.nets !== "object") fail("Thiếu nets", "Ví dụ {id:'R1', nets:{'1':'LED_A','2':'GND'}}; giá trị null để bỏ nối.");
         args = { ...args, nets: normNetVals(normPins(c.fp, args.nets), args.net_alias) }; pinCheck(c.fp, args.nets); const old = compNets(c);
-        c.nets = args.replace ? {} : { ...(c.nets || {}) }; for (const [k, v] of Object.entries(args.nets)) c.nets[k] = v == null || v === "" ? null : String(v);
+        c.nets = args.replace ? {} : { ...(c.nets || {}) }; if (args.replace) delete c.unwired;
+        for (const [k, v] of Object.entries(args.nets)) { const off = v == null || v === ""; c.nets[k] = off ? null : String(v); if (off) (c.unwired = c.unwired || {})[k] = 1; else if (c.unwired) delete c.unwired[k]; if (c.auto) delete c.auto[k]; }
+        if (c.unwired && !Object.keys(c.unwired).length) delete c.unwired;
         unrouteNets(new Set([...old, ...compNets(c)])); refresh(); return { id: c.id, nets: c.nets, ...summary() };
       }
       if (action === "clear_board") {
         S.traces = []; S.jumpers = []; S.holes = []; S.routed = false; ui.sel = null;
         if (!args.keep_parts) S.comps = args.remove_host ? [] : S.comps.filter(isHost);
-        if (args.reset_widths) delete S.netW; refresh(); return summary();
+        if (args.reset_widths !== false && !args.keep_widths) { delete S.netW; delete S.netI; delete S.netWant; } refresh(); return summary();
       }
       if (action === "add_trace") {
         const pts = Array.isArray(args.pts) ? args.pts.map(p => [r3(+p[0]), r3(+p[1])]) : [];
@@ -9400,6 +9409,7 @@
         if (!Array.isArray(args.parts) || !args.parts.length) fail("Thiếu parts", "parts:[{fp, ref?, val?, nets:{chân:mạng}, x?, y?, rot?}]");
         S.traces = []; S.jumpers = []; S.holes = []; S.comps = args.keep_host === false ? [] : S.comps.filter(isHost); S.noBoard = false; S.autoB = false;
         if (args.board) S.board = { w: r3(Math.max(10, +args.board.w || 60)), h: r3(Math.max(10, +args.board.h || 40)), rx: 1.5 };
+        if (!args.keep_widths) { delete S.netW; delete S.netI; delete S.netWant; }
         if (args.net_widths) S.netW = { ...(S.netW || {}), ...args.net_widths };
         S.pour = args.pour_gnd !== false;
         addComp.alias = args.net_alias || null; const errs = []; for (const [i, p] of args.parts.entries()) { try { addComp(p); } catch (e) { errs.push({ i, fp: p.fp, error: e.message, hint: e.hint }); } }
@@ -9407,7 +9417,7 @@
         const rep = placed || S.comps.length < 2 ? doRoute(args) : arrangeBest({ ...args, autoroute: true, tries: args.tries || 3 });
         if (args.fit !== false && placed && !args.board) { fitBoardTo(roomy()); refresh(); fit(); }
         addComp.alias = null; const lone = singlePinNets();
-        return { partErrors: errs, ...(lone.length ? { singlePinNets: lone, singlePinHint: "Các mạng này chỉ có 1 chân nên không nối với gì. Nếu muốn nối vào board chủ, dùng đúng tên chân board (vd IO4) hoặc net_alias {TÊN: 'IO4'}." } : {}), parts: S.comps.map(c => ({ id: c.id, fp: c.fp, x: c.x, y: c.y, rot: c.rot || 0 })), ...rep };
+        return { partErrors: errs, ...(lone.length ? { singlePinNets: lone, singlePinHint: "Các mạng này chỉ có 1 chân nên không nối với gì. Nếu muốn nối vào board chủ, dùng đúng tên chân board (vd IO4) hoặc net_alias {TÊN: 'IO4'}." } : {}), parts: S.comps.map(c => ({ id: c.id, fp: c.fp, x: c.x, y: c.y, rot: c.rot || 0 })), ...(S.comps.some(c => c.lock) ? { lockedParts: S.comps.filter(c => c.lock).map(c => c.id) } : {}), ...rep };
       }
       if (action === "batch") {
         const ops = Array.isArray(args.ops) ? args.ops : fail("Thiếu ops", "ops:[{action:'add_part', args:{...}}, ...]");

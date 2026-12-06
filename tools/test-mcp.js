@@ -47,6 +47,16 @@ const check = (name, ok, info) => { res.push(`${ok ? "OK  " : "FAIL"} ${name}${i
   const n0 = (await ex("get_geometry")).data.traces.length, a = await ex("add_part", { fp: "pinHdr_1", x: 20, y: 20, nets: { 1: "GND" } });
   await ex("remove_part", { id: a.data && a.data.id }); const n1 = (await ex("get_geometry")).data.traces.length;
   check("xoá Pad đơn giữ dây", n0 === n1, `${n0} → ${n1}`);
+  // 4) đợt 5: B1 null = để trống, B2 currents không làm mảnh, B3 độ rộng không sót, B4 lock giữ vị trí tương đối
+  const S3P = { fp: "S3", ref: "U1", x: 10, y: 10, lock: true, nets: { "3V3": "3V3", GND: "GND", IO10: "IO10", IO11: "IO11", IO12: "IO12" } };
+  r = await ex("build_from_netlist", { keep_host: false, parts: [{ fp: "ili9341", ref: "LCD1", nets: { VCC: "3V3", GND: "GND", CS: "IO10", T_CS: null, SD_CS: "" } }, { ...S3P, lock: false, x: undefined, y: undefined }], net_widths: { IO10: 1.5 }, tries: 1, time_limit: 4 }, 180);
+  let g = (await ex("get_state")).data || {};
+  { const n = ((g.comps || []).find(c => c.id === "LCD1") || {}).nets || {}; check("B1 chân khai null không bị tự nối", r.ok && n.T_CS == null && n.SD_CS == null, `T_CS=${n.T_CS} SD_CS=${n.SD_CS}`); }
+  r = await ex("build_from_netlist", { keep_host: false, parts: [S3P, { fp: "button", ref: "SW1", x: 60, y: 20, lock: true, nets: { SIG: "IO11", GND: "GND" } }, { fp: "button", ref: "SW2", nets: { SIG: "IO12", GND: "GND" } }, { fp: "led", ref: "D1", nets: { A: "IO10", K: "GND" } }], currents: { IO11: 1 }, tries: 1, time_limit: 4 }, 180);
+  g = (await ex("get_state")).data || {};
+  check("B3 độ rộng mạng bo trước không sót", !(g.netWidths || {}).IO10, JSON.stringify(g.netWidths));
+  check("B2 currents 1 A không mảnh hơn mặc định", ((g.netWidths || {}).IO11 || 0) >= (g.wSig || .8), `IO11=${(g.netWidths || {}).IO11} mặc định ${g.wSig}`);
+  { const P = id => (g.comps || []).find(c => c.id === id) || {}, u = P("U1"), s = P("SW1"); check("B4 linh kiện khoá giữ vị trí tương đối", r.ok && Math.abs((s.x - u.x) - 50) < .01 && Math.abs((s.y - u.y) - 10) < .01 && (r.data.lockedParts || []).length === 2, `ΔSW1-U1 = ${(s.x - u.x).toFixed(2)}, ${(s.y - u.y).toFixed(2)}`); }
   console.log(res.join("\n") + `\n— ${res.length - fail}/${res.length} đạt, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error("LỖI:", e.message); process.exit(2); });

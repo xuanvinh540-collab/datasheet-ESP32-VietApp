@@ -142,7 +142,7 @@
        },
        "nets": {
         "type": "object",
-        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null hoặc chuỗi rỗng = để trống chân, app không tự nối lại.",
         "additionalProperties": {
          "type": [
           "string",
@@ -210,6 +210,10 @@
      "type": "boolean",
      "description": "Cấm dây nhảy"
     },
+    "keep_widths": {
+     "type": "boolean",
+     "description": "Giữ độ rộng theo mạng của bo trước. Mặc định xoá để không sót sang bo mới."
+    },
     "net_widths": {
      "type": "object",
      "description": "Độ rộng theo mạng mm, vd {\"VM\":1.5}",
@@ -271,7 +275,7 @@
     },
     "nets": {
      "type": "object",
-     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null hoặc chuỗi rỗng = để trống chân, app không tự nối lại.",
      "additionalProperties": {
       "type": [
        "string",
@@ -338,7 +342,7 @@
        },
        "nets": {
         "type": "object",
-        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+        "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null hoặc chuỗi rỗng = để trống chân, app không tự nối lại.",
         "additionalProperties": {
          "type": [
           "string",
@@ -502,7 +506,7 @@
     },
     "nets": {
      "type": "object",
-     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null = bỏ nối.",
+     "description": "Chân → mạng, vd {\"1\":\"VCC\",\"2\":\"GND\"}. Tên chân xem list_parts. null hoặc chuỗi rỗng = để trống chân, app không tự nối lại.",
      "additionalProperties": {
       "type": [
        "string",
@@ -536,8 +540,9 @@
     "remove_host": {
      "type": "boolean"
     },
-    "reset_widths": {
-     "type": "boolean"
+    "keep_widths": {
+     "type": "boolean",
+     "description": "Giữ độ rộng theo mạng (net_widths/currents) của bo cũ. Mặc định xoá."
     }
    }
   }
