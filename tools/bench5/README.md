@@ -26,3 +26,13 @@ Cách chạy: mở PCB Maker, gửi `build_from_netlist` với nội dung từng
 
 Lưu ý: kết quả đi dây phụ thuộc tốc độ máy (giới hạn thời gian), tab ẩn chạy chậm hơn nhiều. Chạy khi tab PCB Maker đang hiện.
 B5 (`set_nets` không nhận `NC_…`): không tái hiện được trên v7.
+
+## Đợt 6: `pin_swap` (06/12/2026, hậu tố `s` trong run.js, tab đang hiện)
+| Mạch | Không đổi chân | `pin_swap:true` |
+|---|---|---|
+| p1 | 5 dây nhảy | 5 (không tìm được cách đổi tốt hơn) |
+| p2 | 3 dây nhảy · 5 đảo | như cũ (cách đổi 6 chân cho 13 dây nhảy + 2 DRC: bị loại) |
+| p3 | 2 dây nhảy | như cũ |
+| p4 | 1 dây nhảy | **0 dây nhảy**, đổi 5 chân |
+| p5 | 0 dây nhảy | như cũ |
+Chưa đạt mục tiêu giảm 30% dây nhảy cho p1/p3. Ghi nhận: một lần chạy lỗi (đổi chân dồn qua nhiều seed) cho p1 còn 3 dây nhảy → hướng tiếp: lượt 2 bắt đầu từ cách gán tốt nhất của lượt 1.

@@ -125,6 +125,15 @@
   "inputSchema": {
    "type": "object",
    "properties": {
+    "pin_swap": {
+     "type": "boolean",
+     "description": "Tự đổi chân GPIO của board chủ cho dây ngắn, ít dây nhảy. Chỉ giữ khi kết quả không kém. Trả pinMap [{from, to, pins}] để sửa firmware. Không đổi nguồn, bus, chân analog."
+    },
+    "keep_pins": {
+     "type": "array",
+     "items": { "type": "string" },
+     "description": "Chân board không được đổi khi pin_swap, vd [\"IO4\"]"
+    },
     "parts": {
      "type": "array",
      "items": {
@@ -553,6 +562,15 @@
   "inputSchema": {
    "type": "object",
    "properties": {
+    "pin_swap": {
+     "type": "boolean",
+     "description": "Tự đổi chân GPIO của board chủ cho dây ngắn, ít dây nhảy. Chỉ giữ khi kết quả không kém. Trả pinMap [{from, to, pins}] để sửa firmware. Không đổi nguồn, bus, chân analog."
+    },
+    "keep_pins": {
+     "type": "array",
+     "items": { "type": "string" },
+     "description": "Chân board không được đổi khi pin_swap, vd [\"IO4\"]"
+    },
     "seed": {
      "type": "integer"
     },
@@ -610,6 +628,15 @@
   "inputSchema": {
    "type": "object",
    "properties": {
+    "pin_swap": {
+     "type": "boolean",
+     "description": "Tự đổi chân GPIO của board chủ cho dây ngắn, ít dây nhảy. Chỉ giữ khi kết quả không kém. Trả pinMap [{from, to, pins}] để sửa firmware. Không đổi nguồn, bus, chân analog."
+    },
+    "keep_pins": {
+     "type": "array",
+     "items": { "type": "string" },
+     "description": "Chân board không được đổi khi pin_swap, vd [\"IO4\"]"
+    },
     "nets": {
      "type": "array",
      "items": {

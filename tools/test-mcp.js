@@ -57,6 +57,10 @@ const check = (name, ok, info) => { res.push(`${ok ? "OK  " : "FAIL"} ${name}${i
   check("B3 độ rộng mạng bo trước không sót", !(g.netWidths || {}).IO10, JSON.stringify(g.netWidths));
   check("B2 currents 1 A không mảnh hơn mặc định", ((g.netWidths || {}).IO11 || 0) >= (g.wSig || .8), `IO11=${(g.netWidths || {}).IO11} mặc định ${g.wSig}`);
   { const P = id => (g.comps || []).find(c => c.id === id) || {}, u = P("U1"), s = P("SW1"); check("B4 linh kiện khoá giữ vị trí tương đối", r.ok && Math.abs((s.x - u.x) - 50) < .01 && Math.abs((s.y - u.y) - 10) < .01 && (r.data.lockedParts || []).length === 2, `ΔSW1-U1 = ${(s.x - u.x).toFixed(2)}, ${(s.y - u.y).toFixed(2)}`); }
+  // 5) đợt 6: tự đổi chân GPIO (máy game p4: mốc 1 dây nhảy)
+  { const p4 = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/bench5/p4.json"), "utf8"));
+    r = await ex("build_from_netlist", { keep_host: false, ...p4, pin_swap: true }, 240); const d = r.data || {};
+    check("pin_swap đổi chân, không kém mốc", r.ok && (d.pinMap || []).length > 0 && d.jumpers <= 1 && !d.drcCount && !d.unroutedCount, r.ok ? `đổi ${(d.pinMap || []).length} chân, dây nhảy ${d.jumpers}` : r.error); }
   console.log(res.join("\n") + `\n— ${res.length - fail}/${res.length} đạt, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error("LỖI:", e.message); process.exit(2); });

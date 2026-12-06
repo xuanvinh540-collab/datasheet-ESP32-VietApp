@@ -162,7 +162,7 @@ Giữ như kế hoạch gốc, nối với phần đã có:
 ## Theo dõi
 - [x] 5.0 mốc v7 (ghi trong `tools/bench5/README.md`)
 - [x] Đợt 5: B1–B4 xong (commit 67546ab2), B5 không tái hiện được. Còn: p2i chỉ dùng `currents` cho bo to → Đợt 7 và 9
-- [ ] Đợt 6
+- [x] Đợt 6 (phần chính): `pin_swap` + `pinMap` + nút "Tối ưu chân", chỉ giữ khi không kém. p4 1→0 dây nhảy; p1/p3 chưa giảm 30% (hướng tiếp: lượt 2 dồn từ cách gán tốt nhất)
 - [ ] Đợt 7
 - [ ] Đợt 8
 - [ ] Đợt 9

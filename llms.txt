@@ -30,5 +30,6 @@ get_state, get_rules, get_geometry, get_image, check_current, list_parts, build_
 - `build_from_netlist` trả `singlePinNets`: các mạng chỉ có 1 linh kiện, tức đang hở.
 - Khai `nets` cho linh kiện thì chân không khai được để trống (app không tự nối mặc định).
 - Chân khai `null` cũng được để trống (không cần đặt tên `NC_…`). `lock:true` + x, y: linh kiện giữ nguyên chỗ (tương đối với board chủ) khi app tự xếp phần còn lại. Mỗi lần `build_from_netlist`/`clear_board` xoá độ rộng theo mạng của bo cũ, thêm `keep_widths:true` để giữ.
+- `pin_swap:true` (build_from_netlist / autoroute / arrange): app tự đổi chân GPIO của board cho dây ngắn, bớt dây nhảy, chỉ giữ khi không kém; đọc `pinMap` để sửa firmware. `keep_pins` giữ chân cố định.
 - `add_part {anchor: "center"}`: x, y là tâm thân linh kiện sau xoay.
 - Linh kiện `MY:` là linh kiện tự tạo trong trình duyệt người dùng; agent khác không dùng được trừ khi nạp kèm file .pdi.

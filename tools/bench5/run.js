@@ -15,12 +15,13 @@ const ex = async (action, args = {}, wait = 300) => {
     let args = JSON.parse(fs.readFileSync(path.join(__dirname, p.replace(/[a-z]+$/, "") + ".json"), "utf8"));
     if (p === "p2") args.currents_check = I2;
     if (p === "p2i") { delete args.net_widths; args.currents = I2; }   // B2: chỉ khai dòng, app tự tính độ rộng
+    if (/s$/.test(p)) args.pin_swap = true;   // đợt 6: tự đổi chân GPIO
     if (p === "p4n") for (const q of args.parts) for (const k in q.nets || {}) if (/^NC_/.test(q.nets[k])) q.nets[k] = null;   // B1: null thay NC_
     await ex("clear_board", { reset_widths: true });
     const t0 = Date.now(), r = await ex("build_from_netlist", { keep_host: false, ...args }), s = (Date.now() - t0) / 1000;
     const d = r.data || {};
     let cur = ""; if (args.currents_check || args.currents) { const c = await ex("check_current", { currents: args.currents_check || args.currents });cur = c.ok ? ((c.data.nets || []).filter(n => !n.ok).map(n => n.net).join(" ") || "đạt") : "?"; }
-    rows.push(r.ok ? `${p}  ${d.board ? d.board.w + "×" + d.board.h : "?"} mm · ${d.jumpers ?? "?"} dây nhảy · DRC ${d.drcCount} · chưa nối ${d.unroutedCount} · đảo GND ${d.gndIslands ?? "?"}${cur ? " · dòng " + cur : ""} · ${s.toFixed(0)} s`
+    rows.push(r.ok ? `${p}  ${d.board ? d.board.w + "×" + d.board.h : "?"} mm · ${d.jumpers ?? "?"} dây nhảy · DRC ${d.drcCount} · chưa nối ${d.unroutedCount} · đảo GND ${d.gndIslands ?? "?"}${cur ? " · dòng " + cur : ""}${d.pinMap ? " · đổi " + d.pinMap.length + " chân" + (d.pinTried ? " (thử " + d.pinTried + ", bỏ)" : "") : ""} · ${s.toFixed(0)} s`
       : `${p}  LỖI ${r.error} ${r.hint || ""}`);
     console.log(rows[rows.length - 1]);
   }

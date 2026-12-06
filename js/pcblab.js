@@ -504,6 +504,44 @@
     const f = FP[c.fp]; if (!f || isHost(c)) return [];
     return PGRP.map(([k, cap]) => ({ k, cap: cap(), pins: [...new Set(f.pads.map((p, i) => p.name.startsWith(k) ? (c.pinNames && c.pinNames[i]) || p.name : null).filter(Boolean))] })).filter(g => g.pins.length > 1);
   }
+  // ---------- tự đổi chân GPIO (đợt 6) ----------
+  // Ghép mạng tín hiệu ↔ chân board chủ cho tổng khoảng cách nhỏ nhất (Hungarian). Ghép có tổng ngắn nhất thì các đường thẳng không bắt chéo nhau.
+  function hungarian(a) {   // a: n×m (n ≤ m), trả cột được gán cho từng hàng
+    const n = a.length, m = a[0].length, INF = 1e18, u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+      p[0] = i; let j0 = 0; const minv = new Array(m + 1).fill(INF), used = new Array(m + 1).fill(false);
+      do {
+        used[j0] = true; const i0 = p[j0]; let d = INF, j1 = 0;
+        for (let j = 1; j <= m; j++) if (!used[j]) { const cur = a[i0 - 1][j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < d) { d = minv[j]; j1 = j; } }
+        for (let j = 0; j <= m; j++) if (used[j]) { u[p[j]] += d; v[j] -= d; } else minv[j] -= d;
+        j0 = j1;
+      } while (p[j0] !== 0);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const ans = new Array(n); for (let j = 1; j <= m; j++) if (p[j]) ans[p[j] - 1] = j - 1; return ans;
+  }
+  const ANA_PIN = /^(AO|A0|AOUT|ADC|VOUT|ANALOG|AIN)$/i;
+  function optPins(keep) {   // đổi tại chỗ; trả [{from, to, pins:["SW1.SIG"]}]. Không đổi: nguồn, bus, chân rủi ro, chân analog, cặp người dùng tự nối, mạng trong keep
+    const host = S.comps.find(isHost); if (!host || !FP[host.fp]) return [];
+    const H = hostInfo(), bv = BUSV(H), P = pads(), hp = new Map(P.filter(p => p.c === host).map(p => [p.name, p]));
+    const pref = H.pref.filter(n => !bv.has(n) && hp.has(n)), by = {};
+    for (const p of P) if (p.c !== host && p.net && !p.jw && !p.hole) (by[p.net] = by[p.net] || []).push(p);
+    const pinned = new Set((S.ratPref || []).flatMap(k => k.split("|")).filter(e => e.startsWith(host.id + ".")).map(e => e.slice(host.id.length + 1)));
+    const roleOk = p => { const f = FP[p.c.fp], d = f && f.pads && f.pads[p.i]; return !d || !d.role || d.role === "s"; };
+    const sw = Object.keys(by).filter(n => pref.includes(n) && !pinned.has(n) && !(keep && keep.has(n)) && by[n].every(p => roleOk(p) && !ANA_PIN.test(p.name)));
+    if (!sw.length) return [];
+    const pool = [...sw, ...pref.filter(n => !by[n] && !pinned.has(n))];
+    const cost = sw.map(n => pool.map(t => { const h = hp.get(t); return by[n].reduce((s, p) => s + Math.hypot(h.x - p.x, h.y - p.y), 0) + (t === n ? 0 : .05); }));
+    const asg = hungarian(cost), before = sw.reduce((s, n, i) => s + cost[i][pool.indexOf(n)], 0), after = asg.reduce((s, j, i) => s + cost[i][j], 0);
+    if (after > before - .5) return [];
+    const map = {}; sw.forEach((n, i) => { if (pool[asg[i]] !== n) map[n] = pool[asg[i]]; });
+    const out = Object.entries(map).map(([from, to]) => ({ from, to, pins: by[from].map(p => p.c.id + "." + p.name) }));
+    for (const c of S.comps) if (c !== host && c.nets) for (const k in c.nets) if (map[c.nets[k]]) c.nets[k] = map[c.nets[k]];
+    const aff = new Set([...Object.keys(map), ...Object.values(map)]);
+    S.traces = S.traces.filter(t => !aff.has(t.net)); S.jumpers = S.jumpers.filter(j => !aff.has(j.net));
+    for (const key of ["netW", "netI", "netWant"]) if (S[key]) { const o = {}; for (const k in S[key]) o[map[k] || k] = S[key][k]; S[key] = o; }
+    return out;
+  }
   function autoNets(fp, refHint) {   // nối sẵn khi thêm: nguồn, bus I2C / SPI, tín hiệu vào GPIO trống
     autoNets.lack = [];
     if (NOAUTO.has(fp) || (FP[fp] && FP[fp].mine)) { const z = {}; for (const p of FP[fp].pads) z[p.name] = null; return z; }
@@ -6765,7 +6803,7 @@
   // cụm nút theo bước làm việc: mỗi cụm có nhãn nhỏ ở mép trên (như toolbar FreeCAD); không giấu nút nào
   function groupBars() {
     const bar = document.getElementById("plBar"), vb = document.getElementById("plVbar"); if (!bar || STUDIO) return;
-    const TOP = [[L("Tệp", "File"), ["plFile", "plLayers", "plUndo", "plRedo"]], [L("Bo mạch", "Board"), ["plArr", "plFitBoard", "plReset", "plRatEdit"]], [L("Kiểm tra", "Check"), ["plTms", "plCheck", "plSch"]], [L("Xem", "View"), ["plFlip", "plRats", "plZin", "plZout", "plFit", ".alpha"]], [L("Lưới", "Grid"), ["plSnap", "plUnit", "plGrid", "plWidth"]], [L("Bố cục", "Layout"), ["plLay", "plLayFlip", "plFull"]]];   // thứ tự = mức quan trọng với người mới; thiếu chỗ thì cụm cuối dồn vào ⋯ trước
+    const TOP = [[L("Tệp", "File"), ["plFile", "plLayers", "plUndo", "plRedo"]], [L("Bo mạch", "Board"), ["plArr", "plPinOpt", "plFitBoard", "plReset", "plRatEdit"]], [L("Kiểm tra", "Check"), ["plTms", "plCheck", "plSch"]], [L("Xem", "View"), ["plFlip", "plRats", "plZin", "plZout", "plFit", ".alpha"]], [L("Lưới", "Grid"), ["plSnap", "plUnit", "plGrid", "plWidth"]], [L("Bố cục", "Layout"), ["plLay", "plLayFlip", "plFull"]]];   // thứ tự = mức quan trọng với người mới; thiếu chỗ thì cụm cuối dồn vào ⋯ trước
     const pick = (root, k) => k[0] === "." ? root.querySelector(":scope > " + k) : root.querySelector("#" + k);
     const mk = (cap, root, ks, before) => { const g = document.createElement("div"); g.className = "pl-grp"; g.dataset.cap = cap; g.title = cap; g.dataset.g = ks[0]; for (const k of ks) { const e = pick(root, k); if (e) g.appendChild(e); } if (g.children.length) root.insertBefore(g, before || null); return g; };
     const tail = bar.querySelector(":scope > span[style*='flex:1']");
@@ -7010,6 +7048,13 @@
       }, 30);
     },
     // Sắp xếp (giống Wiring): mỗi lần bấm đổi kiểu bố trí rồi xếp lại
+    optPins() {
+      if (!S.comps.some(isHost)) return toast(L("Cần board chủ (ESP32, Pico…) trên bo để đổi chân.", "Needs a host board (ESP32, Pico…) on the PCB."));
+      checkpoint(); const was = S.routed || S.traces.length > 0, m = optPins();
+      if (!m.length) { undo.pop(); return toast(L("Chân GPIO đã gần tối ưu, không cần đổi.", "GPIO pins are already near optimal.")); }
+      render(); toast(L("Đã đổi chân: ", "Pins changed: ") + m.map(x => `${x.pins.join(", ")} ${x.from}→${x.to}`).join(" · ") + L(" · nhớ sửa firmware · Ctrl+Z để hoàn tác", " · update firmware · Ctrl+Z to undo"));
+      if (was) setTimeout(() => cmd.auto(true), 30);
+    },
     arrange() {
       if (S.comps.length < 2) return cmd.pack();
       checkpoint(); const re = S.routed || S.traces.some(t => !t.lock);
@@ -8053,7 +8098,7 @@
   }
   // menu thả của nút Tự đi dây: "Tự đi lại khi sửa linh kiện" mặc định tắt (nhẹ máy, người dùng tự bấm)
   function tools() {
-    const ic = { ph: '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/>', snap: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke-dasharray="2 1.5"/><circle cx="12" cy="12" r="3.2"/>', tsaw: '<rect x="14" y="2.5" width="8" height="5" rx="1" transform="rotate(45 18 5)"/><path d="M14.5 9.5L3.5 20.5M6.5 17.5l-2.5-.5M9.5 14.5l-2.5-.5M12.5 11.5l-2.5-.5"/>', space: '<path d="M4 5v14M20 5v14"/><path d="M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/>', draw: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 8l3 3"/><path d="M3 22c3-1 5 1 8 0"/>', edit: '<path d="M3 21l1.6-4.6 3 3z"/><path d="M6.5 17.5L14 10"/><path d="M12 8l4-4 4 4-4 4z"/><path d="M19 14l2 2M21 11h1M15 18v2" stroke-width="1.6"/>', wid: '<path d="M4 6h16" stroke-width="1"/><path d="M4 12h16" stroke-width="2.5"/><path d="M4 19h16" stroke-width="4.5"/>', tms: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+    const ic = { pinopt: '<path d="M3 7h5l8 10h5M3 17h5l8-10h5"/>', ph: '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/>', snap: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke-dasharray="2 1.5"/><circle cx="12" cy="12" r="3.2"/>', tsaw: '<rect x="14" y="2.5" width="8" height="5" rx="1" transform="rotate(45 18 5)"/><path d="M14.5 9.5L3.5 20.5M6.5 17.5l-2.5-.5M9.5 14.5l-2.5-.5M12.5 11.5l-2.5-.5"/>', space: '<path d="M4 5v14M20 5v14"/><path d="M8 12h8M8 12l2-2M8 12l2 2M16 12l-2-2M16 12l-2 2"/>', draw: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13 8l3 3"/><path d="M3 22c3-1 5 1 8 0"/>', edit: '<path d="M3 21l1.6-4.6 3 3z"/><path d="M6.5 17.5L14 10"/><path d="M12 8l4-4 4 4-4 4z"/><path d="M19 14l2 2M21 11h1M15 18v2" stroke-width="1.6"/>', wid: '<path d="M4 6h16" stroke-width="1"/><path d="M4 12h16" stroke-width="2.5"/><path d="M4 19h16" stroke-width="4.5"/>', tms: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
     comp: '<rect x="7" y="8.5" width="10" height="7" rx="1.5"/><path d="M2 12h5M17 12h5M10 8.5v7M14 8.5v7"/>', newb: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>', tcs: '<path d="M4 6v12M20 6v12M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/>', check: '<path d="M4 12l5 5L20 6"/>', sch: '<rect x="2" y="3" width="8" height="6" rx="1.2"/><rect x="14" y="3" width="8" height="6" rx="1.2"/><rect x="8" y="15" width="8" height="6" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/>', tsel: '<path d="M6 3l12 9-5.5 1.2L15 20l-2.5 1-2.6-6.6L6 18z"/>', tcu: '<path d="M3 19l7-11 4 6 7-10" stroke-width="3.2"/>', tsk: '<path d="M4 18l5-10 6 4 5-8" stroke-width="1.8"/><circle cx="4" cy="18" r="1.8"/><circle cx="9" cy="8" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="20" cy="4" r="1.8"/>', ttr: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9"/><path d="M14.5 14.5L20 20"/><path d="M8.1 8.1L12 12"/>', ter: '<path d="M9 20h11"/><path d="M4 15l9-9 6 6-8 8H8z"/><path d="M9 10l6 6"/>', ttf: '<path d="M4 17h11V6"/><path d="M15 17h5M15 6V2" stroke-dasharray="2 2" opacity=".55"/><circle cx="15" cy="17" r="2"/>', ttc: '<path d="M4 18h7l7-7V4"/><path d="M11 18h7v-7" stroke-dasharray="2 2" opacity=".55"/><circle cx="11" cy="18" r="1.7"/><circle cx="18" cy="11" r="1.7"/>', wire: '<path d="M4 19c4-1 3-8 8-8s4-7 8-8"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="3" r="1.6"/>', hole: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/>', pour: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12l8-8M4 20L20 4M12 20l8-8"/>', dl: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>', jump: '<circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M7 16.2L17 7.8"/>', flip: '<path d="M12 3v18"/><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>', undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>', redo: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/>', rot: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>', del: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', auto: '<path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/>', scheme: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', clear: '<path d="M4 4l16 16M20 4L4 20"/>', fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', rats: '<path d="M4 18L20 6" stroke-dasharray="3 3"/>', ratEdit: '<path d="M4 18L15 7" stroke-dasharray="2.5 2"/><circle cx="4" cy="18" r="1.8"/><circle cx="15" cy="7" r="1.8"/><path d="M14 19l5-5 2 2-5 5-3 1z"/>', zin: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M11 8v6M8 11h6"/>', zout: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4M8 11h6"/>', reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/>', unwire: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>', re: '<path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/>', arr: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>', fitB: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><path d="M8 8h8v8H8z"/><path d="M3 12h3M18 12h3M12 3v3M12 18v3"/>', full: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>' };
     // chữ dưới icon: 1–2 từ; tên đầy đủ + giải thích nằm ở title (rê chuột)
     const SHORT = { plSnap: "Snap", plWidth: L("Độ rộng", "Width"), plTjw: STUDIO ? "Jumper pad" : L("Dây nhảy", "Jumper"), plTcs: L("Dim", "Dim"), plAuto: "AutoRoute", plUnwire: L("Gỡ dây", "Unwire"), plClear: L("Xoá hết", "Clear"), plZin: L("Phóng", "Zoom +"), plZout: L("Thu", "Zoom −"),
@@ -8071,6 +8116,7 @@
       + `<label class="alpha" title="${L("Board thật: độ rõ hình board thật", "Real boards: picture opacity")}">◐ <input type="range" id="plAlpha" min="0" max="100" step="5" value="${Math.round(S.alpha * 100)}"></label>` + sep
       + b("plZin", "zin", L("Phóng to", "Zoom in"), "", 1) + b("plZout", "zout", L("Thu nhỏ", "Zoom out"), "", 1) + b("plFit", "fit", L("Vừa khung", "Fit view"), "0 / Home") + sep
       + b("plArr", "arr", L("Sắp xếp", "Arrange"), L("Sắp xếp: tự bố trí linh kiện (bấm lần nữa đổi kiểu: gọn / rộng / dọc)", "Arrange: auto-place parts (click again for another layout: compact / wide / tall)"))
+      + b("plPinOpt", "pinopt", L("Tối ưu chân", "Optimise pins"), L("Tự đổi chân GPIO của board cho dây ngắn, ít bắt chéo, bớt dây nhảy (Ctrl+Z để hoàn tác)", "Reassign board GPIO pins for shorter, uncrossed wiring and fewer jumpers (Ctrl+Z to undo)"), 1)
       + b("plFitBoard", "fitB", L("Auto resize to parts", "Auto resize to parts"), L("Auto resize to parts: co / giãn khung PCB vừa khít các linh kiện hiện có", "Auto resize to parts: resize PCB outline to fit current parts"), 1)
       + b("plReset", "reset", L("Làm mới", "Reset"), L("Làm mới: xoá hết, chỉ để lại board", "Reset: clear everything except the board"))
       + b("plTms", "tms", L("Thước", "Ruler"), TOOLS().ms[1]).replace("<button ", '<button data-tool="ms" ')
@@ -8618,7 +8664,7 @@
         if (!S.traces.length && !S.jumpers.length && !(S.holes && S.holes.length)) return toast(L("Chưa có đường đồng hay dây nhảy nào để xoá.", "No traces or jumpers to clear."));
         confirmBox(L("Xoá hết mọi đường đồng và dây nhảy trên bo mạch?", "Remove all traces and jumpers on the board?"), { danger: true, title: L("Xoá hết dây?", "Clear all wires?"), ok: L("Xoá hết", "Clear all") }).then(ok => ok && cmd.clear());
       }
-    }); on("#plArr", cmd.arrange); on("#plFitBoard", () => { checkpoint(); fitBoardTo(roomy()); render(); fit(); toast(L(`Khung bo ${S.board.w} x ${S.board.h} mm, vừa khít linh kiện.`, `Board ${S.board.w} x ${S.board.h} mm, fitted to parts.`)); });
+    }); on("#plArr", cmd.arrange); on("#plPinOpt", cmd.optPins); on("#plFitBoard", () => { checkpoint(); fitBoardTo(roomy()); render(); fit(); toast(L(`Khung bo ${S.board.w} x ${S.board.h} mm, vừa khít linh kiện.`, `Board ${S.board.w} x ${S.board.h} mm, fitted to parts.`)); });
     $$("[data-mode]").forEach(x => x.onclick = () => APP.toWiring(x.dataset.mode));
     $("#plExport").classList.add("primary");
     on("#plExport", exportDialog);
@@ -9168,6 +9214,18 @@
       return { ...s, score: Math.round(score(s)), failed, jumpersNeeded: jumpers, how, hints };
     };
     const doRoute = (a = {}) => {
+      return a.pin_swap ? swapTry(a, doRoute0(a)) : doRoute0(a);
+    };
+    // đổi chân rồi đi dây lại; chỉ giữ khi không thêm chỗ hỏng / lỗi DRC / dây nhảy và điểm tốt hơn. rearr: xếp lại linh kiện theo chân mới trước khi đi dây
+    const swapTry = (a, r0, rearr) => {
+      const st0 = swapTry.st0 = JSON.stringify(S); swapTry.r0 = r0; const keep = new Set(Array.isArray(a.keep_pins) ? a.keep_pins.map(String) : []);
+      const m = optPins(keep); if (!m.length) return { ...r0, pinMap: [] };
+      if (rearr) rearr();
+      const r1 = doRoute0(a);
+      if (r1.unroutedCount <= r0.unroutedCount && r1.drcCount <= r0.drcCount && r1.jumpers <= r0.jumpers && score(r1) < score(r0)) return { ...r1, pinMap: m, pinHint: "Đã đổi chân GPIO: cập nhật firmware theo pinMap (from → to)." };
+      S = JSON.parse(st0); refresh(); return { ...r0, pinMap: [], pinTried: m.length };
+    };
+    const doRoute0 = (a = {}) => {
       const only = Array.isArray(a.nets) && a.nets.length ? new Set(a.nets.map(String)) : null;
       if (a.net_widths) for (const [n, w] of Object.entries(a.net_widths)) (S.netW = S.netW || {})[n] = r3(Math.max(.2, Math.min(5, +w)));
       if (a.currents && typeof a.currents === "object") {   // dòng (A) theo mạng → độ rộng tối thiểu theo IPC-2221 (giữ net_widths nếu lớn hơn)
@@ -9208,14 +9266,22 @@
       if (isHost(c)) { const lk = reautoForHost(true); if (lk.length) c._lackWarn = warnLackPins(lk, true); }
       return c;
     };
-    const arrangeTry = (seed, a) => { S.arrSeed = Math.max(0, (parseInt(seed) || 1) - 1); const ar = S.autoRe; S.autoRe = false; cmd.arrange(); S.autoRe = ar; if (a.autoroute) return doRoute(a); return summary(); };
+    const arrangeTry = (seed, a) => {
+      const sd0 = Math.max(0, (parseInt(seed) || 1) - 1), arr = () => { S.arrSeed = sd0; const ar = S.autoRe; S.autoRe = false; cmd.arrange(); S.autoRe = ar; };
+      arr(); if (!a.autoroute) return summary();
+      return a.pin_swap ? swapTry(a, doRoute0(a), arr) : doRoute(a);
+    };
     const arrangeBest = a => {
       const seeds = Array.isArray(a.seeds) && a.seeds.length ? a.seeds.map(n => parseInt(n) || 1) : a.seed != null ? [parseInt(a.seed) || 1] : Array.from({ length: Math.max(1, Math.min(8, parseInt(a.tries) || 1)) }, (_, i) => (parseInt(a.start_seed) || 1) + i);
       const aa = { ...a, time_limit: a.time_limit || (seeds.length > 1 ? 4 : 0) };
       let best = null; const tried = [];
-      for (const sd of seeds) { const r = arrangeTry(sd, aa), sc = score(r.board ? r : summary()); tried.push({ seed: sd, score: Math.round(sc), unrouted: r.unroutedCount, drc: r.drcCount, jumpers: r.jumpers, board: r.board }); if (!best || sc < best.sc) best = { sc, sd, st: JSON.stringify(S), r }; }
+      let best0 = null; const nets0 = a.pin_swap ? S.comps.map(c => [c.id, c.nets ? { ...c.nets } : null]) : null;   // đổi chân: seed nào cũng bắt đầu từ cách gán gốc
+      for (const sd of seeds) { if (nets0) for (const [id, n] of nets0) { const c = S.comps.find(x => x.id === id); if (c) c.nets = n ? { ...n } : c.nets; }
+        const r = arrangeTry(sd, aa), sc = score(r.board ? r : summary()); tried.push({ seed: sd, score: Math.round(sc), unrouted: r.unroutedCount, drc: r.drcCount, jumpers: r.jumpers, board: r.board }); if (!best || sc < best.sc) best = { sc, sd, st: JSON.stringify(S), r };
+        if (nets0 && a.autoroute && swapTry.r0) { const s0 = score(swapTry.r0); if (!best0 || s0 < best0.sc) best0 = { sc: s0, sd, st: swapTry.st0, r: swapTry.r0 }; swapTry.r0 = null; } }
+      if (best0 && best.r && best.r.pinMap && best.r.pinMap.length) { const b = best.r, o = best0.r; if (!(b.unroutedCount <= o.unroutedCount && b.drcCount <= o.drcCount && b.jumpers <= o.jumpers && best.sc < best0.sc)) { best = { ...best0, r: { ...o, pinMap: [], pinTried: b.pinMap.length } }; S = JSON.parse(best.st); refresh(); } }
       if (seeds.length > 1) { S = JSON.parse(best.st); refresh(); fit(); }
-      return { bestSeed: best.sd, tried, ...(a.autoroute ? routeReport(null) : summary()) };
+      return { bestSeed: best.sd, tried, ...(a.autoroute ? routeReport(null) : summary()), ...(best.r && best.r.pinMap ? { pinMap: best.r.pinMap } : {}) };
     };
     const exec = async (action, args = {}) => {
       if (action === "get_state") {
