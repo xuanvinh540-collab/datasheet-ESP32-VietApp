@@ -160,8 +160,8 @@ Giữ như kế hoạch gốc, nối với phần đã có:
 | sau | Đợt 12 | |
 
 ## Theo dõi
-- [ ] 5.0 mốc v7
-- [ ] Đợt 5
+- [x] 5.0 mốc v7 (ghi trong `tools/bench5/README.md`)
+- [x] Đợt 5: B1–B4 xong (commit 67546ab2), B5 không tái hiện được. Còn: p2i chỉ dùng `currents` cho bo to → Đợt 7 và 9
 - [ ] Đợt 6
 - [ ] Đợt 7
 - [ ] Đợt 8
