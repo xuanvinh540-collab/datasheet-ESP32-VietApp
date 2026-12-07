@@ -101,7 +101,16 @@
   }
   const used = () => new Set([...Object.values(B.bus), ...B.mods.filter(m => hostOf(m) === CUR).flatMap(m => Object.entries(m.pins).filter(([l]) => { const r = roleOf(m, l); return r && !POWER.includes(r); }).map(x => x[1]))].filter(Boolean));
   const roleOf = (m, label) => (M[m.type].pins.find(x => x[0] === label) || [])[1];
-  const getPin = (m, label) => withHost(hostOf(m), () => { const r = roleOf(m, label); return SHARED.includes(r) ? B.bus[r] : m.pins[label]; });
+  // cụm chân mở rộng bật/tắt được (màn 2.8": cảm ứng T_*, thẻ SD SD_*). m.off = ["T_", ...]: cụm tắt không nối, không cảnh báo, không sinh #define
+  const PGRP = [["T_", "Cảm ứng"], ["SD_", "Thẻ SD"]];
+  const offL = (m, label) => !!(m.off && m.off.some(k => label.startsWith(k)));
+  const groupsOf = m => PGRP.filter(([k]) => M[m.type].pins.filter(x => x[0].startsWith(k)).length >= 2);
+  function togGroup(i, k, on) {
+    const m = B.mods[i]; if (!m) return; m.off = (m.off || []).filter(z => z !== k);
+    if (!on) { m.off.push(k); for (const [l, r] of M[m.type].pins) if (l.startsWith(k) && !SHARED.includes(r)) delete m.pins[l]; }
+    if (!m.off.length) delete m.off; if (on) autoAssign(m); cleanBus(); save(); refresh();
+  }
+  const getPin = (m, label) => offL(m, label) ? null : withHost(hostOf(m), () => { const r = roleOf(m, label); return SHARED.includes(r) ? B.bus[r] : m.pins[label]; });
   function setPin(m, label, name) { return withHost(hostOf(m), () => setPinH(m, label, name)); }
   function setPinH(m, label, name) { const r = roleOf(m, label); if (SHARED.includes(r)) { if (name) B.bus[r] = name; else delete B.bus[r]; } else if (name) m.pins[label] = name; else delete m.pins[label]; }
   function best(role, b, taken) { let top = null, ts = -1e8; for (const p of pads()) { if (taken.has(p.name) && !POWER.includes(role)) continue; const s = score(p, role, b); if (s > ts) { ts = s; top = p; } } return top; }
@@ -111,7 +120,7 @@
     const b = board(), taken = used();
     for (const [label, role] of M[m.type].pins) {
       if (M[m.type].mine && role === "any") continue;   // chân chưa rõ vai trò: để người dùng tự nối
-      if (getPin(m, label) || role === "mot") continue;   // ngõ ra động cơ: nối motor, không nối board
+      if (offL(m, label) || getPin(m, label) || role === "mot") continue;   // ngõ ra động cơ: nối motor, không nối board
       let p = null;
       if (b.family === "RP2" && role === "i2s.ws") { const bl = pinByName(getPin(m, M[m.type].pins.find(x => x[1] === "i2s.bclk")[0]) || ""); p = bl && pads().find(x => x.gpio === bl.gpio + 1 && !taken.has(x.name)); }
       p = p || best(role, b, taken);
@@ -130,6 +139,7 @@
     for (const m of B.mods) {
       const d = M[m.type];
       for (const [label, role, v5] of d.pins) {
+        if (offL(m, label)) continue;
         const n = getPin(m, label), p = n && pinByName(n);
         if (!p) { out.push(["todo", `${d.short} ${label}: chưa nối.`]); continue; }
         if (!SHARED.includes(role) && !POWER.includes(role)) (busy[n] = busy[n] || []).push(d.short + " " + label);
@@ -176,7 +186,7 @@
     for (const m of B.mods) {
       const d = M[m.type], p = PFX[m.type] || m.type.toUpperCase(), g = l => `${p}_${l}`;
       L.push("", `// ${d.name} – thư viện: ${d.lib}`);
-      for (const [label] of d.pins.filter(x => !SHARED.includes(x[1]) && !POWER.includes(x[1]))) L.push(`#define ${(p + "_" + label.replace(/\W/g, "")).padEnd(10)} ${val(m.pins[label])}`);
+      for (const [label] of d.pins.filter(x => !SHARED.includes(x[1]) && !POWER.includes(x[1]) && !offL(m, x[0]))) L.push(`#define ${(p + "_" + label.replace(/\W/g, "")).padEnd(10)} ${val(m.pins[label])}`);
       if (m.type === "button") L.push(`// setup(): pinMode(${g("SIG")}, INPUT_PULLUP);`);
       if (m.type === "led") L.push(`// setup(): pinMode(${g("A")}, OUTPUT);`);
       if (m.type === "buzzer") L.push(`// tone(${g("SIG")}, 440, 200);`);
@@ -760,6 +770,7 @@
     save(); A.toast("Đã chuyển dây sang " + M[dst.type].short + " · " + to.label); return true;
   }
   async function connect(m, label, p) {
+    if (offL(m, label)) m.off = m.off.filter(k => !label.startsWith(k));   // nối tay vào chân của cụm đang tắt = bật lại cụm
     const cp = checkCompat(p, roleOf(m, label), board(), m, label);
     if (cp) {
       if (cp.sev === "ban") { A.toast(cp.msg); return false; }
@@ -1246,7 +1257,8 @@
     if (!supported(b)) { box.innerHTML = `<p class="wtext">Chưa hỗ trợ board này.</p>`; return; }
     const W = warnings();
     const cards = B.mods.map((m, i) => { const d = M[m.type]; return `<div class="bcard" style="--mc:${d.color}"><div class="bc-h"><b>${esc(d.name)}${mflip(m) ? ' <em class="btag-back">BACK</em>' : ""}</b><span>${esc(d.iface)} · ${esc(d.vcc)}</span>${!B.bb.on ? `<button class="icon-btn bflp${mflip(m) ? " on" : ""}" data-flip="${i}" title="Lật mặt linh kiện (F)" aria-label="Lật mặt linh kiện">⇋</button>` : ""}<button class="icon-btn bx" data-del="${i}" aria-label="Bỏ">✕</button></div>
-      <table class="btbl">${d.pins.map(([label]) => { const n = getPin(m, label); return `<tr><th>${esc(label)}</th><td>${n ? `<b>${esc(n)}</b>` : '<span class="muted">chưa nối</span>'}</td><td>${n ? `<button class="tap" data-un="${i}" data-l="${esc(label)}" title="Gỡ dây">✕</button>` : ""}</td></tr>`; }).join("")}</table></div>`; }).join("");
+      ${groupsOf(m).length ? `<div class="bpgrp" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 6px">${groupsOf(m).map(([k, t]) => `<label class="bchk"><input type="checkbox" data-mgrp="${i}" data-k="${k}"${offL(m, k) ? "" : " checked"}>${t}</label>`).join("")}</div>` : ""}
+      <table class="btbl">${d.pins.filter(([label]) => !offL(m, label)).map(([label]) => { const n = getPin(m, label); return `<tr><th>${esc(label)}</th><td>${n ? `<b>${esc(n)}</b>` : '<span class="muted">chưa nối</span>'}</td><td>${n ? `<button class="tap" data-un="${i}" data-l="${esc(label)}" title="Gỡ dây">✕</button>` : ""}</td></tr>`; }).join("")}</table></div>`; }).join("");
     box.innerHTML = `<div class="seg btabs"><button data-tab="mods" aria-pressed="${B.tab === "mods"}">Module</button><button data-tab="code" aria-pressed="${B.tab === "code"}">Code</button></div>
       ${B.tab === "mods" ? `<p class="muted small bhint">Chọn linh kiện hoặc dây rồi nhấn Delete, hoặc nhấp chuột phải để mở menu Xoá / Tự nối chân / Xoay / Lật. Phím R xoay, F lật linh kiện/board, V lật mặt toàn mạch.</p>
         <div class="blegend">${LEGEND.map(([r, t]) => `<span><i style="background:${COLOR[r]}"></i>${t}</span>`).join("")}</div>
@@ -1255,6 +1267,7 @@
       <div class="bexp"><button data-exp="png">⬇ Ảnh PNG</button><button data-exp="json">⬇ File .json</button><button data-exp="link">🔗 Link</button><label>⬆ Mở .json<input type="file" accept=".json,application/json" hidden></label></div>`;
     bindAddBtns(box);
     box.querySelectorAll("[data-del]").forEach(x => x.onclick = () => { B.mods.splice(+x.dataset.del, 1); cleanBus(); B.arm = null; save(); refresh(); });
+    box.querySelectorAll("[data-mgrp]").forEach(x => x.onchange = () => togGroup(+x.dataset.mgrp, x.dataset.k, x.checked));
     box.querySelectorAll("[data-flip]").forEach(x => x.onclick = () => flipMod(+x.dataset.flip));
     box.querySelectorAll("[data-un]").forEach(x => x.onclick = () => { setPin(B.mods[+x.dataset.un], x.dataset.l, null); save(); refresh(); });
     box.querySelectorAll("[data-wok]").forEach(x => x.onclick = () => { const [ty, l] = x.dataset.wok.split("|"); const m = B.mods.find(q => M[q.type].short === ty && !(q.ok && q.ok[l])); if (m) { (m.ok = m.ok || {})[l] = true; save(); refresh(); } });   // Đã kiểm: tắt cảnh báo của chân này
