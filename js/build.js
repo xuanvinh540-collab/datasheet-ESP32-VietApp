@@ -87,7 +87,7 @@
     let s = 100;
     if (p.flags.includes("strap")) s -= 60;
     if (p.flags.includes("usb")) s -= 90;
-    if (/U0TXD|U0RXD|Serial (TX|RX)|UART0 TXD|UART0 RXD/.test(fn) || p.name === "TX" || p.name === "RX" || (b.family === "RP2" && p.gpio <= 1)) s -= 70;
+    if (/U0TXD|U0RXD|Serial (TX|RX)|UART0 TXD|UART0 RXD/.test(fn) || p.name === "TX" || p.name === "RX" || (b.family === "RP2" && p.gpio <= 1)) s -= 85;   // UART0 = cổng nạp + Serial: tệ hơn chân strapping (-60), chỉ hơn USB
     if (p.flags.includes("jtag")) s -= 25;
     if (p.flags.includes("led")) s -= 20;
     if (p.adc2 || /ADC2/.test(fn)) s -= role === "adc" ? 40 : 5;
@@ -102,12 +102,14 @@
   const used = () => new Set([...Object.values(B.bus), ...B.mods.filter(m => hostOf(m) === CUR).flatMap(m => Object.entries(m.pins).filter(([l]) => { const r = roleOf(m, l); return r && !POWER.includes(r); }).map(x => x[1]))].filter(Boolean));
   const roleOf = (m, label) => (M[m.type].pins.find(x => x[0] === label) || [])[1];
   // cụm chân mở rộng bật/tắt được (màn 2.8": cảm ứng T_*, thẻ SD SD_*). m.off = ["T_", ...]: cụm tắt không nối, không cảnh báo, không sinh #define
-  const PGRP = [["T_", "Cảm ứng"], ["SD_", "Thẻ SD"]];
-  const offL = (m, label) => !!(m.off && m.off.some(k => label.startsWith(k)));
-  const groupsOf = m => PGRP.filter(([k]) => M[m.type].pins.filter(x => x[0].startsWith(k)).length >= 2);
+  // "LCD" = các chân còn lại của chính màn hình (trừ nguồn); chỉ có khi module có cụm mở rộng. Tắt để xem riêng dây cảm ứng / thẻ SD
+  const PGRP = [["LCD", "Màn hình"], ["T_", "Cảm ứng"], ["SD_", "Thẻ SD"]];
+  const inG = (m, k, l) => k === "LCD" ? !/^(T_|SD_)/.test(l) && !POWER.includes(roleOf(m, l)) : l.startsWith(k);
+  const offL = (m, label) => !!(m.off && m.off.some(k => inG(m, k, label)));
+  const groupsOf = m => { const g = PGRP.filter(([k]) => k !== "LCD" && M[m.type].pins.filter(x => inG(m, k, x[0])).length >= 2); return g.length ? [PGRP[0], ...g] : []; };
   function togGroup(i, k, on) {
     const m = B.mods[i]; if (!m) return; m.off = (m.off || []).filter(z => z !== k);
-    if (!on) { m.off.push(k); for (const [l, r] of M[m.type].pins) if (l.startsWith(k) && !SHARED.includes(r)) delete m.pins[l]; }
+    if (!on) { m.off.push(k); for (const [l, r] of M[m.type].pins) if (inG(m, k, l) && !SHARED.includes(r)) delete m.pins[l]; }
     if (!m.off.length) delete m.off; if (on) autoAssign(m); cleanBus(); save(); refresh();
   }
   const getPin = (m, label) => offL(m, label) ? null : withHost(hostOf(m), () => { const r = roleOf(m, label); return SHARED.includes(r) ? B.bus[r] : m.pins[label]; });
@@ -770,7 +772,7 @@
     save(); A.toast("Đã chuyển dây sang " + M[dst.type].short + " · " + to.label); return true;
   }
   async function connect(m, label, p) {
-    if (offL(m, label)) m.off = m.off.filter(k => !label.startsWith(k));   // nối tay vào chân của cụm đang tắt = bật lại cụm
+    if (offL(m, label)) m.off = m.off.filter(k => !inG(m, k, label));   // nối tay vào chân của cụm đang tắt = bật lại cụm
     const cp = checkCompat(p, roleOf(m, label), board(), m, label);
     if (cp) {
       if (cp.sev === "ban") { A.toast(cp.msg); return false; }
@@ -1257,7 +1259,7 @@
     if (!supported(b)) { box.innerHTML = `<p class="wtext">Chưa hỗ trợ board này.</p>`; return; }
     const W = warnings();
     const cards = B.mods.map((m, i) => { const d = M[m.type]; return `<div class="bcard" style="--mc:${d.color}"><div class="bc-h"><b>${esc(d.name)}${mflip(m) ? ' <em class="btag-back">BACK</em>' : ""}</b><span>${esc(d.iface)} · ${esc(d.vcc)}</span>${!B.bb.on ? `<button class="icon-btn bflp${mflip(m) ? " on" : ""}" data-flip="${i}" title="Lật mặt linh kiện (F)" aria-label="Lật mặt linh kiện">⇋</button>` : ""}<button class="icon-btn bx" data-del="${i}" aria-label="Bỏ">✕</button></div>
-      ${groupsOf(m).length ? `<div class="bpgrp" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 6px">${groupsOf(m).map(([k, t]) => `<label class="bchk"><input type="checkbox" data-mgrp="${i}" data-k="${k}"${offL(m, k) ? "" : " checked"}>${t}</label>`).join("")}</div>` : ""}
+      ${groupsOf(m).length ? `<div class="bpgrp" style="display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 6px">${groupsOf(m).map(([k, t]) => `<label class="bchk"><input type="checkbox" data-mgrp="${i}" data-k="${k}"${(m.off || []).includes(k) ? "" : " checked"}>${t}</label>`).join("")}</div>` : ""}
       <table class="btbl">${d.pins.filter(([label]) => !offL(m, label)).map(([label]) => { const n = getPin(m, label); return `<tr><th>${esc(label)}</th><td>${n ? `<b>${esc(n)}</b>` : '<span class="muted">chưa nối</span>'}</td><td>${n ? `<button class="tap" data-un="${i}" data-l="${esc(label)}" title="Gỡ dây">✕</button>` : ""}</td></tr>`; }).join("")}</table></div>`; }).join("");
     box.innerHTML = `<div class="seg btabs"><button data-tab="mods" aria-pressed="${B.tab === "mods"}">Module</button><button data-tab="code" aria-pressed="${B.tab === "code"}">Code</button></div>
       ${B.tab === "mods" ? `<p class="muted small bhint">Chọn linh kiện hoặc dây rồi nhấn Delete, hoặc nhấp chuột phải để mở menu Xoá / Tự nối chân / Xoay / Lật. Phím R xoay, F lật linh kiện/board, V lật mặt toàn mạch.</p>
