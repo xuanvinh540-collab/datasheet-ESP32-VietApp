@@ -242,6 +242,7 @@
   const isSig = n => !!n && !PWR.has(n) && hostInfo().pins.has(n);
   let STUDIO = !!window.PCB_STUDIO;
   const storeKey = () => STUDIO ? "pcb-studio:v1" : "pcb-proto:v2";
+  const AI_BAK = "pcb-proto:ai-before";   // bản bo ngay trước khi AI sửa (1 bản, ghi đè mỗi phiên AI)
   const fresh = (mcu = S3ID) => STUDIO ? ({
     v: 2, noBoard: true, board: { w: 60, h: 45 }, mcu: "",
     comps: [],
@@ -6978,10 +6979,11 @@
     upd();
   }
   function toggleFileMenu() {
+    let aiBak = null; try { aiBak = JSON.parse(localStorage.getItem(AI_BAK) || "null"); } catch (e) { }
     const rc = recents(), fmt = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString(EN() ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
     const m = pop("plFileMenu", `<div class="fm-h">${L("Dự án", "Project")}: <b>${attr(S.proj || L("(chưa đặt tên)", "(untitled)"))}</b></div>
       <button type="button" data-fm="save">${L("Lưu", "Save")} <kbd>Ctrl+S</kbd></button><button type="button" data-fm="saveas">${L("Lưu thành…", "Save as…")} <kbd>Ctrl+Shift+S</kbd></button><button type="button" data-fm="open">${L("Mở…", "Open…")} <kbd>Ctrl+O</kbd></button>
-      <button type="button" data-fm="rc" class="fm-sub">${L("Mở gần đây", "Open recent")} <kbd>${rc.length} ▸</kbd></button>
+      <button type="button" data-fm="rc" class="fm-sub">${L("Mở gần đây", "Open recent")} <kbd>${rc.length} ▸</kbd></button>${aiBak ? `<button type="button" data-fm="aibak">${L("Khôi phục bo trước khi AI sửa", "Restore board before AI edits")} <kbd>${fmt(aiBak.t)}</kbd></button>` : ""}
       <div class="fm-h">Template</div><button type="button" data-fm="tpl">${L("Chọn template…", "Browse templates…")}</button><button type="button" data-fm="bpsave" title="${L("Lưu cả bo thành 1 khối trong Linh kiện của tôi: PCB Maker đặt như linh kiện, Module PCB mở lại để sửa", "Save the whole board as a block in My parts: place it in PCB Maker, reopen it in Module PCB to edit")}">Save to My parts…</button><button type="button" data-fm="tplsave" title="${L("Tải bo về máy thành file .pdi (sao lưu, chia sẻ, đưa vào thư mục templates/)", "Download the board as a .pdi file (backup, share, add to templates/)")}">Download .pdi</button>
       <div class="fm-h">${L("Linh kiện đang chọn", "Selected part")}</div><button type="button" data-fm="pset">${L("Lưu linh kiện", "Save selected")}</button><button type="button" data-fm="passet">${L("Lưu linh kiện thành bản mới…", "Save selected as…")}</button>
       <div class="fm-h">${L("Xuất & trợ giúp", "Export & help")}</div><button type="button" data-fm="exp">Export… <kbd>SVG · PDF · Gerber</kbd></button><button type="button" data-fm="help">${L("Cách dùng…", "How to use…")}</button>
@@ -6991,6 +6993,7 @@
       const k = b.dataset.fm; if (k === "rc") return recentPop(b, m); m.remove(); { const sp = ROOT.querySelector("#plRecentPop"); if (sp) sp.remove(); }
       if (k === "set") return settingsDialog();
       if (k === "ai") return aiDialog();
+      if (k === "aibak" && aiBak && aiBak.st) { checkpoint(); S = JSON.parse(aiBak.st); try { syncW(); } catch (e) { } save(); render(); list(); return toast(L("Đã khôi phục bo trước khi AI sửa (Ctrl+Z để quay lại)", "Restored the board from before AI edits (Ctrl+Z to undo)")); }
       if (k === "save") saveProjectImpl(false); else if (k === "saveas") saveProjectImpl(true); else if (k === "open") openProjectImpl();
       else if (k === "tpl") templatesDialog(); else if (k === "tplsave") saveTemplate(); else if (k === "bpsave") saveBoardPart(); else if (k === "pset") savePart(false); else if (k === "passet") savePart(true); else if (k === "exp") exportDialog(); else if (k === "help") toggleHelp(); else if (k === "clr") { try { localStorage.removeItem(RKEY); } catch (e) { } toast(L("Đã xoá danh sách gần đây.", "Recent list cleared.")); } else openRecent(+k.slice(1));
     });
@@ -9523,7 +9526,8 @@
       }
       if (snap) {   // mỗi lệnh agent = đúng 1 bước Hoàn tác
         undo.length = Math.min(undo.length, u0);
-        if (JSON.stringify(S) !== snap) { undo.push(snap); if (undo.length > 100) undo.shift(); redo.length = 0; save(); }
+        if (JSON.stringify(S) !== snap) { undo.push(snap); if (undo.length > 100) undo.shift(); redo.length = 0; save();
+          const now = Date.now(); if (!runAgentCmd.last || now - runAgentCmd.last > 18e5) { try { localStorage.setItem(AI_BAK, JSON.stringify({ t: now, st: snap })); } catch (e) { } } runAgentCmd.last = now; }
       }
       if (reply) reply(res); else fetch("/__agent_done", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(res) }).catch(() => { });
     };
