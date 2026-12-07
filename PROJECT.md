@@ -1,6 +1,7 @@
 # Pindexio – bản đồ dự án (đọc trước khi sửa)
 
-Một repo duy nhất: `W:\AI\Pindexio\site` (GitHub `xuanvinh540-collab/datasheet-ESP32-VietApp`).
+Repo hiện hành (V8, từ 07/12/2026): `W:\AI\Pindexio\pindexio-v8`, nhánh `v8` (GitHub `xuanvinh540-collab/datasheet-ESP32-VietApp`). Bản clone đầy đủ, `.git` riêng, độc lập với `W:\AI\Pindexio\site` (bản trước, nhánh `v7`).
+Deploy: `node tools/build-seo.js` → commit → `git push origin v8:main`; relay: `cd mcp-worker && npx wrangler deploy`.
 `main` = đang chạy trên https://pindexio.com (Cloudflare Pages tự deploy khi push `main`).
 
 ## Cách làm việc
