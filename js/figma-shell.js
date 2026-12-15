@@ -122,7 +122,7 @@
     if (c === "wire" || c === "bb") { const t = document.title.replace(/^(Wiring|Breadboard|Nối dây)/, c === "bb" ? "Breadboard" : "Wiring"); if (t !== document.title) document.title = t; }
     if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
     libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
-    panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet();
+    panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet(); toolIcons();
   }
 
   /* ---------- 1.2: điện thoại – bản vẽ trước, Thư viện / Thuộc tính thành ngăn kéo từ dưới lên ---------- */
@@ -436,6 +436,27 @@
     }
   }
 
+  /* ---------- 2.2: một bộ icon – menu ngữ cảnh chỉ chữ + phím tắt (như Figma), icon emoji trên thanh công cụ → icon nét ---------- */
+  const SYM = /^\s*(?:\p{Extended_Pictographic}|[←-⇿⤀-⥿⬀-⯿☀-➿⟰-⟿＋－★☆])️?\s*/u;
+  const symOrig = new WeakMap();
+  function plainMenu(m) {
+    const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (SYM.test(n.nodeValue)) { symOrig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(SYM, ""); }
+  }
+  const TB_ICO = {
+    bundo: '<path d="M5.5 4 3 6.5 5.5 9M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7"/>',
+    bredo: '<path d="M10.5 4 13 6.5 10.5 9M13 6.5H6.5a3.5 3.5 0 0 0 0 7H9"/>',
+    bbstyle: '<path d="M2.5 12.5h3l5-9h3M10.5 3.5l2-1.5M10.5 3.5l2 1.5M2.5 3.5h3l1.5 2.7M9 9.8l1.5 2.7h3"/>',
+    bbghost: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+  };
+  function toolIcons() {
+    for (const id in TB_ICO) {
+      const i = $(`#${id} > i`); if (!i) continue;
+      if (on()) { if (!i.dataset.fxOrig) { i.dataset.fxOrig = i.innerHTML; i.innerHTML = `<svg class="fx-i" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">${TB_ICO[id]}</svg>`; } }
+      else if (i.dataset.fxOrig) { i.innerHTML = i.dataset.fxOrig; delete i.dataset.fxOrig; }
+    }
+  }
+
   function start() {
     // PCB: mặc định thanh công cụ dock ở ĐÁY (tính năng dock sẵn có của pcblab); người dùng đã tự dock thì giữ nguyên
     try { if (on() && !localStorage.getItem("pl-dock")) localStorage.setItem("pl-dock", JSON.stringify({ on: true, it: { bar: { m: "dock", e: "bottom" } }, w: {} })); } catch (e) { }
@@ -453,6 +474,9 @@
     const mo2 = new MutationObserver(lazy);
     $$("#blist, #boards, #bside, #bsvg").forEach(e => mo2.observe(e, { childList: true, subtree: true }));
     document.addEventListener("click", () => setTimeout(sync, 80), true);
+    // menu chuột phải của Wiring/Breadboard gắn vào khung bản vẽ (.bstage)
+    const st = $(".bstage") || document.body;
+    new MutationObserver(ms => { if (!on()) return; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.matches(".bmenu")) plainMenu(n); }).observe(st, { childList: true });
     addEventListener("keydown", e => {
       if (!on() || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") || (e.target && e.target.isContentEditable)) return;
       if (e.shiftKey && e.key === "|") { root.toggleAttribute("data-fx-nopanels"); e.preventDefault(); }

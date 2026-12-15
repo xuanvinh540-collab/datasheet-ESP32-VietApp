@@ -109,3 +109,26 @@ Cỡ việc: S = vài giờ, M = khoảng 1 ngày, L = nhiều ngày.
 ## 6. Thứ tự đề xuất
 Sóng 1 (1.1 → 1.3 → 1.2 → 1.4) → 2.1, 2.3 (rẻ, thấy ngay) → 2.2 → 2.4 → 2.5 → Sóng 3 → Sóng 4.
 Lý do: hoàn tác và điện thoại ảnh hưởng tới người dùng thật nhiều nhất; đặt tên và chữ rẻ mà làm app nhìn liền mạch ngay; gộp panel và thanh PCB đụng nhiều code nhất nên làm sau, khi đã có bài kiểm hồi quy (1.4).
+
+## 7. Bảng thuật ngữ (skin Figma)
+| Không gian | Thanh ② (VI / EN) | Tiêu đề tab trình duyệt |
+|---|---|---|
+| 01 | Sơ đồ chân / Pinout | `<board> · Sơ đồ chân` (giữ cho SEO) |
+| 03 | Wiring | `Wiring · <board>` |
+| 04 | Breadboard | `Breadboard · <board>` |
+| 05a | PCB bo nền / Carrier PCB | `PCB bo nền` |
+| 05b | PCB mở rộng / Module PCB | `PCB mở rộng` |
+Skin khác giữ tên cũ (Nối dây, PCB Maker, Module PCB). URL và trang board không đổi.
+
+## 8. Tiến độ
+| Việc | Trạng thái | Kết quả đo |
+|---|---|---|
+| 1.1 Hoàn tác / Làm lại | Xong `b3bd0b0c` | Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y, 2 nút trên thanh đáy, 50 bước; thêm 2 linh kiện → lùi 2 → tiến 2 đúng trạng thái |
+| 1.3 Đóng hộp nổi khi đổi không gian | Xong `dfe0a9e9` | BOM, hộp Xuất, menu File PCB đều đóng khi đổi |
+| 1.2 Điện thoại | Xong `7f9a8888` | 375×812: `scrollWidth` 375 (trước 391), bản vẽ hiện ngay (trước phải cuộn ~850 px), thanh công cụ 1 hàng 52 px (trước 147 px), hàng linh kiện 44 px; chọn linh kiện trong ngăn → ngăn tự đóng |
+| 1.4 So với bản deploy | Xong `7ec8ea37` | `python tools/ui-compare.py 8869`: mất 0 · ẩn 0 · chuyển chỗ có chủ ý 69. Công cụ bắt được 1 lỗi thật: ở bề rộng ≤ 1100 px nút ⋯ của thanh PCB nằm ngoài màn hình (đã sửa) |
+| 2.1 + 2.3 Tên gọi, thang chữ | Xong `4888e293` | xem §7; tiêu đề nhóm, ô tìm, ngày bài viết dùng Inter; mono còn ở tên chân, giao tiếp (I2C/SPI), số đo |
+| 2.2 Một bộ icon | Xong | menu chuột phải chỉ chữ + phím tắt (như Figma); icon Hoàn tác, Làm lại, Đi dây, Viền là icon nét; ⚠ trong cảnh báo giữ vì mang nghĩa |
+| 2.4, 2.5, Sóng 3, Sóng 4 | Chưa làm | |
+
+Kiểm sau cùng: `test-mcp.js` 19/19 · không lỗi console mới · 1440×900 không cuộn ở 01–05b · đổi skin rồi quay lại trả đúng icon, DOM.
