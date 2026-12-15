@@ -31,6 +31,8 @@
     down: '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>',
     help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M8 11v.1"/>',
     table: '<path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6"/>',
+    lib: '<path d="M2.5 3h3v10h-3zM6.5 3h3v10h-3zM10.5 3.6l2.6-.6 1.6 9.5-2.6.6z"/>',
+    props: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/><circle cx="6" cy="4.5" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>',
     globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 1.6 9.4 0 11M8 2.5c-1.6 1.6-1.6 9.4 0 11"/>',
   };
   const ico = (k, s) => `<svg class="fx-i" viewBox="0 0 16 16" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -119,7 +121,27 @@
     root.dataset.fxWs = c;
     if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
     libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
-    panelHeads(); pinsLayout(); drawerSync(); deEmoji();
+    panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet();
+  }
+
+  /* ---------- 1.2: điện thoại – bản vẽ trước, Thư viện / Thuộc tính thành ngăn kéo từ dưới lên ---------- */
+  function setSheet(v) { v ? root.dataset.fxSheet = v : delete root.dataset.fxSheet; $$(".fx-msw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sh === v ? "true" : "false")); }
+  function mobileSheet() {
+    const wrap = $(".bwrap"); if (!wrap) return;
+    let sw = $(".fx-msw", wrap);
+    if (!on()) { sw && sw.remove(); $(".fx-mback") && $(".fx-mback").remove(); setSheet(null); return; }
+    if (!sw) {
+      sw = document.createElement("div"); sw.className = "fx-msw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Panel");
+      const vi = root.lang !== "en";
+      sw.innerHTML = `<button type="button" data-sh="lib" aria-pressed="false">${ico("lib", 16)}<span>${vi ? "Thư viện" : "Library"}</span></button>`
+        + `<button type="button" data-sh="props" aria-pressed="false">${ico("props", 16)}<span>${vi ? "Thuộc tính" : "Properties"}</span></button>`;
+      sw.addEventListener("click", e => { const b = e.target.closest("[data-sh]"); if (b) setSheet(root.dataset.fxSheet === b.dataset.sh ? null : b.dataset.sh); });
+      wrap.appendChild(sw);
+      const bk = document.createElement("div"); bk.className = "fx-mback"; bk.onclick = () => setSheet(null); document.body.appendChild(bk);
+      // chọn linh kiện trong ngăn Thư viện → đóng ngăn để thấy ngay linh kiện trên bản vẽ
+      $("#blist") && $("#blist").addEventListener("click", e => { if (root.dataset.fxSheet === "lib" && e.target.closest(".mod-row, .mitem")) setTimeout(() => setSheet(null), 150); });
+    }
+    if (current() !== "wire" && current() !== "bb") setSheet(null);
   }
 
   /* ---------- 1.3: đổi không gian → đóng hộp nổi / menu bật ra của không gian cũ ---------- */

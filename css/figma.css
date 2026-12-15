@@ -386,3 +386,46 @@
 :root[data-skin="figma"] .pcblab .pl-tips { display: none !important; }   /* gợi ý phím → nút ? */
 /* Góp ý chuyển vào menu "?" */
 :root[data-skin="figma"] #fbFab { display: none !important; }
+
+/* ---------- v9 sóng 1.2: điện thoại (≤ 760 px) – Wiring / Breadboard ----------
+   Bản vẽ chiếm màn hình; Thư viện và Thuộc tính thành ngăn kéo từ dưới lên (nút ở đáy);
+   thanh công cụ 1 hàng, chỉ icon, cuộn ngang; không còn tràn ngang. */
+:root[data-skin="figma"] .fx-msw, .fx-mback { display: none; }
+@media (max-width: 760px) {
+  :root[data-skin="figma"] body { overflow-x: hidden; }
+  :root[data-skin="figma"] .bwrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  :root[data-skin="figma"] .bwrap > * { min-width: 0; max-width: 100%; }
+  :root[data-skin="figma"] .bwrap > .bstage { order: 1; height: calc(100svh - 160px); min-height: 360px; padding: 0; overflow: hidden; }
+  :root[data-skin="figma"] .bstage > #bsvg { flex: 1 1 auto; height: auto !important; min-height: 0; }
+  :root[data-skin="figma"] .bstage > .bbar { order: 9; position: relative; bottom: auto; flex: none; margin: 0 6px 6px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; align-self: stretch; }
+  :root[data-skin="figma"] .bstage > .bbar::-webkit-scrollbar { display: none; }
+  :root[data-skin="figma"] .bbar .btools, :root[data-skin="figma"] .bbar .bwtools, :root[data-skin="figma"] .bbar .bbtools, :root[data-skin="figma"] .bbar .zoom { flex: none; flex-wrap: nowrap; display: flex; align-items: center; gap: 2px; }
+  :root[data-skin="figma"] .bbar .bbtools[hidden], :root[data-skin="figma"] .bbar .bwtools[hidden] { display: none; }
+  :root[data-skin="figma"] .bbar .bbtn > span { display: none; }
+  :root[data-skin="figma"] .bbar .bbtn { min-width: 40px; height: 40px; padding: 0; justify-content: center; }
+  :root[data-skin="figma"] .bbar .bslider output { display: none; }
+  :root[data-skin="figma"] .bbar .bslider input { width: 72px; }
+  /* 2 nút mở ngăn */
+  :root[data-skin="figma"][data-fx-ws="wire"] .fx-msw, :root[data-skin="figma"][data-fx-ws="bb"] .fx-msw { order: 2; display: flex; gap: 6px; }
+  :root[data-skin="figma"] .fx-msw button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: 500 13px var(--sans); }
+  :root[data-skin="figma"] .fx-msw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* ngăn kéo */
+  :root[data-skin="figma"][data-fx-ws="wire"] .bwrap > .blist, :root[data-skin="figma"][data-fx-ws="wire"] .bwrap > .bside,
+  :root[data-skin="figma"][data-fx-ws="bb"] .bwrap > .blist, :root[data-skin="figma"][data-fx-ws="bb"] .bwrap > .bside { display: none; }
+  :root[data-skin="figma"][data-fx-sheet="lib"] .bwrap > .blist, :root[data-skin="figma"][data-fx-sheet="props"] .bwrap > .bside {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; height: 66svh !important; max-height: none; overflow: auto;
+    border-radius: 16px 16px 0 0; margin: 0; box-shadow: 0 -8px 32px rgba(0,0,0,.25); background: var(--surface, #fff) !important; backdrop-filter: none; opacity: 1; padding-top: 22px; overscroll-behavior: contain; animation: fxSheetUp .18s ease-out; }
+  :root[data-skin="figma"][data-fx-sheet] .bwrap > .blist::before, :root[data-skin="figma"][data-fx-sheet] .bwrap > .bside::before {
+    content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line); }
+  :root[data-skin="figma"][data-fx-sheet] .fx-mback { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0,0,0,.3); }
+  :root[data-skin="figma"][data-fx-sheet] .fx-msw { position: fixed; left: 8px; right: 8px; bottom: calc(66svh + 8px); z-index: 61; }
+  :root[data-skin="figma"] .bwrap > .blist .fx-phead { display: flex; }
+  :root[data-skin="figma"] .bbar #btitle { display: none; }
+  :root[data-skin="figma"] .bbar #btools { border: 0; box-shadow: none; background: none; padding: 0; margin: 0; }
+  :root[data-skin="figma"] .fx-msw { width: 100%; }
+}
+@keyframes fxSheetUp { from { transform: translateY(40px); } }
+/* màn cảm ứng: vùng bấm ≥ 44 px */
+@media (pointer: coarse) {
+  :root[data-skin="figma"] #blist .mod-row, :root[data-skin="figma"] #fxNav button, :root[data-skin="figma"] .fx-menu button { min-height: 44px; }
+}
