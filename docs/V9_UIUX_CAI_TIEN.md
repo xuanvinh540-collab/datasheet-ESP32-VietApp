@@ -153,3 +153,12 @@ Kiểm trước đó: `test-mcp.js` 19/19 · không lỗi console mới · 1440�
 Giới hạn còn lại: nội dung kỹ thuật trong `EN_DATA` (mô tả chân, cảnh báo dài) và chuỗi ghép có biến `${}` vẫn hiện tiếng Anh ở es/ja/zh; tên một số module tiếng Việt chưa có bản dịch tiếng Anh.
 
 Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, ẩn 0 · a11y 7 không gian: 0 nút thiếu tên, 0 chữ thiếu tương phản ở PCB / PCB mở rộng.
+
+### Việc tồn đọng (chủ dự án ghi 2026-12-15, sửa lần sau)
+
+- **Kiến trúc pin không phải không gian riêng.** Hiện nó là mục "02 Kiến trúc pin" trên thanh không gian (`js/figma-shell.js`, `ITEMS` id `arch`), ngang hàng Sơ đồ chân / Wiring / PCB, là sai. Nó phải là một tab trong panel phải của Sơ đồ chân, cạnh Chân · Thông số · Tài liệu · Bảng chân (`PINS_TABS` trong `figma-shell.js`).
+  Cách sửa:
+  - Bỏ mục `arch` khỏi `ITEMS` và đánh lại số 01–05b.
+  - Thêm tab `{ k: "arch", vi: "Kiến trúc pin", en: "Pin plan" }` vào `PINS_TABS`; tab này vẽ nội dung của `archRender()` (`js/figma-tools.js`) vào panel phải thay cho `section[data-panel='arch']` toàn màn.
+  - Lối tắt `FXT.openArch()` (bảng lệnh, thẻ trang chủ) chuyển sang: mở Sơ đồ chân rồi chọn tab Kiến trúc pin.
+  - Sửa `MOVED` trong `tools/ui-compare.py` nếu cần. Kiểm test-mcp, ui-compare, a11y.
