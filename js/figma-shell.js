@@ -1,77 +1,404 @@
-/* Pindexio v9 – khung "Figma": thanh tab theo MỤC ĐÍCH (② trong kế hoạch).
-   Không thay logic cũ: mỗi nút chỉ gọi đúng hành động v8 đang có (tab cũ, modeBar, APP.*).
-   Chỉ hiện khi html[data-skin="figma"] (CSS ẩn ở skin khác). */
+/* Pindexio v9 – khung "Figma" (UI3). Chỉ hoạt động khi html[data-skin="figma"].
+   Không thay logic cũ: mọi nút chỉ gọi đúng hành động / nút v8 đang có.
+   Các vùng theo kế hoạch:
+   ① menu chính (logo ▾)  ② thanh không gian làm việc  ③ Chia sẻ / Xuất
+   ④ đầu panel trái: Lớp · Thư viện + nút Thư viện ngoài (Pinworld, như Libraries/Community của Figma)
+   ⑤ panel phải có tab (Tra cứu)  ⑥ thanh công cụ đáy (CSS)  ⑦ ngăn Dữ liệu (Wiring/Breadboard) */
 (function () {
   "use strict";
-  const $ = s => document.querySelector(s);
-  const en = () => document.documentElement.lang === "en";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const root = document.documentElement;
+  const on = () => root.dataset.skin === "figma";
+  const en = () => root.lang === "en";
+  const T = (vi, e) => (en() ? e : vi);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clickEl = s => { const e = typeof s === "string" ? $(s) : s; if (e) { e.click(); return true; } return false; };
+  const clickTab = t => clickEl(`.tabbar [data-tab="${t}"]`);
+  const modeBtn = m => clickEl(`#modeBar [data-m="${m}"]`);
+
+  /* Icon tự vẽ (16px, nét 1.25) – không dùng icon của Figma */
+  const I = {
+    book: '<path d="M3 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 0 7 11.5H3zM13 3.5H9.5A1.5 1.5 0 0 0 8 5v8a1.5 1.5 0 0 1 1.5-1.5H13z"/>',
+    layers: '<path d="M8 2.5 14 6 8 9.5 2 6zM2 9l6 3.5L14 9"/>',
+    grid: '<path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"/>',
+    chev: '<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>',
+    x: '<path d="m4 4 8 8M12 4l-8 8"/>',
+    link: '<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"/>',
+    img: '<path d="M2.5 3.5h11v9h-11zM2.5 10.5l3-3 3 3 2-2 3 3"/><circle cx="10.5" cy="6" r="1"/>',
+    file: '<path d="M4 2.5h5l3 3v8H4zM9 2.5v3h3"/>',
+    open: '<path d="M2.5 4.5h4l1 1h6v7h-11zM8 11V7.5M6.5 9 8 7.5 9.5 9"/>',
+    down: '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>',
+    help: '<circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9v.4M8 11v.1"/>',
+    table: '<path d="M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6"/>',
+    globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 1.6 9.4 0 11M8 2.5c-1.6 1.6-1.6 9.4 0 11"/>',
+  };
+  const ico = (k, s) => `<svg class="fx-i" viewBox="0 0 16 16" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+  /* ---------- ② không gian làm việc theo mục đích ---------- */
   const ITEMS = [
     { id: "pins", n: "01", vi: "Tra cứu", en: "Pinout", go: () => clickTab("pins") },
-    { id: "pinworld", n: "", vi: "Pinworld", en: "Pinworld", go: () => clickTab("pinworld") },
     { sep: true },
     { id: "wire", n: "03", vi: "Wiring", en: "Wiring", go: () => window.APP && APP.toWiring("wire") },
     { id: "bb", n: "04", vi: "Breadboard", en: "Breadboard", go: () => window.APP && APP.toWiring("bb") },
     { id: "pcb", n: "05a", vi: "PCB bo nền", en: "Carrier PCB", go: () => modeBtn("pcb") || (window.APP && APP.openPcbLab(false)) },
     { id: "studio", n: "05b", vi: "PCB mở rộng", en: "Module PCB", go: () => modeBtn("studio") || clickEl("#viewPcbStudio") },
-    { sep: true },
-    { id: "calc", n: "", vi: "Tính toán", en: "Calculators", go: () => clickTab("calc") },
-    { id: "docs", n: "", vi: "Tài liệu", en: "Docs", go: () => clickTab("docs") },
   ];
-  const clickEl = s => { const e = $(s); if (e) { e.click(); return true; } return false; };
-  const clickTab = t => clickEl(`.tabbar [data-tab="${t}"]`);
-  const modeBtn = m => clickEl(`#modeBar [data-m="${m}"]`);
+  const GO = { calc: () => clickTab("calc"), docs: () => clickTab("docs"), pinworld: () => clickTab("pinworld") };
+  ITEMS.forEach(it => { if (it.id) GO[it.id] = it.go; });
 
   function current() {
-    const p = document.querySelector("main > section[data-panel]:not([hidden])");
+    const p = $("main > section[data-panel]:not([hidden])");
     const k = p ? p.dataset.panel : "pins";
     if (k === "build") { const B = window.BUILD_API && BUILD_API.B; return B && B.bb && B.bb.on ? "bb" : "wire"; }
     if (k === "pcblab") return window.APP && APP.state && APP.state.studio ? "studio" : "pcb";
     return k;
   }
-  let nav;
-  function build() {
+  function go(id) {
+    if (!GO[id]) return;
+    try { GO[id](); } catch (e) { console.warn("fx go", id, e); }
+    setTimeout(sync, 60);
+    setTimeout(() => { if ((id === "wire" || id === "bb") && current() !== id) { try { GO[id](); } catch (e) { } } sync(); }, 900);
+    setTimeout(sync, 1600);
+  }
+
+  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop;
+  function buildBar() {
+    const bar = $(".appbar"); if (!bar) return;
     nav = document.createElement("nav"); nav.id = "fxNav"; nav.setAttribute("aria-label", "Không gian làm việc");
     for (const it of ITEMS) {
       if (it.sep) { const s = document.createElement("span"); s.className = "sep"; s.setAttribute("aria-hidden", "true"); nav.appendChild(s); continue; }
       const b = document.createElement("button"); b.type = "button"; b.dataset.fx = it.id;
-      b.onclick = () => {
-        try { it.go(); } catch (e) { console.warn("fxNav", it.id, e); }
-        setTimeout(sync, 60);
-        // Wiring/Breadboard: lần đầu mở tab build, trạng thái lưu có thể bật lại chế độ cũ → thử lại 1 lần
-        setTimeout(() => { if ((it.id === "wire" || it.id === "bb") && current() !== it.id) { try { it.go(); } catch (e) { } } sync(); }, 900);
-        setTimeout(sync, 1600);
-      };
+      b.onclick = () => go(it.id);
       nav.appendChild(b);
     }
-    const bar = $(".appbar"), anchor = bar && bar.querySelector(".tabbar");
-    if (bar) bar.insertBefore(nav, anchor || null);
+    bar.insertBefore(nav, $(".tabbar", bar) || null);
+
+    // ① nút menu chính cạnh logo (Figma: logo ▾)
+    menuBtn = document.createElement("button"); menuBtn.type = "button"; menuBtn.id = "fxMenuBtn";
+    menuBtn.setAttribute("aria-haspopup", "menu"); menuBtn.innerHTML = ico("chev", 14);
+    menuBtn.onclick = e => { e.stopPropagation(); openMenu(menuBtn, mainMenu()); };
+    const brand = $(".brand", bar); if (brand) brand.after(menuBtn);
+
+    // ③ khu bên phải: Thư viện ngoài · Chia sẻ
+    const right = document.createElement("div"); right.id = "fxRightBar";
+    libBtn = document.createElement("button"); libBtn.type = "button"; libBtn.id = "fxLibBtn"; libBtn.className = "fx-ghost";
+    libBtn.onclick = () => openLib();
+    shareBtn = document.createElement("button"); shareBtn.type = "button"; shareBtn.id = "fxShare";
+    shareBtn.onclick = e => { e.stopPropagation(); openMenu(shareBtn, shareMenu(), true); };
+    right.append(libBtn, shareBtn);
+    bar.appendChild(right);
+
+    // ? trợ giúp nổi góc phải dưới (như Figma)
+    helpBtn = document.createElement("button"); helpBtn.type = "button"; helpBtn.id = "fxHelp";
+    helpBtn.innerHTML = ico("help", 18); helpBtn.onclick = e => { e.stopPropagation(); openMenu(helpBtn, helpMenu(), true, true); };
+    document.body.appendChild(helpBtn);
     label(); sync();
   }
   function label() {
+    if (!nav) return;
     nav.querySelectorAll("button").forEach(b => {
       const it = ITEMS.find(x => x.id === b.dataset.fx);
       b.innerHTML = (it.n ? `<i>${it.n}</i>` : "") + (en() ? it.en : it.vi);
     });
+    menuBtn.title = T("Menu chính", "Main menu"); menuBtn.setAttribute("aria-label", menuBtn.title);
+    libBtn.innerHTML = ico("book") + `<span>${T("Thư viện", "Libraries")}</span>`;
+    libBtn.title = T("Thư viện ngoài – Pinworld (kho linh kiện cộng đồng)", "External libraries – Pinworld (community parts)");
+    shareBtn.textContent = T("Chia sẻ", "Share");
+    helpBtn.title = T("Trợ giúp & tài liệu", "Help & docs"); helpBtn.setAttribute("aria-label", helpBtn.title);
+    $$(".fx-phead").forEach(h => h.remove()); panelHeads();
+    if (fxRight) pinsTabs();
+    drawerLabel();
   }
   function sync() {
     if (!nav) return;
     const c = current();
     nav.querySelectorAll("button").forEach(b => b.dataset.fx === c ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    root.dataset.fxWs = c;
+    if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
+    libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
+    panelHeads(); pinsLayout(); drawerSync(); deEmoji();
   }
-  function start() {
-    build();
-    // đồng bộ khi panel đổi (ẩn/hiện section) hoặc ngôn ngữ đổi
-    const mo = new MutationObserver(() => { sync(); });
-    document.querySelectorAll("main > section[data-panel]").forEach(s => mo.observe(s, { attributes: true, attributeFilter: ["hidden"] }));
-    new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    document.addEventListener("click", () => setTimeout(sync, 80), true);
-    // phím tắt kiểu Figma: Shift+\ ẩn/hiện panel
-    addEventListener("keydown", e => {
-      if (document.documentElement.dataset.skin !== "figma") return;
-      if (e.shiftKey && e.key === "|" && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) {
-        document.documentElement.toggleAttribute("data-fx-nopanels"); e.preventDefault();
-      }
+
+  /* ---------- menu nổi dùng chung ---------- */
+  function openMenu(anchor, items, alignRight, up) {
+    closeMenu();
+    pop = document.createElement("div"); pop.className = "fx-menu"; pop.setAttribute("role", "menu");
+    for (const it of items) {
+      if (!it) continue;
+      if (it.sep) { pop.insertAdjacentHTML("beforeend", '<div class="fx-msep"></div>'); continue; }
+      if (it.head) { pop.insertAdjacentHTML("beforeend", `<div class="fx-mhead">${esc(it.head)}</div>`); continue; }
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem");
+      if (it.dis) b.disabled = true;
+      if (it.checked) b.setAttribute("aria-checked", "true");
+      b.innerHTML = `<span class="fx-mi">${it.icon ? ico(it.icon, 14) : (it.checked ? "✓" : "")}</span><span>${esc(it.t)}</span>` + (it.k ? `<kbd>${esc(it.k)}</kbd>` : "");
+      b.onclick = () => { closeMenu(); try { it.run(); } catch (e) { console.warn(e); } setTimeout(sync, 80); };
+      pop.appendChild(b);
+    }
+    document.body.appendChild(pop);
+    const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let x = alignRight ? r.right - w : r.left, y = up ? r.top - h - 6 : r.bottom + 6;
+    x = Math.max(8, Math.min(x, innerWidth - w - 8)); y = Math.max(8, y);
+    pop.style.left = x + "px"; pop.style.top = y + "px";
+    const f = pop.querySelector("button:not([disabled])"); f && f.focus();
+  }
+  function closeMenu() { if (pop) { pop.remove(); pop = null; } }
+  addEventListener("click", e => { if (pop && !pop.contains(e.target)) closeMenu(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && pop) closeMenu(); });
+
+  // nút/điều khiển cũ theo không gian đang mở
+  const btnText = (sel, re) => $$(sel).find(b => re.test(b.textContent || ""));
+  const ACT = {
+    png: () => btnText("#bside .bexp button", /PNG/i) || $("#bpng"),
+    json: () => btnText("#bside .bexp button", /json/i),
+    link: () => btnText("#bside .bexp button", /Link/i),
+    openJson: () => btnText("#bside .bexp label", /json/i),
+    pinsShare: () => $("section[data-panel='pins'] .btn-share"),
+    pcbFile: () => $("#plFile"),
+    pcbExport: () => $("#plExport"),
+  };
+  const act = k => { const e = ACT[k](); if (!e) return false; const inp = e.tagName === "LABEL" && e.querySelector("input"); (inp || e).click(); return true; };
+  const has = k => !!ACT[k]();
+
+  function mainMenu() {
+    const ws = current(), build = ws === "wire" || ws === "bb", pcb = ws === "pcb" || ws === "studio";
+    const theme = root.dataset.theme, skinSel = $("#skin");
+    return [
+      { t: T("Trang chủ", "Home"), icon: "grid", run: () => clickEl(".brand") },
+      { sep: true },
+      { head: T("Tệp", "File") },
+      build && { t: T("Mở file .json…", "Open .json…"), icon: "open", run: () => act("openJson") },
+      build && { t: T("Lưu file .json", "Save .json"), icon: "file", run: () => act("json") },
+      pcb && { t: T("Tệp dự án (.pdi)…", "Project file (.pdi)…"), icon: "file", run: () => act("pcbFile") },
+      !build && !pcb && { t: T("Mở Wiring để lưu / mở dự án", "Open Wiring to save / open a project"), icon: "file", run: () => go("wire") },
+      { t: T("Xuất…", "Export…"), icon: "down", k: "⇧E", run: () => openMenu(shareBtn, shareMenu(), true) },
+      { sep: true },
+      { head: T("Thư viện", "Libraries") },
+      { t: T("Thư viện ngoài – Pinworld", "External library – Pinworld"), icon: "book", run: openLib },
+      { sep: true },
+      { head: T("Xem", "View") },
+      { t: T("Ẩn / hiện panel", "Show / hide panels"), k: "⇧\\", checked: !root.hasAttribute("data-fx-nopanels"), run: () => root.toggleAttribute("data-fx-nopanels") },
+      { t: T("Ngăn dữ liệu", "Data drawer"), k: "⇧D", checked: root.hasAttribute("data-fx-drawer"), dis: !build, run: toggleDrawer },
+      { t: T("Giao diện sáng", "Light theme"), checked: theme === "light", run: () => clickEl("#tLight") },
+      { t: T("Giao diện tối", "Dark theme"), checked: theme === "dark", run: () => clickEl("#tDark") },
+      { sep: true },
+      { head: T("Công cụ", "Tools") },
+      { t: T("Tính toán", "Calculators"), run: () => go("calc") },
+      { t: T("Tài liệu", "Docs"), run: () => go("docs") },
+      { sep: true },
+      { t: "Tiếng Việt", checked: !en(), run: () => clickEl('#langSw [data-l="vi"]') },
+      { t: "English", checked: en(), run: () => clickEl('#langSw [data-l="en"]') },
+      skinSel && { sep: true },
+      skinSel && { head: T("Kiểu giao diện", "Skin") },
+      ...(skinSel ? [...skinSel.options].map(o => ({ t: o.textContent, checked: o.selected, run: () => { skinSel.value = o.value; skinSel.dispatchEvent(new Event("change", { bubbles: true })); } })) : []),
+    ];
+  }
+  function shareMenu() {
+    const ws = current(), build = ws === "wire" || ws === "bb", pcb = ws === "pcb" || ws === "studio";
+    const L = [];
+    if (ws === "pins") L.push({ t: T("Chia sẻ board này", "Share this board"), icon: "link", dis: !has("pinsShare"), run: () => act("pinsShare") },
+      { t: T("Sao chép liên kết", "Copy link"), icon: "link", run: () => { navigator.clipboard && navigator.clipboard.writeText(location.href); window.APP && APP.toast && APP.toast(T("Đã chép liên kết", "Link copied")); } });
+    if (build) L.push({ t: T("Liên kết dự án", "Project link"), icon: "link", dis: !has("link"), run: () => act("link") },
+      { sep: true }, { head: T("Xuất", "Export") },
+      { t: T("Ảnh PNG", "PNG image"), icon: "img", dis: !has("png"), run: () => act("png") },
+      { t: "File .json", icon: "file", dis: !has("json"), run: () => act("json") });
+    if (pcb) L.push({ head: T("Xuất", "Export") },
+      { t: T("Gerber, ảnh, mặt in…", "Gerber, images, artwork…"), icon: "down", dis: !has("pcbExport"), run: () => act("pcbExport") },
+      { t: T("Tệp dự án (.pdi)…", "Project file (.pdi)…"), icon: "file", dis: !has("pcbFile"), run: () => act("pcbFile") });
+    if (!L.length) L.push({ t: T("Sao chép liên kết", "Copy link"), icon: "link", run: () => { navigator.clipboard && navigator.clipboard.writeText(location.href); } });
+    return L;
+  }
+  function helpMenu() {
+    return [
+      { t: T("Tài liệu", "Docs"), icon: "book", run: () => go("docs") },
+      { t: T("Tính toán", "Calculators"), icon: "grid", run: () => go("calc") },
+      $("#fbFab") && { t: T("Góp ý", "Feedback"), icon: "link", run: () => clickEl("#fbFab") },
+      { sep: true },
+      { head: T("Phím tắt", "Shortcuts") },
+      { t: T("Ẩn / hiện panel", "Hide / show panels"), k: "⇧\\", run: () => root.toggleAttribute("data-fx-nopanels") },
+      { t: T("Ngăn dữ liệu", "Data drawer"), k: "⇧D", run: toggleDrawer },
+      { t: T("Xuất", "Export"), k: "⇧E", run: () => openMenu(shareBtn, shareMenu(), true) },
+    ];
+  }
+
+  /* ---------- Pinworld = Thư viện ngoài (như Libraries / Community của Figma) ---------- */
+  let lastWs = "pins";
+  function openLib() { if (current() !== "pinworld") { lastWs = current(); go("pinworld"); } setTimeout(libHead, 120); }
+  function closeLib() { go(lastWs && lastWs !== "pinworld" ? lastWs : "pins"); }
+  function libHead() {
+    const s = $("section[data-panel='pinworld']"); if (!s || $(".fx-libhead", s)) return;
+    const h = document.createElement("div"); h.className = "fx-libhead";
+    s.prepend(h); libHeadLabel();
+  }
+  function libHeadLabel() {
+    const h = $(".fx-libhead"); if (!h) return;
+    h.innerHTML = `${ico("book", 18)}<div><b>${T("Thư viện ngoài", "External libraries")}</b><span>${T("Pinworld · kho linh kiện cộng đồng. Thêm linh kiện vào “Linh kiện của tôi” để dùng ở Wiring, Breadboard và PCB.", "Pinworld · community parts. Add parts to “My parts” to use them in Wiring, Breadboard and PCB.")}</span></div><button type="button" class="fx-x" title="${T("Đóng (Esc)", "Close (Esc)")}">${ico("x")}</button>`;
+    $(".fx-x", h).onclick = closeLib;
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape" && !pop && on() && current() === "pinworld" && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) closeLib(); });
+
+  /* ---------- ④ đầu panel trái: Lớp · Thư viện ---------- */
+  const PANELS = [
+    { sel: "#boards", ws: ["pins"], lib: true },
+    { sel: "#blist", ws: ["wire", "bb"], lib: true, layers: true },
+  ];
+  function panelHeads() {
+    if (!on()) return;
+    for (const p of PANELS) {
+      const el = $(p.sel); if (!el || $(":scope > .fx-phead", el)) continue;
+      const h = document.createElement("div"); h.className = "fx-phead";
+      h.innerHTML = (p.layers
+        ? `<div class="fx-ptabs" role="tablist"><button type="button" role="tab" data-v="lib" aria-selected="true">${T("Thư viện", "Assets")}</button><button type="button" role="tab" data-v="layers" aria-selected="false">${T("Lớp", "Layers")}</button></div>`
+        : `<b>${p.sel === "#boards" ? T("Board & linh kiện", "Boards & parts") : T("Thư viện", "Assets")}</b>`)
+        + `<button type="button" class="fx-pbtn" title="${T("Thư viện ngoài – Pinworld", "External library – Pinworld")}">${ico("book", 14)}</button>`;
+      $(".fx-pbtn", h).onclick = openLib;
+      $$("[role=tab]", h).forEach(t => t.onclick = () => {
+        $$("[role=tab]", h).forEach(x => x.setAttribute("aria-selected", x === t ? "true" : "false"));
+        el.dataset.fxView = t.dataset.v; if (t.dataset.v === "layers") renderLayers(el);
+      });
+      el.prepend(h);
+    }
+  }
+  function renderLayers(el) {
+    let box = $(":scope > .fx-layers", el);
+    if (!box) { box = document.createElement("div"); box.className = "fx-layers"; el.appendChild(box); }
+    const A = window.BUILD_API; if (!A) { box.textContent = ""; return; }
+    const { B, M } = A, b = window.APP && APP.state && APP.state.b;
+    const rows = [];
+    rows.push(`<div class="fx-lrow fx-lb">${ico("grid", 14)}<span>${esc(b ? b.name : "Board")}</span><em>${T("board chính", "main board")}</em></div>`);
+    (B.mods || []).forEach((m, i) => {
+      const d = M[m.type] || {}, n = Object.keys(m.pins || {}).length;
+      rows.push(`<button type="button" class="fx-lrow" data-i="${i}">${ico("layers", 14)}<span>${esc(d.name || m.type)}</span><em>${n} ${T("dây", "wires")}</em></button>`);
     });
+    if (!(B.mods || []).length) rows.push(`<p class="fx-empty">${T("Chưa có linh kiện. Chọn ở tab Thư viện.", "No parts yet. Pick one in Assets.")}</p>`);
+    box.innerHTML = rows.join("");
+    $$("button.fx-lrow", box).forEach(r => r.onclick = () => {
+      const i = +r.dataset.i; B.selM = i; B.selW = B.selX = null; try { A.refresh(); } catch (e) { }
+      $$("button.fx-lrow", box).forEach(x => x.toggleAttribute("aria-current", x === r));
+    });
+  }
+
+  /* ---------- ⑤ Tra cứu: khung nhìn cố định, nội dung phụ vào tab panel phải ---------- */
+  let fxRight = null, pinsTab = "pin";
+  const PINS_TABS = [
+    { k: "pin", vi: "Chân", en: "Pin", sel: ["#detail"] },
+    { k: "spec", vi: "Thông số", en: "Specs", sel: ["#spec", "#buyBox"] },
+    { k: "ref", vi: "Tài liệu", en: "Reference", sel: ["#ref"] },
+    { k: "about", vi: "Giới thiệu", en: "About", sel: ["section[data-panel='pins'] > section.seo", "#fxRight section.seo"] },
+  ];
+  const marks = new Map();
+  function pinsLayout() {
+    const sec = $("section[data-panel='pins']"); if (!sec) return;
+    if (on() && !fxRight) {
+      fxRight = document.createElement("aside"); fxRight.id = "fxRight"; fxRight.className = "fx-rpanel";
+      fxRight.innerHTML = '<div class="fx-rtabs" role="tablist"></div><div class="fx-rbody"></div>';
+      const body = $(".fx-rbody", fxRight);
+      for (const t of PINS_TABS) for (const s of t.sel) {
+        const el = $(s); if (!el || marks.has(el)) continue;
+        const m = document.createComment("fx:" + t.k); el.before(m); marks.set(el, m);
+        el.dataset.fxTab = t.k; body.appendChild(el);
+      }
+      sec.appendChild(fxRight); sec.classList.add("fx-pins");
+      pinsTabs();
+    } else if (!on() && fxRight) {
+      for (const [el, m] of marks) { m.replaceWith(el); delete el.dataset.fxTab; }
+      marks.clear(); fxRight.remove(); fxRight = null; sec.classList.remove("fx-pins");
+    }
+  }
+  function pinsTabs() {
+    const bar = $(".fx-rtabs", fxRight); if (!bar) return;
+    bar.innerHTML = PINS_TABS.map(t => `<button type="button" role="tab" data-k="${t.k}" aria-selected="${t.k === pinsTab}">${en() ? t.en : t.vi}</button>`).join("");
+    $$("button", bar).forEach(b => b.onclick = () => { pinsTab = b.dataset.k; pinsTabs(); });
+    fxRight.dataset.tab = pinsTab;
+  }
+  // bấm vào chân trên sơ đồ → quay về tab Chân
+  document.addEventListener("click", e => {
+    if (fxRight && pinsTab !== "pin" && e.target.closest && e.target.closest("section[data-panel='pins'] .stage") && e.target.closest("svg")) { pinsTab = "pin"; pinsTabs(); }
+  }, true);
+
+  /* ---------- ⑦ ngăn Dữ liệu (Wiring / Breadboard) ---------- */
+  let drawer = null, dTab = "net";
+  function toggleDrawer() {
+    const ws = current(); if (ws !== "wire" && ws !== "bb") return;
+    root.toggleAttribute("data-fx-drawer"); drawerSync();
+  }
+  function drawerSync() {
+    const stage = $("section[data-panel='build'] .bstage");
+    if (!on() || !stage) { if (drawer) drawer.remove(), drawer = null; return; }
+    if (!drawer || !stage.contains(drawer)) {
+      drawer = document.createElement("div"); drawer.className = "fx-drawer";
+      drawer.innerHTML = '<div class="fx-dhead"><button type="button" class="fx-dtoggle"></button><div class="fx-dtabs" role="tablist"></div></div><div class="fx-dbody"></div>';
+      $(".fx-dtoggle", drawer).onclick = toggleDrawer;
+      stage.appendChild(drawer); drawerLabel();
+    }
+    if (root.hasAttribute("data-fx-drawer")) drawerRender();
+  }
+  function drawerLabel() {
+    if (!drawer) return;
+    $(".fx-dtoggle", drawer).innerHTML = ico("table", 14) + `<span>${T("Dữ liệu", "Data")}</span>` + ico("chev", 12);
+    const tabs = [["net", T("Netlist", "Netlist")], ["bom", "BOM"], ["warn", T("Cảnh báo", "Warnings")]];
+    $(".fx-dtabs", drawer).innerHTML = tabs.map(([k, t]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === dTab}">${t}</button>`).join("");
+    $$(".fx-dtabs button", drawer).forEach(b => b.onclick = () => { dTab = b.dataset.k; if (!root.hasAttribute("data-fx-drawer")) root.setAttribute("data-fx-drawer", ""); drawerLabel(); drawerRender(); });
+  }
+  function drawerRender() {
+    if (!drawer) return;
+    const body = $(".fx-dbody", drawer), A = window.BUILD_API; if (!A) return;
+    const { B, M } = A, b = window.APP && APP.state && APP.state.b, mods = B.mods || [];
+    let h = "";
+    if (dTab === "net") {
+      const rows = [];
+      mods.forEach(m => { const d = M[m.type] || {}; for (const [mp, bp] of Object.entries(m.pins || {})) rows.push([d.name || m.type, mp, bp]); });
+      h = rows.length ? `<table><thead><tr><th>${T("Linh kiện", "Part")}</th><th>${T("Chân linh kiện", "Part pin")}</th><th>${T("Chân board", "Board pin")}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td><code>${esc(r[2])}</code></td></tr>`).join("")}</tbody></table>`
+        : `<p class="fx-empty">${T("Chưa có dây nối.", "No connections yet.")}</p>`;
+    } else if (dTab === "bom") {
+      const cnt = {}; mods.forEach(m => { cnt[m.type] = (cnt[m.type] || 0) + 1; });
+      const rows = [[b ? b.name : "Board", 1, T("board chính", "main board")]].concat(Object.entries(cnt).map(([k, n]) => [(M[k] || {}).name || k, n, (M[k] || {}).bus || ""]));
+      h = `<table><thead><tr><th>${T("Tên", "Name")}</th><th>SL</th><th>${T("Ghi chú", "Note")}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table>`;
+    } else {
+      const w = $("section[data-panel='build'] .bwarn");
+      const t = w ? w.innerText.trim() : "";
+      h = t ? `<div class="fx-warn">${esc(t).replace(/\n/g, "<br>")}</div>` : `<p class="fx-empty">${T("Không có cảnh báo.", "No warnings.")}</p>`;
+    }
+    body.innerHTML = h;
+  }
+
+  /* ---------- bỏ emoji trong panel thư viện (Figma dùng icon nét, không emoji) ---------- */
+  const EMO = /^[\s]*(?:\p{Extended_Pictographic}|[⬆⬇⤴⤵⇧])️?\s*/u;
+  const orig = new WeakMap();
+  function deEmoji() {
+    const scopes = $$("#blist, #boards, #plList");
+    for (const sc of scopes) {
+      const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
+      let n; while ((n = w.nextNode())) {
+        if (on()) { if (EMO.test(n.nodeValue)) { orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(EMO, ""); } }
+        else if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); }
+      }
+    }
+  }
+
+  function start() {
+    buildBar();
+    const mo = new MutationObserver(() => sync());
+    $$("main > section[data-panel]").forEach(s => mo.observe(s, { attributes: true, attributeFilter: ["hidden"] }));
+    new MutationObserver(() => { label(); libHeadLabel(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
+    new MutationObserver(() => { sync(); if (!on()) closeMenu(); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });
+    // nội dung panel trái/drawer vẽ lại khi dữ liệu đổi
+    let tm; const lazy = () => { clearTimeout(tm); tm = setTimeout(() => {
+      panelHeads(); deEmoji();
+      const bl = $("#blist"); if (bl && bl.dataset.fxView === "layers") renderLayers(bl);
+      if (root.hasAttribute("data-fx-drawer")) drawerRender();
+    }, 120); };
+    const mo2 = new MutationObserver(lazy);
+    $$("#blist, #boards, #bside, #bsvg").forEach(e => mo2.observe(e, { childList: true, subtree: true }));
+    document.addEventListener("click", () => setTimeout(sync, 80), true);
+    addEventListener("keydown", e => {
+      if (!on() || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "") || (e.target && e.target.isContentEditable)) return;
+      if (e.shiftKey && e.key === "|") { root.toggleAttribute("data-fx-nopanels"); e.preventDefault(); }
+      else if (e.shiftKey && (e.key === "D" || e.key === "d") && !e.ctrlKey && !e.metaKey) { toggleDrawer(); e.preventDefault(); }
+      else if (e.shiftKey && (e.key === "E" || e.key === "e") && !e.ctrlKey && !e.metaKey && current() !== "pcb" && current() !== "studio") { openMenu(shareBtn, shareMenu(), true); e.preventDefault(); }
+    });
+    if (current() === "pinworld") libHead();
+    new MutationObserver(() => { if (current() === "pinworld") libHead(); }).observe($("section[data-panel='pinworld']") || root, { attributes: true, attributeFilter: ["hidden"] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -114,7 +114,9 @@ Sơ đồ chân (mọi board, OEM, sch) · bộ lọc chip · spec/datasheet/buy
 | 2 | Xong | `css/figma.css`: token sáng/tối, Inter/JetBrains Mono, nút/chip/ô nhập; skin "Figma" mặc định, mặc định sáng; khoá lưu `skin9` để không lẫn v8 |
 | 3 | Xong (phần thanh ②) | `js/figma-shell.js`: thanh tab theo mục đích 01 · Pinworld · 03 · 04 · 05a · 05b · Tính toán · Tài liệu; Shift+\ ẩn/hiện panel |
 | 4 | Xong (bản đầu) | 01: board thành panel trái nổi, chi tiết panel phải; 03/04: 3 panel, toolbar nổi ở đáy, bỏ hàng chế độ trùng; 05a/05b: bảng màu UI3 tối, nhấn xanh (05a) / tím (05b) |
-| 5–7 | Chưa làm | Ngăn Dữ liệu ⑦, thư viện 3 nguồn S/C/M, trang Dự án |
-| Kiểm | Đạt | `test-mcp.js` 19/19; không lỗi console; thử 1440×900 sáng/tối và 375×812 |
+| 4b | Xong (vòng 2) | Kiến trúc vùng: ① menu chính (logo ▾: Tệp, Xuất, Thư viện, Xem, Công cụ, Ngôn ngữ, Skin) · ③ nút **Chia sẻ** gom mọi lối xuất (PNG, .json, Link, Gerber, .pdi) · ④ đầu panel trái + tab **Thư viện / Lớp** (Wiring/Breadboard) · ⑤ Tra cứu cố định khung nhìn, panel phải có tab Chân · Thông số · Tài liệu · Giới thiệu · ⑦ ngăn **Dữ liệu** Netlist/BOM/Cảnh báo (Shift+D) · nút **?** góc dưới (Tài liệu, Tính toán, Góp ý, phím tắt) · 05a/05b thanh trên tối liền khung |
+| 4c | Xong | **Pinworld = Thư viện ngoài** (như Libraries/Community của Figma): bỏ khỏi thanh ②, mở bằng nút "Thư viện" góc phải hoặc biểu tượng sách ở đầu panel trái; đầu trang kiểu hộp thoại, Esc/✕ quay về không gian đang làm |
+| 5–7 | Chưa làm | Thư viện 3 nguồn S/C/M, trang Dự án, không gian 02 Kiến trúc pin, thanh công cụ đáy cho PCB |
+| Kiểm | Đạt | `test-mcp.js` 19/19; không lỗi console; trang không cuộn ở Tra cứu, Wiring, Breadboard, PCB, Pinworld (1440×900); đổi skin khác rồi về Figma: DOM trả đúng chỗ |
 
 Tự vấn đã xử lý: chữ nhạt ở chế độ sáng (do `sketchwb-pcb.css` ép màu body) → trả về token; nút Wiring/Module PCB/PCB Maker trùng thanh ② → ẩn; bấm Wiring lần đầu rơi vào Breadboard (trạng thái lưu) → thanh ② tự thử lại.
