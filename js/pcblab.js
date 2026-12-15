@@ -8209,7 +8209,7 @@
       mid.append(WR.left, stage, WR.right);
       let st = { on: false, it: {}, w: {} }; try { st = Object.assign(st, JSON.parse(localStorage.getItem("pl-dock") || "{}")); } catch (e) { }
       const save = () => { try { localStorage.setItem("pl-dock", JSON.stringify(st)); } catch (e) { } };
-      const dockInto = (k, e) => { const el = P[k]; el.style.left = el.style.top = el.style.height = ""; if (!allow(k).includes(e)) e = DEF[k]; P[k].classList.toggle("dk-horiz", k === "vbar" && e === "bottom"); if (e === "left" || (k === "vbar" && e === "bottom")) WR[e].prepend(el); else WR[e].append(el); };
+      const dockInto = (k, e) => { const el = P[k]; el.style.left = el.style.top = el.style.height = ""; if (!allow(k).includes(e)) e = DEF[k]; P[k].classList.toggle("dk-horiz", k === "vbar" && e === "bottom"); if (e === "left" || (k === "vbar" && (e === "bottom" || (e === "right" && document.documentElement.dataset.skin === "figma")))) WR[e].prepend(el); else WR[e].append(el); };   // skin Figma: thanh công cụ đứng sát mép phải bản vẽ, trước panel thuộc tính
       const place = k => {
         const el = P[k], d = st.it[k] || { m: "dock", e: DEF[k] }; el.classList.toggle("pl-float", d.m === "float"); if (d.m === "float") el.classList.remove("dk-horiz");
         el.style.width = (k === "list" || k === "side") && st.w[k] ? st.w[k] + "px" : "";

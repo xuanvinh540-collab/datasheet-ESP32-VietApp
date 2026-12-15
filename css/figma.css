@@ -153,20 +153,27 @@
 :root[data-skin="figma"] .bbar .bbtn:hover { background: var(--surface2); }
 :root[data-skin="figma"] .bbar .bbtn[aria-pressed="true"], :root[data-skin="figma"] .bbar .bbtn.on { background: var(--accent); color: #fff; }
 
-/* ---------- 05a/05b PCB: giữ nền tối (như Figma Dev Mode), đổi sang bảng màu UI3 tối + nhấn xanh ---------- */
+/* ---------- 05a/05b PCB: theo theme sáng / tối của app (trước đây luôn tối) ---------- */
 :root[data-skin="figma"] .pcblab {
+  --surface: #ffffff; --surface2: #f0f0f0; --line: #e6e6e6; --line2: #d9d9d9; --fg: #1e1e1e; --muted: #5e5e5e; --canvas: #e9e9e9;
+  --pshadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 .5px rgba(0,0,0,.1); --pcur: #e5e5e5;
+  --accent: #0b74d1; --accent-fg: #fff; --accent-soft: rgba(13,153,255,.14); --accent-line: rgba(13,153,255,.55);
+  font-family: var(--sans);
+}
+:root[data-skin="figma"][data-theme="dark"] .pcblab {
   --surface: #2c2c2c; --surface2: #383838; --line: #444; --line2: #555; --fg: #fff; --muted: #b3b3b3; --canvas: #1e1e1e;
+  --pshadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.1); --pcur: #4a4a4a;
   --accent: #0d99ff; --accent-fg: #fff; --accent-soft: rgba(13,153,255,.16); --accent-line: rgba(13,153,255,.55);
   font-family: var(--sans);
 }
 :root[data-skin="figma"] .pcblab[data-studio] { --accent: #9747ff; --accent-fg: #fff; --accent-soft: rgba(151,71,255,.18); --accent-line: rgba(151,71,255,.6); }
-:root[data-skin="figma"] main:has(> section[data-panel="pcblab"]:not([hidden])) { background: #1e1e1e !important; }
-:root[data-skin="figma"] .pcblab { background: #1e1e1e !important; color: #fff !important; }
+:root[data-skin="figma"] main:has(> section[data-panel="pcblab"]:not([hidden])) { background: var(--bg) !important; }
+:root[data-skin="figma"] .pcblab { background: var(--canvas) !important; color: var(--fg) !important; }
 :root[data-skin="figma"] .pcblab .pl-bar, :root[data-skin="figma"] .pcblab .pl-vbar, :root[data-skin="figma"] .pcblab .pl-side,
 :root[data-skin="figma"] .pcblab .pl-list, :root[data-skin="figma"] .pcblab .mods, :root[data-skin="figma"] .pcblab .board-card,
 :root[data-skin="figma"] .pcblab .pl-box {
-  background: #2c2c2c !important; border-color: transparent !important; border-radius: 12px !important;
-  box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.1);
+  background: var(--surface) !important; border-color: transparent !important; border-radius: 12px !important;
+  box-shadow: var(--pshadow);
 }
 :root[data-skin="figma"] .pcblab button, :root[data-skin="figma"] .pcblab select, :root[data-skin="figma"] .pcblab input { border-radius: 6px !important; }
 
@@ -214,7 +221,7 @@
   display: grid; place-items: center; position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 34px; height: 34px;
   border: 0; border-radius: 50%; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); cursor: pointer;
 }
-:root[data-skin="figma"][data-fx-ws="pcb"] #fxHelp, :root[data-skin="figma"][data-fx-ws="studio"] #fxHelp { background: #2c2c2c; color: #fff; }
+:root[data-skin="figma"][data-theme="dark"][data-fx-ws="pcb"] #fxHelp, :root[data-skin="figma"][data-theme="dark"][data-fx-ws="studio"] #fxHelp { background: #2c2c2c; color: #fff; }
 
 /* ④ đầu panel trái: tiêu đề / tab Thư viện · Lớp + nút thư viện ngoài */
 :root[data-skin="figma"] .fx-phead {
@@ -352,11 +359,11 @@
 :root[data-skin="figma"] section[data-panel="pinworld"] > #pinworld { flex: 1; min-height: 0; overflow: auto; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 12px; }
 :root[data-skin="figma"][data-fx-ws="pinworld"] body { overflow: hidden; }
 /* 05a/05b: thanh trên cũng tối, liền với khung PCB (như Figma ở chế độ tối) */
-:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) .appbar {
+:root[data-skin="figma"][data-theme="dark"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) .appbar {
   --surface: #2c2c2c; --surface2: #383838; --fg: #fff; --muted: #b3b3b3; --line: #444;
   background: #2c2c2c; color: #fff; border-bottom-color: #1e1e1e;
 }
-:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) #fxNav button[aria-current="page"] { background: #4a4a4a; color: #fff; box-shadow: none; }
+:root[data-skin="figma"][data-theme="dark"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) #fxNav button[aria-current="page"] { background: #4a4a4a; color: #fff; box-shadow: none; }
 :root[data-skin="figma"][data-fx-ws="studio"] #fxNav button[aria-current="page"] { background: var(--accent-2); }
 /* 05a/05b khớp mockup: panel nổi tách khỏi mép, chữ Inter (số giữ mono), thanh công cụ chỉ icon */
 :root[data-skin="figma"] .pcblab.dk-on { padding: 8px; }
@@ -369,8 +376,8 @@
 :root[data-skin="figma"] .pcblab .nets button, :root[data-skin="figma"] .pcblab .bc-icon b {
   font-family: var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important;
 }
-:root[data-skin="figma"] .pcblab #plPanel h4 { font-size: 11px !important; font-weight: 600 !important; color: #fff !important; opacity: 1 !important; }
-:root[data-skin="figma"] .pcblab .mr-if { font-size: 10px !important; color: #b3b3b3 !important; }
+:root[data-skin="figma"] .pcblab #plPanel h4 { font-size: 11px !important; font-weight: 600 !important; color: var(--fg) !important; opacity: 1 !important; }
+:root[data-skin="figma"] .pcblab .mr-if { font-size: 10px !important; color: var(--muted) !important; }
 /* thanh công cụ trên/dưới: chỉ icon (tên ở tooltip), gọn như toolbar UI3 */
 /* (pcb-ui2.css ép hiện span.sl bằng selector có 2 id → cần selector mạnh hơn) */
 :root[data-skin="figma"] #pcblab.pcblab #plBar.pl-bar .tb:has(> svg) > span,
@@ -380,7 +387,7 @@
    không ẩn thì cụm này (≈300 px, không dồn vào ⋯ được) đẩy nút ⋯ ra ngoài màn hình ở bề rộng ≤ 1100 px */
 :root[data-skin="figma"] #pcblab #plBar > .pl-modes { display: none !important; }
 :root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]),
-:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) body { background: #1e1e1e !important; }
+:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) body { background: var(--bg) !important; }
 :root[data-skin="figma"] .pcblab .pl-bar .tb { min-width: 32px; height: 32px; padding: 0 6px !important; flex-direction: row !important; gap: 4px; }
 :root[data-skin="figma"] .pcblab .pl-bar .tb svg, :root[data-skin="figma"] .pcblab .pl-vbar .tb svg { width: 16px !important; height: 16px !important; }
 :root[data-skin="figma"] .pcblab .pl-bar { min-height: 0 !important; padding: 4px 6px !important; }
@@ -473,13 +480,13 @@
 :root[data-skin="figma"] .pcblab #plStage { position: relative; }
 :root[data-skin="figma"] .pcblab #plStage > .fx-drawer.fx-dpcb {
   display: block; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 25; margin: 0;
-  width: auto; max-width: calc(100% - 16px); background: #2c2c2c; color: #e6e6e6; border: 1px solid #444; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
-:root[data-skin="figma"][data-fx-drawer] .pcblab #plStage > .fx-drawer.fx-dpcb { width: min(760px, calc(100% - 16px)); }
-:root[data-skin="figma"] .fx-dpcb .fx-dtoggle, :root[data-skin="figma"] .fx-dpcb .fx-dtabs button { color: #cfcfcf; }
-:root[data-skin="figma"] .fx-dpcb .fx-dtoggle:hover, :root[data-skin="figma"][data-fx-drawer] .fx-dpcb .fx-dtabs button[aria-selected="true"] { background: #3a3a3a; color: #fff; }
-:root[data-skin="figma"] .fx-dpcb .fx-dbody { border-top-color: #444; max-height: 240px; }
-:root[data-skin="figma"] .fx-dpcb .fx-dbody th { background: #2c2c2c; color: #9a9a9a; }
-:root[data-skin="figma"] .fx-dpcb .fx-dbody th, :root[data-skin="figma"] .fx-dpcb .fx-dbody td { border-bottom-color: #3a3a3a; font-size: 12px; }
+  width: auto; max-width: calc(100% - 340px); background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--pshadow); }
+:root[data-skin="figma"][data-fx-drawer] .pcblab #plStage > .fx-drawer.fx-dpcb { width: min(760px, calc(100% - 340px)); }
+:root[data-skin="figma"] .fx-dpcb .fx-dtoggle, :root[data-skin="figma"] .fx-dpcb .fx-dtabs button { color: var(--muted); }
+:root[data-skin="figma"] .fx-dpcb .fx-dtoggle:hover, :root[data-skin="figma"][data-fx-drawer] .fx-dpcb .fx-dtabs button[aria-selected="true"] { background: var(--surface2); color: var(--fg); }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody { border-top-color: var(--line); max-height: 240px; }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody th { background: var(--surface); color: var(--muted); }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody th, :root[data-skin="figma"] .fx-dpcb .fx-dbody td { border-bottom-color: var(--line); font-size: 12px; }
 :root[data-skin="figma"] .fx-dbody td.fx-err { color: #f24822; font-weight: 600; }
 :root[data-skin="figma"] .fx-dbody td.fx-wrn { color: #ffa629; font-weight: 600; }
 
@@ -648,3 +655,61 @@
 :root[data-skin="figma"] #bbopv { color: #0a66b8; }
 :root[data-skin="figma"] .pl-side .nets button.ok { color: #4ade80; }
 :root[data-skin="figma"] .pcblab[data-studio] button.on { color: #fff !important; }
+
+/* ---------- v9 vòng 5: đáy PCB gọn, không chồng lấn ---------- */
+/* pcblab.css trừ 104 px cho thanh trên cũ → trong skin Figma (thanh trên 52 px) dư ≈ 50 px trống dưới đáy */
+@media (min-width: 900px) {
+  :root[data-skin="figma"] .pcblab { height: calc(100dvh - 64px) !important; min-height: 480px !important; }
+}
+/* dòng hướng dẫn công cụ: lên giữa mép trên bản vẽ (đáy dành cho Front/Back · Dữ liệu · Mua); thông báo ngắn xuống dưới nó */
+:root[data-skin="figma"] .pcblab #plHint, :root[data-skin="figma"] .pcblab .pl-stage.has-ctxbar #plHint {
+  left: 50%; right: auto; top: 10px; bottom: auto; transform: translateX(-50%); max-width: calc(100% - 360px); text-align: center; z-index: 9;
+}
+:root[data-skin="figma"] .pcblab #plHint:not(:empty) { background: rgba(30,30,30,.92); }
+:root[data-skin="figma"] .pcblab #plToast { top: 52px; }
+:root[data-skin="figma"] .pcblab .pl-stage.has-ctxbar #plHint { top: 58px; }
+:root[data-skin="figma"] .pcblab #plHint, :root[data-skin="figma"] .pcblab .pl-stage.has-ctxbar #plHint { left: 50% !important; }
+
+/* ---------- v9 vòng 5: PCB ở giao diện sáng – ghi đè màu tối viết cứng (sketchwb-pcb.css + style chèn bằng JS) ---------- */
+:root[data-skin="figma"]:not([data-theme="dark"]) body, :root[data-skin="figma"]:not([data-theme="dark"]) main { background: var(--bg) !important; color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-stage { background: #ececec !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-step, :root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-stat > div { background: var(--surface) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list > .mods > .mods-h,
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mods-cat > .mods-ch { background: var(--surface2) !important; color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mods-n,
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-search { background: var(--surface) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-left-tabs { background: var(--surface2); border-color: var(--line); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-left-tab { color: var(--muted); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-left-tab.active { background: var(--surface); color: var(--fg); border-color: var(--accent); }
+:root[data-skin="figma"]:not([data-theme="dark"]) #swb-props-pane { color: var(--fg); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-sec { background: var(--surface); border-color: var(--line); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-sec-hd { background: var(--surface2); color: var(--fg); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-badge, :root[data-skin="figma"]:not([data-theme="dark"]) .swb-opt :is(input, select) { background: var(--surface2); color: var(--fg); border-color: var(--line); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-sub, :root[data-skin="figma"]:not([data-theme="dark"]) .swb-del { color: var(--muted); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-solver.fully { color: #0d6b38; } :root[data-skin="figma"]:not([data-theme="dark"]) .swb-solver.over { color: #b42318; } :root[data-skin="figma"]:not([data-theme="dark"]) .swb-solver.redundant { color: #a04e00; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .swb-list li:hover { background: var(--surface2); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #plFaceW { background: var(--surface) !important; box-shadow: var(--pshadow); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #plFaceW button:not(.on) { color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #buyBtnP { background: var(--surface) !important; box-shadow: var(--pshadow); }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #plStage > :is(.pl-layers, .pl-chips, .pl-lay) button { background: var(--surface); color: var(--fg); }
+/* style chèn bằng JS (bảng màu tối kiểu CAD) – bản sáng */
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list > .mods { background: var(--surface) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mods-cat > .mods-ch small, :root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mods-n { color: var(--muted) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mod-row { color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-list .mod-row:hover { background: var(--surface2) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab[data-studio] .pl-side,
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab[data-studio] .pl-side :is(.steps li, .stat div:not(.red), .box, .bszb, > h4 + .bsz, .pl-si) { background: var(--surface) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab[data-studio] .pl-side :is(> h4, .box > h4) { background: var(--surface2) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab[data-studio] .pl-side :is(.steps small, .box .mut, .tinfo td:first-child) { color: var(--muted) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab[data-studio] .pl-side :is(input, select, .bszb button) { background: var(--surface2) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) #plFaceW { border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) #plFaceW button:hover, :root[data-skin="figma"]:not([data-theme="dark"]) #plRatBar button:hover { background: var(--surface2) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) #plRatBar button:not(.on), :root[data-skin="figma"]:not([data-theme="dark"]) #plRatBar .rb-sp { background: var(--surface) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) #plFlyPH .ph-chip { color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) :is(#plFaceW, #plRatBar, #plFlyPH, #plFlyCM) button.on { color: #fff !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab .pl-modebtn.on { color: #fff !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #buyBtnP { color: var(--fg) !important; border-color: var(--line) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab :is(.pl-bar, .pl-vbar) .tb:not(.on):not([aria-pressed="true"]):not(:disabled) { color: var(--fg) !important; }
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab :is(.pl-bar, .pl-vbar) .tb:not(.on):not([aria-pressed="true"]):hover { background: var(--surface2) !important; }
+:root[data-skin="figma"] #fxRightBar button.fx-icon { width: 30px; padding: 0; justify-content: center; background: none; color: var(--fg); }
+:root[data-skin="figma"] #fxRightBar button.fx-icon:hover { background: var(--surface2); }
