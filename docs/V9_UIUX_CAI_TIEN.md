@@ -163,13 +163,9 @@ Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, 
   - Lối tắt `FXT.openArch()` (bảng lệnh, thẻ trang chủ) chuyển sang: mở Sơ đồ chân rồi chọn tab Kiến trúc pin.
   - Sửa `MOVED` trong `tools/ui-compare.py` nếu cần. Kiểm test-mcp, ui-compare, a11y.
 
-- **Nút phóng to toàn màn hình (chế độ tập trung).** Chủ dự án muốn một nút trên thanh trên khi bấm sẽ:
-  - bật Fullscreen API của trình duyệt (`document.documentElement.requestFullscreen()`), ẩn thanh địa chỉ và tab trình duyệt;
-  - đồng thời ẩn thanh trên của app và các thanh công cụ / panel phụ, để vùng thao tác (canvas PCB, Wiring, Breadboard, sơ đồ chân) to và gọn.
-
+- **Đưa nút toàn màn hình lên thanh trên.** Nút đã có: `#plFull` trong `js/pcblab.js` (~dòng 8139, dùng `requestFullscreen`), nhưng chỉ nằm trong thanh công cụ PCB. Chủ dự án muốn chuyển nút này lên thanh trên, cạnh nút ngôn ngữ (`#fxLang`) và nút sáng/tối (`#fxTheme`) trong `js/figma-shell.js`, để dùng được ở mọi không gian.
   Cách làm:
-  - Thoát bằng Esc, phím tắt F11 hoặc `\`, hoặc một nút nhỏ mờ ở góc. Khi thoát, các panel hiện lại đúng như trước.
-  - Lưu trạng thái panel trước khi ẩn.
-  - Trên iPhone không có Fullscreen API: chỉ ẩn phần giao diện của app (gợi ý "Thêm vào màn hình chính" đã có sẵn).
-  - Xem lại chuỗi "Toggle fullscreen" đã có ở PCB để dùng chung một cơ chế.
-  - Kiểm test-mcp, ui-compare.
+  - Tạo nút `#fxFull` (biểu tượng phóng to / thu nhỏ) cạnh `#fxTheme`, dùng lại đúng logic của `#plFull`, kể cả lời nhắc cho iPhone.
+  - Nút đổi trạng thái theo sự kiện `fullscreenchange`.
+  - Ẩn `#plFull` trong skin figma, để không có 2 nút làm cùng một việc.
+  - Kiểm test-mcp, ui-compare (thêm `#plFull` vào `MOVED`).
