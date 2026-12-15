@@ -1,6 +1,6 @@
 # Pindexio v9 – Kế hoạch phát triển (Figma là kim chỉ nam)
 
-Ngày lập: 15/12/2026 · Nền: nhánh `v8` (tag `pre-bb-swap-board`) · Nhánh làm việc: `v9` (worktree `W:\AI\Pindexio\pindexio-v9`)
+Ngày lập: 15/12/2026 · Nền: nhánh `v8` (tag `pre-bb-swap-board`) · Nhánh làm việc: `v9`, thư mục `W:\AI\Pindexio\pindexio-v9_figmastyle` (clone riêng)
 Đọc kèm: `docs/V9_FIGMA_UI_PHAN_TICH.md` (phân tích + phương án B), canvas mockup "Pindexio v9 – Mockup giao diện kiểu Figma".
 
 ---
