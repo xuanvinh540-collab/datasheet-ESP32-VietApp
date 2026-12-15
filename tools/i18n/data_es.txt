@@ -1,0 +1,332 @@
+Datos tomados del Raspberry Pi Pico 2 Datasheet (RP-008299-DS-3) y del RP2350 Datasheet (RP-008373-DS-3).
+Pull-up interno al arrancar
+Modo de programación USB / UART
+Llevar a 0 al encender/reset para entrar en BOOTSEL (botón BOOTSEL de la placa)
+Depende del circuito externo
+Elige arranque USB o UART
+Con BOOTSEL = 0: USB por defecto; poner QSPI_SD1 en alto para arranque UART (TX: SD2, RX: SD3)
+Pull-up interno
+Reset / encendido del chip
+Llevar a GND para resetear o mantener apagado el RP2350 (pin 30 del conector)
+Sin bloquear
+Orden de arranque y firma
+Los pines/frecuencia del XOSC se pueden reconfigurar por OTP (ver capítulos 5 y 13 del RP2350 Datasheet)
+Ejecutar el programa desde la Flash QSPI (por defecto)
+Programar UF2 / PICOBOOT por USB
+0 / flotante
+Programar con el bootloader UART
+Mantén BOOTSEL al conectar el USB y la Pico 2 aparece como unidad RPI-RP2 para arrastrar archivos .uf2. Fuente:
+RP2350 Datasheet capítulos 5 y 14.3
+Tensión de entrada VSYS (buck-boost RT6150)
+Puerto VBUS Micro-USB
+Máximo absoluto de IOVDD (superarlo puede dañar el chip)
+Corriente total máx. entregada / absorbida, todos los GPIO
+Entrada HIGH (VIH, IOVDD = 3.3 V)
+≥ 2.0 V (máx. IOVDD + 0.3 V)
+Los pines FT toleran hasta 5.5 V con IOVDD = 3.3 V
+Entrada LOW (VIL, IOVDD = 3.3 V)
+Salida HIGH (VOH)
+IOH = 2 / 4 / 8 / 12 mA (4 mA por defecto)
+Salida LOW (VOL)
+Pull-up interno (RPU, 3.3 V)
+Normalmente ~50 kΩ
+Pull-down interno (RPD, 3.3 V)
+Tolerante a 5 V (FT)
+Máx. 5.5 V
+Solo con IOVDD = 3.3 V alimentado; sin IOVDD solo 3.63 V
+Salida 3V3_OUT de la placa
+Generada por el RT6150 (carga externa ≤ 300 mA recomendada, según VSYS)
+Corriente total de QSPI_IOVDD
+Entrega/absorbe para los 6 pines de la Flash QSPI
+Temperatura de trabajo (Pico 2 / RP2350)
+Ambiente ≤ 70 °C recomendado para la placa
+Pico 2 Datasheet secciones 3.3, 5.4
+RP2350 Datasheet tablas 1680–1683
+Modo (medido en VBUS 5 V de la Pico 2)
+Modo USB Boot (pico al arrancar)
+Hello_usb (serie USB continuo)
+Hello_adc (lectura ADC continua)
+Hello_serial (UART continuo)
+Modo USB Boot — escribiendo UF2
+Modo USB Boot — en espera (idle)
+Pin RUN mantenido en LOW
+Low Power State P1.7 (el más bajo)
+Valores típicos medidos a 5 V de VBUS en la Pico 2; a nivel de chip RP2350 (3.3 V), P1.7 baja hasta 188 µW (~57 µA). Estados P1.0–P1.7 y corriente por periférico (µA/MHz): ver
+Pico 2 Datasheet tablas 1–2
+RP2350 Datasheet sección 14.9.7
+Frecuencia de muestreo (reloj 48 MHz)
+Impedancia de entrada del ADC
+Parámetro / Canal
+Rango de medida
+No hace falta divisor si la señal es ≤ 3.3 V
+Canales externos en la Pico 2
+3 canales (GP26, GP27, GP28)
+El RP2350A tiene 4 canales; el RP2350B tiene 8 (GP40–47)
+Canales internos (ADC3 / ADC4)
+VSYS/3 (GP29) + sensor de temperatura
+GP29 lee VSYS a través de un divisor 1/3
+ADC_VREF de la placa
+Con 200 Ω + condensadores de filtro (100 nF / 2.2 µF) + 1 Ω
+Se puede montar una referencia de 3.0 V (LM4040) en el pin 35 para más precisión
+FIFO de 8 muestras + soporte DMA
+Interrupciones o transferencias DMA continuas sin carga de CPU
+El DNL/INL detallado por rango no se separa en el resumen — ver
+RP2350 Datasheet sección 12.4 y tabla 1685
+Pico 2 Datasheet sección 5.3
+3 bloques (12 SM)
+3 bloques Programmable IO × 4 máquinas de estado: programa tus propios protocolos rápidos (VGA, SD, WS2812, I2S...).
+2 UART por hardware con FIFO y DMA.
+Según la tabla Function Select
+SPI0 y SPI1, Motorola SPI / TI / Microwire + DMA.
+24 canales (chip) / 16 (Pico 2)
+12 slices × 2 canales en el RP2350; la Pico 2 saca 26 GPIO, suficientes para 16 salidas PWM.
+Cualquier GPIO accesible
+PHY USB 1.1 integrado, Host o Device a 12 Mbps, programación UF2.
+High-Speed Serial Transmit: salida de datos rápida (vídeo DVI/HDMI).
+ADC y temperatura
+3 canales externos (GP26–28) + VSYS/3 (GP29) + sensor de temperatura interno.
+Programar y depurar sin pulsar BOOTSEL.
+El RP2350 no tiene una matriz de enrutado libre como el ESP32; cada pin tiene funciones fijas (Function Select), pero el PIO puede usar cualquier GPIO. Fuente:
+RP2350 Datasheet sección 1.1
+Dual Cortex-M33 o RISC-V, hasta 150 MHz
+SRAM en 10 bancos independientes (acceso en un ciclo)
+Flash QSPI externa en la Pico 2 (W25Q32RV)
+Caché XIP de alta velocidad
+Memoria OTP (programable una vez)
+26 pines en el conector de la Pico 2 (4 de uso interno)
+Arquitectura de doble núcleo
+Se elige al arrancar: 2 × Arm Cortex-M33 (FPU + DSP) o 2 × Hazard3 RISC-V
+Ampliación de memoria
+Hasta 16 MB de Flash + 16 MB de PSRAM por QSPI (2 chip-select)
+Arm TrustZone, Secure Boot (firma en OTP), SHA-256 por hardware, TRNG, protección contra inyección de fallos
+Alimentación interna del núcleo
+Convertidor buck conmutado integrado (1.1 V) + LDO de bajo consumo en reposo
+RP2350 Datasheet capítulo 1
+Encapsulado
+Canales ADC
+RP2350A (usado en Pico 2 / 2 W)
+No (Flash externa)
+El RP2354 integra 2 MB de Flash apilada en el mismo encapsulado y mantiene QSPI_CSn/SD1 para BOOTSEL. Fuente:
+RP2350 Datasheet tabla 1 y sección 14.3
+Para tu propio circuito con un chip RP2350 suelto. La placa Raspberry Pi Pico 2 ya incluye todas estas piezas. Etiqueta
+es un valor tomado directamente del esquemático/datasheet de Raspberry Pi;
+es la práctica habitual.
+Alimentación IOVDD / VREG_VIN
+3.3 V (condensadores 100 nF + 4.7 µF)
+Condensador de 100 nF junto a cada par de pines de alimentación
+Regulador interno del núcleo (VREG_LX → DVDD 1.1 V)
+Bobina 3.3 µH + condensadores 4.7 µF + 100 nF (R17 27 Ω a VREG_AVDD)
+Da 1.1 V al núcleo del RP2350
+Cristal XOSC (12 MHz, ABM8-272-T3)
+2 × condensadores de carga de 15 pF + 1 kΩ en serie con XOUT
+El bootloader USB por defecto necesita un reloj de 12 MHz
+Flash QSPI externa (RP2350A/B)
+W25Q32RVXHJQ (4 MB) + 100 nF + 4.7 µF
+Conecta los 6 pines QSPI_SS, SCLK, SD0–SD3
+1 kΩ en serie del botón a QSPI_SS
+Llevar QSPI_SS a GND durante el reset para entrar en arranque USB
+27 Ω en serie en cada línea
+Junto a los pines del chip, ruteado como par diferencial
+200 Ω desde 3.3 V + condensador de filtro + 1 Ω
+Filtrado de ruido para el ADC de 12 bits
+Pin RUN (Reset)
+Pull-up interno (+ botón a GND; añade 10 kΩ externa si hay ruido)
+Llevar a bajo para resetear el chip
+4.7 kΩ / 2.2 kΩ a 3.3 V
+Circuito de referencia y valor de cada pieza (BOM): ver
+Pico 2 Schematic (Apéndice B)
+Datos del MCU RP2350A del RP2350 Datasheet (RP-008373-DS-3) y del Pico 2 Datasheet (RP-008299-DS-3); para la parte inalámbrica CYW43439 ver el Pico 2 W Datasheet.
+Tensión de entrada VSYS (buck-boost RT6154)
+Generada por el RT6154 (carga externa ≤ 300 mA recomendada, según VSYS)
+Wi-Fi 2.4 GHz de banda única
+SPI interno
+Se comunica por GP23, GP24, GP25, GP29 (sin usar pines externos)
+El LED de la Pico 2 W va a WL_GPIO0 del CYW43439 (no al GP25 del RP2350 como en la Pico 2 normal). La potencia TX, la sensibilidad RX y el consumo pico con Wi-Fi/BLE no están en el datasheet del RP2350 — ver
+Datos tomados del datasheet STM32F103x8/xB DS5319 y del AN2586 de ST; circuito de la placa según el esquemático MakerEdu MKE-K06 Rev 1.0.1.
+Modo de arranque
+Ejecutar el programa desde la Flash (por defecto)
+System memory: bootloader de ST (programar por USART1 PA9/PA10)
+Ejecutar desde SRAM (para depurar)
+En la placa MKE-K06
+Interruptor S3 a 3V3, pull-down de 5.1 kΩ a GND
+Interruptor arriba = entrar al bootloader de ST
+Pull-down de 10 kΩ a GND (R10), no está en el conector
+Siempre = 0
+Botón S4 a GND, pull-up de 5.1 kΩ
+Puerto SWD de 4 pines
+Reservar para ST-Link
+JTAG por defecto: desactiva JTAG (deja SWD) para usarlo como GPIO
+El nivel de BOOT se fija en el 4.º flanco de subida de SYSCLK tras el reset. El bootloader de ST en el F103 solo admite USART1; programar por USB requiere un bootloader aparte. Fuente: RM0008 sección 3.4, AN2606, esquemático MKE-K06.
+Tensión de trabajo VDD (la placa da 3.3 V)
+Máximo absoluto de VDD
+Corriente total en VDD / salida por VSS
+Corriente máx. por pin IO
+≈ 1.83 V a 3.3 V (pines FT: 0.42·(VDD−2)+1 ≈ 1.55 V)
+≈ 1.16 V a 3.3 V
+Tensión de entrada en pines FT
+máx. 5.5 V
+Solo con VDD presente; pines normales máx. VDD + 0.3 V
+A 8 mA
+Gran caída de tensión, usar solo si hace falta
+Absorbe máx. 3 mA
+≤ 2 MHz, carga ≤ 30 pF, no entrega corriente
+Típico 40 kΩ
+Corriente inyectada en el pin
+±5 mA por pin
+Total ±25 mA
+LDO de la placa
+Deja ~50 mA para el chip y el resto para periféricos
+Fuente: STM32F103x8/xB Datasheet DS5319 secciones 5.2–5.3 (tablas 6, 7, 35, 36, 37), esquemático MKE-K06.
+Run 72 MHz, desde Flash, todos los periféricos activos
+Run 72 MHz, periféricos apagados
+Run 36 MHz, todos los periféricos activos
+Run 8 MHz (HSE), todos los periféricos activos
+Sleep 72 MHz, todos los periféricos activos
+Sleep 72 MHz, periféricos apagados
+Stop, regulador activo
+Standby, LSE + RTC activos
+Standby, LSE/RTC apagados
+VBAT mantiene el RTC (VDD apagado)
+Típico a 25 °C, VDD = 3.3 V, sin contar piezas de la placa: el LED rojo de alimentación suma ~1–2 mA y el LDO RT9013 consume ~25 µA, así que quita el LED para usar batería. Fuente: STM32F103x8/xB Datasheet DS5319 tablas 13–17, 21.
+Resolución, 2 ADC (ADC1, ADC2)
+Tiempo de conversión más rápido (reloj ADC 14 MHz)
+10 canales
+En el conector: PA0–PA7, PB0, PB1
+Error total típico / máximo
+Rango
+Sin atenuador; usa un divisor de tensión para tensiones mayores
+máx. 14 MHz
+De PCLK2 72 MHz dividido por 6 → 12 MHz
+Impedancia de la fuente RAIN
+Depende del tiempo de muestreo; mantenla ≤ 10 kΩ
+Canales internos
+Sensor de temperatura (IN16), VREFINT 1.2 V (IN17)
+Sensor de temperatura: 4.3 mV/°C, V25 ≈ 1.43 V, precisión ±1.5 °C
+Escaneo, continuo, dual (ADC1 + ADC2 a la vez), con DMA
+Disparo por temporizador
+Consejo: VDDA va directo a 3V3 en la placa, así que el ruido de alimentación entra en la lectura; promedia varias muestras o lee VREFINT para compensar. Fuente: STM32F103x8/xB Datasheet DS5319 tablas 46, 47, 49, 50.
+Hasta 4.5 Mbit/s, LIN, IrDA, smartcard, control de flujo CTS/RTS; con DMA.
+Hasta 18 Mbit/s, maestro/esclavo, 8/16 bits, CRC por hardware; con DMA.
+100 / 400 kHz, SMBus/PMBus. Errata: el bus se bloquea con facilidad, ver ES0340.
+Dispositivo USB 2.0 a 12 Mbit/s. La placa tiene pull-up de 1.5 kΩ en D+ y diodo ESD.
+1 unidad (bxCAN)
+CAN 2.0A/B hasta 1 Mbit/s. Comparte SRAM con el USB: USB y CAN no pueden funcionar a la vez. Requiere un transceptor externo.
+Temporizador avanzado
+16 bits, 4 canales PWM + 3 complementarios con tiempo muerto, freno de emergencia: control de motores/inversores.
+Temporizadores de uso general
+16 bits, 4 canales PWM / captura de entrada / encoder cada uno.
+10 canales externos + sensor de temperatura + VREFINT, 1 µs.
+7 canales
+Funciona con el cristal de 32.768 kHz de la placa, mantenido por VBAT; 20 bytes de registros de respaldo.
+PC14 / PC15 (cristal)
+IWDG (independiente, reloj LSI 40 kHz) y WWDG (ventana).
+Programar y depurar con ST-Link por SWD. JTAG ocupa PA15, PB3, PB4 si no se desactiva.
+Cada periférico solo sale por pines fijos o de remapeo (AFIO), no por cualquier pin como en el ESP32. Fuente: STM32F103x8/xB Datasheet DS5319 sección 2.3, tabla 5.
+ARM de 32 bits, hasta 72 MHz, 1.25 DMIPS/MHz
+Flash (versión C8)
+Encapsulado LQFP48; la placa saca 32 pines IO + SWD
+HSE 8 MHz (cristal de la placa) × PLL 9 = 72 MHz; HSI 8 MHz RC interno; LSE 32.768 kHz; LSI 40 kHz
+10 000 ciclos de escritura/borrado, retención de 20 años; páginas de 1 KB
+Interrupciones
+NVIC con 43 interrupciones enmascarables, 16 niveles de prioridad
+Identidad
+ID único de 96 bits
+Unidad CRC32 por hardware
+Fuente: STM32F103x8/xB Datasheet DS5319 sección 2.3, tablas 2, 42.
+Chip de la placa MKE-K06 (ST original según el vendedor)
+Mismos pines, más flash
+Clon habitual en Blue Pill baratas; ID de chip distinto, ST-Link/IDE pueden dar error
+Compatible en pines, hasta 108 MHz, distintos tiempos de espera de flash y reloj USB
+= 48 pines,
+= −40 a 85 °C. Muchos chips C8 tienen en realidad 128 KB pero ST solo garantiza 64 KB. Fuente: STM32F103x8/xB Datasheet DS5319 tabla 2, sección 7.
+Para tu propio circuito con un chip STM32F103C8T6 suelto. La placa MKE-K06 ya tiene estas piezas. Etiqueta
+es un dato del datasheet / AN2586 de ST,
+es el valor del esquemático MKE-K06,
+VDD (3 pares VDD/VSS)
+0.1 µF por par + 4.7–10 µF común
+Placa: 4 condensadores de 100 nF (C20–C23)
+La placa lo une directo a 3V3
+Diodo de alimentación USB
+Bloquea la corriente inversa hacia el USB; JP2 para puentearlo
+0.1 µF a GND
+Pull-up interno ~40 kΩ; la placa añade 5.1 kΩ + un botón
+10 kΩ a GND
+Placa: 5.1 kΩ + interruptor a 3V3
+Cristal HSE de 8 MHz
+Cristal LSE de 32.768 kHz
+Elegir según la CL del cristal (X2, C16, C17)
+1.5 kΩ a 3V3
+Necesaria para que el ordenador detecte un dispositivo full-speed (R12)
+5.1 kΩ a GND en cada pin
+Para que cargadores/puertos USB-C den 5 V
+0.1 µF + diodo BAT54C desde 3V3
+Con batería el RTC sigue funcionando sin alimentación
+1 kΩ en serie
+PC13 solo absorbe 3 mA: el LED luce poco, justo en el límite
+Cristal de 8 MHz
+Cristal de 32.768 kHz
+Interruptor BOOT0
+pull-down de 5.1 kΩ
+pull-up de 5.1 kΩ
+Puerto SWD
+3.3 V (los pines FT toleran 5 V)
+≥0.65·VDD / ≤0.35·VDD (pines normales)
+8 mA recomendado · 25 mA máx. por pin · 150 mA en total
+30–50 kΩ (arriba o abajo)
+Fijo por pin, se cambia con remapeo AFIO
+ARM Cortex-M3 72 MHz, 64 KB de flash, 20 KB de SRAM, USB Full-speed, CAN, 2 ADC de 12 bits; la versión MakerEdu usa USB-C.
+3.3 V; pines tolerantes a 5 V (FT): PA8–PA15, PB2–PB4, PB6–PB15
+53.34 × 22.86 mm, 2 filas × 20 pines separadas 15.24 mm, paso 2.54 mm
+2 × 12 bits, 10 canales en el conector: PA0–PA7, PB0, PB1
+ST-Link por SWD; o el bootloader UART (BOOT0 = 1, USART1 PA9/PA10); programar por USB requiere otro bootloader
+BOOT0 = 0: ejecuta la Flash · BOOT0 = 1 + BOOT1 (PB2, pull-down 10 kΩ) = 0: bootloader de ST
+Cristal
+Datos según la MakerEdu MKE-K06 (USB-C, esquemático Rev 1.0.1). Las Blue Pill antiguas con Micro-USB tienen el mismo orden de pines, pero la alimentación y las resistencias USB pueden variar. Placa en vertical: puerto SWD arriba, USB-C abajo.
+Alimentación de respaldo del RTC. La placa la alimenta desde 3V3 con el diodo doble KL3 (BAT54C); aquí se puede conectar una pila de 1.8–3.6 V.
+LED amarillo de la placa (D13) con 1 kΩ a GND: HIGH = encendido. Pin del dominio de respaldo: corriente muy baja, solo señales lentas.
+NO tolera 5 V (solo 3.3 V).
+Corriente muy baja: absorbe máx. 3 mA, ≤ 2 MHz, carga ≤ 30 pF; no lo uses para entregar corriente (DS5319).
+Resistencia en serie de 220–470 Ω si se cablea fuera de la placa
+Conecta el cristal de 32.768 kHz (X2) del RTC. Usarlo como GPIO elimina el RTC y el condensador de 9 pF afecta a la señal.
+Salida recomendada ≤ 8 mA (VOL ≤ 0.4 V), máx. 25 mA por pin; todos los pines juntos ≤ 150 mA.
+ADC de 12 bits, rango 0–3.3 V (VREF+ = VDDA). No apliques > 3.6 V a un pin analógico.
+Tolerante a 5 V (FT) en modo digital. Las salidas siguen siendo de 3.3 V.
+4.7 kΩ a 3V3 (100 kHz) o 2.2 kΩ (400 kHz)
+Llevar a LOW para resetear. La placa tiene un botón RST y un pull-up de 5.1 kΩ.
+0.1 µF a GND (recomendación de ST)
+Salida del LDO RT9013-33 (máx. 500 mA). No metas 5 V aquí.
+0.1 µF junto a cada par VDD/VSS + 4.7–10 µF (ST AN2586)
+Salida del LDO RT9013-33 (máx. 500 mA).
+5V desde USB-C
+VBUS a través del diodo Schottky 1N5819 (D11; puente de soldadura JP2 para anularlo). Se puede alimentar con 5 V externos aquí si el USB no está conectado.
+NJTRST (JTAG) por defecto. Desactiva JTAG (deja SWD) para usarlo como GPIO.
+JTDO (JTAG) por defecto. Desactiva JTAG (deja SWD) para usarlo como GPIO.
+JTDI (JTAG) por defecto. Desactiva JTAG (deja SWD) para usarlo como GPIO.
+USB D+ tiene un pull-up de 1.5 kΩ a 3V3 en la placa (R12). Como GPIO queda en HIGH y se pierde el USB.
+USB D− del puerto USB-C de la placa (con diodo ESD). Usarlo como GPIO desactiva el USB.
+Puerto SWD de programación/depuración (ST-Link). PA14 no está en el conector para conservar el SWD.
+Puerto SWD de programación/depuración (ST-Link). PA13 no está en el conector para conservar el SWD.
+Pin 3V3 del puerto SWD (el ST-Link mide el nivel lógico).
+SPI.begin();              // use the default SPI pins\ndigitalWrite(CS_PIN, LOW);\nuint8_t r = SPI.transfer(0x9F);\ndigitalWrite(CS_PIN, HIGH);
+Salida digital de uso general 0 del CC1101 (se configura con el registro IOCFG0): suele indicar paquete recibido/enviado.
+Conectar a un GPIO con interrupción; la librería ELECHOUSE lo llama gdo0.
+Salida digital de uso general 2 (IOCFG2): suele indicar FIFO lleno/vacío o portadora detectada.
+Conectar a un GPIO con interrupción, o dejar sin conectar si la librería no lo usa.
+Selección de chip SPI (LOW para comunicarse).
+Cualquier GPIO como CS. Ponle pull-up a 3V3 con 10 kΩ y ponlo en HIGH en el código antes de begin() de cualquier dispositivo SPI (varios comparten el bus).
+Alimentación de 3.3 V del módulo (no tolera 5 V). La versión PA+LNA consume picos de ~115–130 mA al transmitir.
+Conectar a 3V3; suelda 100 µF + 100 nF junto a VCC–GND y usa un LDO de 3.3 V aparte si la fuente es débil.
+Selecciona la pantalla en el bus SPI.
+GPIO como CS. Ponle pull-up a 3V3 con 10 kΩ y ponlo en HIGH en el código antes de begin() de cualquier dispositivo SPI (varios comparten el bus).
+Selecciona el chip táctil XPT2046 en el bus SPI.
+Selecciona la tarjeta SD en el bus SPI.
+GPIO como CS. Ponle pull-up a 3V3 con 10 kΩ y ponlo en HIGH en el código antes de begin() de cualquier dispositivo SPI (varios comparten el bus). La tarjeta SD suele acaparar el bus si CS queda flotante.
+Datos SPI del CC1101 a la placa; con CSN = LOW y el chip no listo, este pin queda en HIGH (CHIP_RDYn).
+Conectar al SPI MISO de la placa.
+Solo 3.3 V. La versión PA+LNA consume picos de ~115–130 mA al transmitir: suelda 100 µF + 100 nF junto a VCC–GND; con 3V3 débil o compartido usa un LDO de 3.3 V aparte (p. ej. AMS1117-3.3 desde 5V). Pull-up de 10 kΩ en CSN.
+Pantalla TFT ILI9341 de 2.8 pulgadas (táctil)
+Adafruit ILI9341 + Adafruit GFX (táctil: XPT2046_Touchscreen)
+240×320, SPI. Lógica de 3.3 V. Los pines T_* son el táctil XPT2046, SD_* la ranura de tarjeta (opcional). Pon CS, T_CS y SD_CS con pull-up de 10 kΩ a 3V3 y en HIGH antes de iniciar, o la SD / el táctil pueden acaparar el bus SPI.
+SmartRC-CC1101-Driver-Lib (ELECHOUSE_CC1101) o RadioLib
+Solo 3.3 V, los pines no toleran 5 V. GDO0/GDO2 son salidas de estado (paquete, FIFO): conéctalas a GPIO con interrupción. Monta la antena de 433 MHz en el SMA antes de transmitir. Suelda 10 µF + 100 nF junto a VCC–GND.
+Inalámbrico

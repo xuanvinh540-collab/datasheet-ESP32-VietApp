@@ -1,0 +1,332 @@
+Raspberry Pi Pico 2 Datasheet (RP-008299-DS-3) と RP2350 Datasheet (RP-008373-DS-3) からの数値です。
+起動時の内部プルアップ
+USB / UART 書き込みモード
+電源投入/リセット時に 0 にすると BOOTSEL に入る（ボード上の BOOTSEL ボタン）
+外部回路による
+USB / UART ブートの選択
+BOOTSEL = 0 のとき：既定は USB、QSPI_SD1 を High にすると UART ブート（TX: SD2、RX: SD3）
+内部プルアップ
+チップのリセット / 有効化
+GND に落とすと RP2350 をリセットまたは停止状態に保持（ヘッダーの 30 番ピン）
+未ロック
+ブート順序と署名
+XOSC のピン/周波数は OTP で再設定可能（RP2350 Datasheet 第 5 章・第 13 章を参照）
+QSPI フラッシュからプログラムを実行（既定）
+USB 経由で UF2 / PICOBOOT 書き込み
+0 / フローティング
+UART ブートローダーで書き込み
+BOOTSEL を押しながら USB を挿すと Pico 2 は RPI-RP2 ドライブとして現れ、.uf2 ファイルをドラッグ＆ドロップできます。出典：
+RP2350 Datasheet 第 5 章・14.3
+VSYS 入力電圧（RT6150 昇降圧）
+Micro-USB の VBUS ポート
+IOVDD 絶対最大定格（超えるとチップが壊れる恐れ）
+全 GPIO 合計の最大ソース / シンク電流
+入力 HIGH（VIH、IOVDD = 3.3 V）
+≥ 2.0 V（最大 IOVDD + 0.3 V）
+IOVDD = 3.3 V のとき FT ピンは 5.5 V まで耐える
+入力 LOW（VIL、IOVDD = 3.3 V）
+出力 HIGH（VOH）
+IOH = 2 / 4 / 8 / 12 mA（既定 4 mA）
+出力 LOW（VOL）
+内部プルアップ（RPU、3.3 V）
+通常 ~50 kΩ
+内部プルダウン（RPD、3.3 V）
+5 V トレラント（FT）
+最大 5.5 V
+IOVDD = 3.3 V が供給されている間のみ。IOVDD なしでは 3.63 V まで
+ボードの 3V3_OUT 電源
+RT6150 で生成（外部負荷は ≤ 300 mA 推奨、VSYS による）
+QSPI_IOVDD の合計電流
+QSPI フラッシュ 6 ピンのソース/シンク
+動作温度（Pico 2 / RP2350）
+ボードの周囲温度は ≤ 70 °C 推奨
+Pico 2 Datasheet 3.3 節、5.4 節
+RP2350 Datasheet 表 1680–1683
+モード（Pico 2 の VBUS 5 V で測定）
+USB Boot モード（起動時のピーク）
+Hello_usb（USB シリアル連続送信）
+Hello_adc（ADC 連続読み取り）
+Hello_serial（UART 連続）
+USB Boot モード — UF2 書き込み中
+USB Boot モード — 待機（idle）
+RUN ピンを LOW に保持
+Low Power State P1.7（最小）
+Pico 2 の VBUS 5 V での代表値。RP2350 チップ単体（3.3 V）では P1.7 で 188 µW（~57 µA）まで下がります。P1.0–P1.7 の各状態と周辺ごとの電流（µA/MHz）：
+Pico 2 Datasheet 表 1–2
+RP2350 Datasheet 14.9.7 節
+サンプリングレート（48 MHz クロック）
+ADC 入力インピーダンス
+パラメータ / チャンネル
+測定範囲
+信号が ≤ 3.3 V なら分圧回路は不要
+Pico 2 の外部チャンネル
+3 チャンネル（GP26、GP27、GP28）
+RP2350A は 4 チャンネル、RP2350B は 8 チャンネル（GP40–47）
+内部チャンネル（ADC3 / ADC4）
+VSYS/3（GP29）+ 温度センサー
+GP29 は 1/3 分圧で VSYS を読む
+ボード上の ADC_VREF
+200 Ω + フィルタコンデンサ（100 nF / 2.2 µF）+ 1 Ω 経由
+精度を上げるにはピン 35 に 3.0 V 基準 IC（LM4040）を付けられる
+8 サンプル FIFO + DMA 対応
+割り込みや連続 DMA 転送で CPU 負荷なし
+範囲ごとの詳細な DNL/INL は要約では分けていません — 詳細：
+RP2350 Datasheet 12.4 節・表 1685
+Pico 2 Datasheet 5.3 節
+3 ブロック（12 SM）
+Programmable IO 3 ブロック × ステートマシン 4 個：高速プロトコルを自作できる（VGA、SD、WS2812、I2S など）。
+ハードウェア UART 2 基、FIFO・DMA 対応。
+Function Select 表による
+SPI0 と SPI1、Motorola SPI / TI / Microwire + DMA。
+24 チャンネル（チップ）/ 16（Pico 2）
+RP2350 は 12 スライス × 2 チャンネル。Pico 2 は 26 GPIO を引き出しており PWM 出力 16 本に十分。
+引き出された任意の GPIO
+USB 1.1 PHY 内蔵、12 Mbps の Host / Device、UF2 書き込み。
+High-Speed Serial Transmit：高速データ出力（DVI/HDMI 映像）。
+ADC と温度
+外部 3 チャンネル（GP26–28）+ VSYS/3（GP29）+ 内部温度センサー。
+BOOTSEL を押さずに書き込み・デバッグ。
+RP2350 には ESP32 のような自由な配線マトリクスがなく、各ピンの機能は固定（Function Select）。ただし PIO は任意の GPIO を使えます。出典：
+RP2350 Datasheet 1.1 節
+デュアル Cortex-M33 または RISC-V、最大 150 MHz
+10 個の独立バンクの SRAM（1 サイクルアクセス）
+Pico 2 の外付け QSPI フラッシュ（W25Q32RV）
+高速 XIP キャッシュ
+OTP メモリ（ワンタイムプログラマブル）
+Pico 2 のヘッダーに 26 ピン（4 本は内部用）
+デュアルコア構成
+起動時に選択：2 × Arm Cortex-M33（FPU + DSP）または 2 × Hazard3 RISC-V
+メモリ拡張
+QSPI 経由で最大 16 MB フラッシュ + 16 MB PSRAM（チップセレクト 2 本）
+Arm TrustZone、セキュアブート（OTP に署名）、ハードウェア SHA-256、TRNG、フォールトインジェクション対策
+コア内部電源
+内蔵スイッチング降圧コンバーター（1.1 V）+ スリープ時の低静止電流 LDO
+RP2350 Datasheet 第 1 章
+パッケージ
+ADC チャンネル
+RP2350A（Pico 2 / 2 W に搭載）
+なし（外付けフラッシュ）
+RP2354 は同じパッケージに 2 MB のスタックドフラッシュを内蔵し、BOOTSEL 用に QSPI_CSn/SD1 を残しています。出典：
+RP2350 Datasheet 表 1・14.3 節
+単体の RP2350 チップで自作回路を作る場合。Raspberry Pi Pico 2 ボードにはこれらの部品がすべて載っています。ラベル
+は Raspberry Pi の回路図/データシートから直接取った値、
+は一般的なやり方です。
+IOVDD / VREG_VIN 電源
+3.3 V（100 nF + 4.7 µF コンデンサ）
+各電源ピン対のすぐ近くに 100 nF コンデンサ
+コア内部レギュレータ（VREG_LX → DVDD 1.1 V）
+3.3 µH インダクタ + 4.7 µF + 100 nF コンデンサ（R17 27 Ω を VREG_AVDD へ）
+RP2350 コアに 1.1 V を供給
+XOSC 水晶（12 MHz、ABM8-272-T3）
+15 pF 負荷コンデンサ × 2 + XOUT に直列 1 kΩ
+既定の USB ブートローダーには 12 MHz クロックが必要
+外付け QSPI フラッシュ（RP2350A/B）
+W25Q32RVXHJQ（4 MB）+ 100 nF + 4.7 µF
+QSPI_SS、SCLK、SD0–SD3 の 6 ピンを接続
+ボタンから QSPI_SS へ直列 1 kΩ
+リセット中に QSPI_SS を GND に落とすと USB ブートに入る
+各ラインに直列 27 Ω
+チップのピン近くに配置し、差動ペアで配線
+3.3 V から 200 Ω + フィルタコンデンサ + 1 Ω
+12 ビット ADC のノイズ除去
+RUN ピン（リセット）
+内部プルアップ（+ GND へのボタン。ノイズが多ければ外付け 10 kΩ を追加）
+Low にするとチップをリセット
+3.3 V へ 4.7 kΩ / 2.2 kΩ
+参考回路と各部品の値（BOM）：
+Pico 2 Schematic（付録 B）
+RP2350A MCU の数値は RP2350 Datasheet (RP-008373-DS-3) と Pico 2 Datasheet (RP-008299-DS-3) より。CYW43439 無線部は Pico 2 W Datasheet を参照。
+VSYS 入力電圧（RT6154 昇降圧）
+RT6154 で生成（外部負荷は ≤ 300 mA 推奨、VSYS による）
+2.4 GHz シングルバンド Wi-Fi
+内部 SPI
+GP23、GP24、GP25、GP29 で通信（外部ピンは使わない）
+Pico 2 W の LED は CYW43439 の WL_GPIO0 に接続されています（通常の Pico 2 のような RP2350 の GP25 ではありません）。TX 出力、RX 感度、Wi-Fi/BLE 使用時のピーク電流は RP2350 データシートにありません — 詳細：
+ST の STM32F103x8/xB データシート DS5319 と AN2586 からの数値。ボード回路は MakerEdu MKE-K06 Rev 1.0.1 回路図による。
+ブートモード
+フラッシュからプログラムを実行（既定）
+System memory：ST ブートローダー（USART1 PA9/PA10 で書き込み）
+SRAM から実行（デバッグ用）
+MKE-K06 ボード上
+スイッチ S3 で 3V3 へ、GND へ 5.1 kΩ プルダウン
+スイッチを上 = ST ブートローダーに入る
+GND へ 10 kΩ プルダウン（R10）、ヘッダーには出ていない
+常に = 0
+ボタン S4 で GND へ、5.1 kΩ プルアップ
+4 ピン SWD ポート
+ST-Link 用に確保
+既定は JTAG：JTAG を無効化（SWD は残す）すると GPIO として使える
+BOOT レベルはリセット後 4 回目の SYSCLK 立ち上がりでラッチされます。F103 の ST ブートローダーは USART1 のみ対応で、USB 書き込みには別のブートローダーが必要です。出典：RM0008 3.4 節、AN2606、MKE-K06 回路図。
+VDD 動作電圧（ボードは 3.3 V 供給）
+VDD 絶対最大定格
+VDD 流入 / VSS 流出の合計電流
+IO ピン 1 本あたりの最大電流
+3.3 V 時 ≈ 1.83 V（FT ピン：0.42·(VDD−2)+1 ≈ 1.55 V）
+3.3 V 時 ≈ 1.16 V
+FT ピンの入力電圧
+最大 5.5 V
+VDD がある間のみ。通常ピンは最大 VDD + 0.3 V
+8 mA 時
+電圧降下が大きいので必要なときだけ使う
+シンク最大 3 mA
+≤ 2 MHz、負荷 ≤ 30 pF、電流ソース不可
+代表値 40 kΩ
+ピンへの注入電流
+1 ピンあたり ±5 mA
+合計 ±25 mA
+ボード上の LDO
+チップ用に ~50 mA 残し、残りを周辺回路に
+出典：STM32F103x8/xB Datasheet DS5319 5.2–5.3 節（表 6、7、35、36、37）、MKE-K06 回路図。
+Run 72 MHz、フラッシュ実行、全周辺オン
+Run 72 MHz、周辺オフ
+Run 36 MHz、全周辺オン
+Run 8 MHz（HSE）、全周辺オン
+Sleep 72 MHz、全周辺オン
+Sleep 72 MHz、周辺オフ
+Stop、レギュレータ動作
+Standby、LSE + RTC オン
+Standby、LSE/RTC オフ
+VBAT で RTC を保持（VDD オフ）
+25 °C、VDD = 3.3 V の代表値で、ボード上の部品は含みません：赤い電源 LED が ~1–2 mA、RT9013 LDO 自体が ~25 µA 消費するため、電池駆動では電源 LED を外しましょう。出典：STM32F103x8/xB Datasheet DS5319 表 13–17、21。
+分解能、ADC 2 基（ADC1、ADC2）
+最速変換時間（ADC クロック 14 MHz）
+10 チャンネル
+ヘッダー上：PA0–PA7、PB0、PB1
+総合誤差 代表値 / 最大値
+測定範囲
+減衰器なし。高い電圧は分圧回路を使う
+最大 14 MHz
+PCLK2 72 MHz を 6 分周 → 12 MHz
+信号源インピーダンス RAIN
+サンプリング時間による。≤ 10 kΩ 推奨
+内部チャンネル
+温度センサー（IN16）、VREFINT 1.2 V（IN17）
+温度センサー：4.3 mV/°C、V25 ≈ 1.43 V、精度 ±1.5 °C
+スキャン、連続、デュアル（ADC1 + ADC2 同時）、DMA 対応
+タイマートリガー
+ヒント：ボードでは VDDA が 3V3 に直結されているため電源ノイズがそのまま測定値に入ります。複数回平均するか VREFINT を読んで補正しましょう。出典：STM32F103x8/xB Datasheet DS5319 表 46、47、49、50。
+最大 4.5 Mbit/s、LIN、IrDA、スマートカード、CTS/RTS フロー制御、DMA 対応。
+最大 18 Mbit/s、マスター/スレーブ、8/16 ビット、ハードウェア CRC、DMA 対応。
+100 / 400 kHz、SMBus/PMBus。エラッタ：バスがハングしやすい、ES0340 を参照。
+USB 2.0 デバイス 12 Mbit/s。ボードには D+ の 1.5 kΩ プルアップと ESD ダイオードあり。
+1 基（bxCAN）
+CAN 2.0A/B 最大 1 Mbit/s。USB と SRAM を共有するため USB と CAN は同時に使えません。外付けトランシーバー IC が必要。
+高機能タイマー
+16 ビット、PWM 4 チャンネル + デッドタイム付き相補 3 チャンネル、緊急ブレーキ：モーター/インバーター制御。
+汎用タイマー
+16 ビット、各 4 チャンネルの PWM / インプットキャプチャ / エンコーダー。
+外部 10 チャンネル + 温度センサー + VREFINT、1 µs。
+7 チャンネル
+ボードの 32.768 kHz 水晶で動作し、VBAT で保持。バックアップレジスタ 20 バイト。
+PC14 / PC15（水晶）
+IWDG（独立、LSI 40 kHz クロック）と WWDG（ウィンドウ）。
+ST-Link で SWD 経由の書き込み・デバッグ。無効化しないと JTAG が PA15、PB3、PB4 を占有。
+各周辺は固定ピンかリマップピン（AFIO）にしか出せず、ESP32 のように任意のピンは選べません。出典：STM32F103x8/xB Datasheet DS5319 2.3 節、表 5。
+32 ビット ARM、最大 72 MHz、1.25 DMIPS/MHz
+フラッシュ（C8 版）
+LQFP48 パッケージ。ボードは IO 32 ピン + SWD を引き出し
+HSE 8 MHz（ボード上の水晶）× PLL 9 = 72 MHz、HSI 8 MHz 内部 RC、LSE 32.768 kHz、LSI 40 kHz
+書き込み/消去 10,000 回、データ保持 20 年、1 KB ページ
+割り込み
+NVIC：マスク可能な割り込み 43 個、優先度 16 段階
+識別子
+96 ビットの固有 ID
+ハードウェア CRC32 ユニット
+出典：STM32F103x8/xB Datasheet DS5319 2.3 節、表 2、42。
+MKE-K06 ボードのチップ（販売店によれば ST 純正）
+同じピン配置でフラッシュ増量
+安価な Blue Pill によくあるクローン。チップ ID が異なり、ST-Link/IDE がエラーを出すことがある
+ピン互換で最大 108 MHz、フラッシュ待ち時間と USB クロックが異なる
+= 48 ピン、
+= −40 ～ 85 °C。多くの C8 チップは実際には 128 KB ありますが、ST が保証するのは 64 KB のみ。出典：STM32F103x8/xB Datasheet DS5319 表 2、7 節。
+単体の STM32F103C8T6 チップで自作回路を作る場合。MKE-K06 ボードにはこれらの部品が載っています。ラベル
+は ST のデータシート / AN2586 の値、
+は MKE-K06 回路図上の値、
+VDD（VDD/VSS 3 対）
+各対に 0.1 µF + 共通 4.7–10 µF
+ボード：100 nF コンデンサ × 4（C20–C23）
+ボードでは 3V3 に直結
+USB 電源ダイオード
+USB への逆流を防止。JP2 でバイパス
+GND へ 0.1 µF
+内部プルアップ ~40 kΩ。ボードは 5.1 kΩ + ボタンを追加
+GND へ 10 kΩ
+ボード：5.1 kΩ + 3V3 へのスイッチ
+8 MHz HSE 水晶
+32.768 kHz LSE 水晶
+水晶の CL に合わせて選ぶ（X2、C16、C17）
+3V3 へ 1.5 kΩ
+PC がフルスピードデバイスを認識するのに必須（R12）
+各ピンから GND へ 5.1 kΩ
+充電器/USB-C ポートが 5 V を出すため
+0.1 µF + 3V3 からの BAT54C ダイオード
+電池があれば電源オフでも RTC が動き続ける
+直列 1 kΩ
+PC13 のシンクは 3 mA のみ：LED は暗めで、ちょうど限界
+8 MHz 水晶
+32.768 kHz 水晶
+BOOT0 スイッチ
+5.1 kΩ プルダウン
+5.1 kΩ プルアップ
+SWD ポート
+3.3 V（FT ピンは 5 V トレラント）
+≥0.65·VDD / ≤0.35·VDD（通常ピン）
+推奨 8 mA · 1 ピン最大 25 mA · 合計 150 mA
+30–50 kΩ（プルアップまたはプルダウン）
+ピンごとに固定、AFIO リマップで変更
+ARM Cortex-M3 72 MHz、64 KB フラッシュ、20 KB SRAM、USB Full-speed、CAN、12 ビット ADC × 2。MakerEdu 版は USB-C。
+3.3 V。5 V トレラント（FT）ピン：PA8–PA15、PB2–PB4、PB6–PB15
+53.34 × 22.86 mm、2 列 × 20 ピン、列間 15.24 mm、ピッチ 2.54 mm
+12 ビット × 2、ヘッダー上 10 チャンネル：PA0–PA7、PB0、PB1
+SWD 経由の ST-Link、または UART ブートローダー（BOOT0 = 1、USART1 PA9/PA10）。USB 書き込みには別のブートローダーが必要
+BOOT0 = 0：フラッシュ実行 · BOOT0 = 1 + BOOT1（PB2、10 kΩ プルダウン）= 0：ST ブートローダー
+水晶
+MakerEdu MKE-K06（USB-C、回路図 Rev 1.0.1）に基づくデータ。旧 Micro-USB 版 Blue Pill もピン順は同じですが、電源回路と USB 抵抗が異なる場合があります。ボードは縦向き：SWD ポートが上、USB-C が下。
+RTC のバックアップ電源。ボードは 3V3 からデュアルダイオード KL3（BAT54C）経由で供給。ここに 1.8–3.6 V の電池を接続できます。
+ボード上の黄色 LED（D13）、1 kΩ 経由で GND へ：HIGH = 点灯。バックアップ領域のピン：電流はごく小さく、遅い信号のみ。
+5 V トレラントではありません（3.3 V のみ）。
+電流はごく小さい：シンク最大 3 mA、≤ 2 MHz、負荷 ≤ 30 pF。電流ソースには使わないこと（DS5319）。
+ボード外へ配線する場合は直列 220–470 Ω
+RTC 用 32.768 kHz 水晶（X2）を接続。GPIO として使うと RTC が使えず、9 pF コンデンサが信号に影響します。
+推奨出力 ≤ 8 mA（VOL ≤ 0.4 V）、1 ピン最大 25 mA。全ピン合計 ≤ 150 mA。
+12 ビット ADC、範囲 0–3.3 V（VREF+ = VDDA）。アナログピンに > 3.6 V を加えないこと。
+デジタルモードでは 5 V トレラント（FT）。出力は 3.3 V のまま。
+3V3 へ 4.7 kΩ（100 kHz）または 2.2 kΩ（400 kHz）
+LOW でリセット。ボードには RST ボタンと 5.1 kΩ プルアップあり。
+GND へ 0.1 µF（ST 推奨）
+LDO RT9013-33 の出力（最大 500 mA）。ここに 5 V を入れないこと。
+各 VDD/VSS 対の近くに 0.1 µF + 4.7–10 µF（ST AN2586）
+LDO RT9013-33 の出力（最大 500 mA）。
+USB-C からの 5V
+ショットキーダイオード 1N5819（D11。はんだジャンパー JP2 でバイパス）経由の VBUS。USB 非接続時はここから外部 5 V を供給できます。
+既定は NJTRST（JTAG）。GPIO として使うには JTAG を無効化（SWD は残す）。
+既定は JTDO（JTAG）。GPIO として使うには JTAG を無効化（SWD は残す）。
+既定は JTDI（JTAG）。GPIO として使うには JTAG を無効化（SWD は残す）。
+USB D+ はボード上で 3V3 へ 1.5 kΩ プルアップ（R12）。GPIO として使うと HIGH に引かれ USB が使えなくなります。
+ボード上 USB-C ポートの USB D−（ESD ダイオード付き）。GPIO として使うと USB が使えなくなります。
+SWD 書き込み/デバッグポート（ST-Link）。SWD を残すため PA14 はヘッダーに出ていません。
+SWD 書き込み/デバッグポート（ST-Link）。SWD を残すため PA13 はヘッダーに出ていません。
+SWD ポートの 3V3 ピン（ST-Link がロジックレベルを検出）。
+SPI.begin();              // use the default SPI pins\ndigitalWrite(CS_PIN, LOW);\nuint8_t r = SPI.transfer(0x9F);\ndigitalWrite(CS_PIN, HIGH);
+CC1101 の汎用デジタル出力 0（IOCFG0 レジスタで設定）：通常はパケットの受信/送信完了を通知。
+割り込み対応 GPIO に接続。ELECHOUSE ライブラリでは gdo0 と呼ぶ。
+汎用デジタル出力 2（IOCFG2）：通常は FIFO の満杯/空またはキャリア検出を通知。
+割り込み対応 GPIO に接続。ライブラリが使わなければ未接続でよい。
+SPI チップセレクト（LOW で通信）。
+任意の GPIO を CS に。10 kΩ で 3V3 へプルアップし、どの SPI デバイスの begin() よりも前にコードで HIGH にする（複数デバイスでバス共有）。
+モジュールの 3.3 V 電源（5 V 非対応）。PA+LNA 版は送信時に ~115–130 mA のパルス電流を流します。
+3V3 に接続。VCC–GND のすぐ近くに 100 µF + 100 nF をはんだ付けし、電源が弱ければ別の 3.3 V LDO を使う。
+SPI バス上のディスプレイを選択。
+GPIO を CS に。10 kΩ で 3V3 へプルアップし、どの SPI デバイスの begin() よりも前にコードで HIGH にする（複数デバイスでバス共有）。
+SPI バス上の XPT2046 タッチチップを選択。
+SPI バス上の SD カードを選択。
+GPIO を CS に。10 kΩ で 3V3 へプルアップし、どの SPI デバイスの begin() よりも前にコードで HIGH にする（複数デバイスでバス共有）。CS がフローティングだと SD カードがバスを占有しがちです。
+CC1101 からボードへの SPI データ。CSN = LOW でチップ未準備の間、このピンは HIGH のまま（CHIP_RDYn）。
+ボードの SPI MISO に接続。
+3.3 V のみ。PA+LNA 版は送信時に ~115–130 mA のパルス電流：VCC–GND のすぐ近くに 100 µF + 100 nF をはんだ付け。3V3 が弱いか多くの負荷と共有なら別の 3.3 V LDO を使う（例：5V から AMS1117-3.3）。CSN は 10 kΩ でプルアップ。
+2.8 インチ ILI9341 TFT ディスプレイ（タッチ）
+Adafruit ILI9341 + Adafruit GFX（タッチ：XPT2046_Touchscreen）
+240×320、SPI。3.3 V ロジック。T_* ピンは XPT2046 タッチ、SD_* はメモリカードスロット（任意）。CS、T_CS、SD_CS は 10 kΩ で 3V3 へプルアップし、初期化前に HIGH にすること。さもないと SD カード / タッチが SPI バスを占有しがちです。
+SmartRC-CC1101-Driver-Lib（ELECHOUSE_CC1101）または RadioLib
+3.3 V のみ、ピンは 5 V 非対応。GDO0/GDO2 は状態出力（パケット、FIFO）なので割り込み対応 GPIO に接続。送信前に 433 MHz アンテナを SMA に取り付けること。VCC–GND のすぐ近くに 10 µF + 100 nF をはんだ付け。
+ワイヤレス

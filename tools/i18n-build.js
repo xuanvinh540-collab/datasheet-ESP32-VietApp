@@ -9,6 +9,14 @@ for (const l of ["es", "ja", "zh"]) {
   const lines = fs.readFileSync(f, "utf8").replace(/\r/g, "").replace(/\n$/, "").split("\n");
   if (lines.length !== keys.length) { console.error(`${l}: ${lines.length} dòng, cần ${keys.length}`); bad++; continue; }
   const d = {}; keys.forEach((k, i) => { const v = lines[i].trim(); if (v && v !== k) d[k] = v; });
+  // nội dung kỹ thuật board / linh kiện: data_en.txt ↔ data_<l>.txt (cùng thứ tự)
+  const fe = "tools/i18n/data_en.txt", fl = `tools/i18n/data_${l}.txt`;
+  if (fs.existsSync(fe) && fs.existsSync(fl)) {
+    const rd = x => fs.readFileSync(x, "utf8").replace(/\r/g, "").replace(/\n$/, "").split("\n").map(s => s.replace(/\\n/g, "\n"));
+    const E = rd(fe), X = rd(fl);
+    if (E.length !== X.length) { console.error(`${fl}: ${X.length} dòng, cần ${E.length}`); bad++; }
+    else E.forEach((k, i) => { const v = X[i].trim(); if (v && v !== k.trim()) d[k.trim()] = v; });
+  }
   // kiểm thẻ HTML giữ nguyên số lượng
   keys.forEach((k, i) => { const a = (k.match(/<[^>]+>/g) || []).length, b = (lines[i].match(/<[^>]+>/g) || []).length; if (a !== b) { console.error(`${l} #${i}: số thẻ HTML lệch (${a} ≠ ${b})`); bad++; } });
   fs.writeFileSync(`js/i18n-${l}.js`, `/* Pindexio · bản dịch ${l} (sinh bởi tools/i18n-build.js, đừng sửa tay: sửa tools/i18n/${l}.txt) – khoá là câu tiếng Anh */\n(window.I18N_X = window.I18N_X || {}).${l} = ${JSON.stringify(d)};\n`);

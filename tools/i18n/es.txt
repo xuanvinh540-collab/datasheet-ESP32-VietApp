@@ -1190,3 +1190,5 @@ cables
 🪚 Sierra (cortar placa)
 ＋ Nueva red
 Comunidad de Discord
+PCB de módulo: lienzo vacío para módulos SMD / THT
+Propiedades

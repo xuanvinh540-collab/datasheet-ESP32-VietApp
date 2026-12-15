@@ -3,6 +3,7 @@
    từng chân/board vẫn giữ tiếng Việt. Thêm câu mới: thêm cặp "tiếng Việt": "English" vào EN. */
 (function () {
   const EN = {
+    "Thuộc tính": "Properties", "Các bước làm mạch": "Build steps", "Module PCB: không gian trống vẽ module SMD / THT": "Module PCB: blank canvas for SMD / THT modules",
     "Bấm để đổi tên dự án": "Click to rename", "Không gian làm việc": "Workspace", "Thuộc tính Sketch": "Properties",
     "Thông tin chân & datasheet board": "Pin info & board datasheets", "⤴ Chia sẻ board này": "⤴ Share this board", "Ghép module": "Build with modules", "Tín hiệu ra": "Output", "Tín hiệu vào": "Input", "I2S data": "I2S data", "Module": "Modules", "Copy #define": "Copy #define",
     "⬇ Ảnh PNG": "⬇ PNG image", "⬇ File .json": "⬇ .json file", "🔗 Link": "🔗 Link", "⬆ Mở .json": "⬆ Open .json",

@@ -1,0 +1,332 @@
+数据摘自 Raspberry Pi Pico 2 Datasheet (RP-008299-DS-3) 和 RP2350 Datasheet (RP-008373-DS-3)。
+启动时内部上拉
+USB / UART 烧录模式
+上电/复位时拉低为 0 进入 BOOTSEL（板上的 BOOTSEL 按钮）
+取决于外部电路
+选择 USB 或 UART 启动
+BOOTSEL = 0 时：默认 USB；将 QSPI_SD1 拉高进入 UART 启动（TX: SD2，RX: SD3）
+内部上拉
+芯片复位 / 使能
+拉到 GND 可复位或保持 RP2350 关闭（排针第 30 脚）
+未锁定
+启动顺序与签名
+XOSC 引脚/频率可通过 OTP 重新配置（见 RP2350 Datasheet 第 5、13 章）
+从 QSPI Flash 运行程序（默认）
+通过 USB 烧录 UF2 / PICOBOOT
+0 / 悬空
+通过 UART 引导程序烧录
+插入 USB 时按住 BOOTSEL，Pico 2 会显示为 RPI-RP2 磁盘，可拖放 .uf2 文件。来源：
+RP2350 Datasheet 第 5 章与 14.3
+VSYS 输入电压（RT6150 升降压）
+Micro-USB VBUS 端口
+IOVDD 绝对最大值（超过可能损坏芯片）
+所有 GPIO 总最大输出 / 吸收电流
+输入高电平（VIH，IOVDD = 3.3 V）
+≥ 2.0 V（最大 IOVDD + 0.3 V）
+IOVDD = 3.3 V 时 FT 引脚可承受最高 5.5 V
+输入低电平（VIL，IOVDD = 3.3 V）
+输出高电平（VOH）
+IOH = 2 / 4 / 8 / 12 mA（默认 4 mA）
+输出低电平（VOL）
+内部上拉（RPU，3.3 V）
+通常约 50 kΩ
+内部下拉（RPD，3.3 V）
+耐 5 V（FT）
+最大 5.5 V
+仅在 IOVDD = 3.3 V 供电时；无 IOVDD 时只能承受 3.63 V
+板上 3V3_OUT 电源
+由 RT6150 产生（建议外部负载 ≤ 300 mA，取决于 VSYS）
+QSPI_IOVDD 总电流
+6 个 QSPI Flash 引脚的输出/吸收电流
+工作温度（Pico 2 / RP2350）
+建议板子环境温度 ≤ 70 °C
+Pico 2 Datasheet 3.3、5.4 节
+RP2350 Datasheet 表 1680–1683
+模式（在 Pico 2 的 VBUS 5 V 上测量）
+USB Boot 模式（启动峰值）
+Hello_usb（持续 USB 串口传输）
+Hello_adc（持续读取 ADC）
+Hello_serial（持续 UART）
+USB Boot 模式 — 正在写入 UF2
+USB Boot 模式 — 等待（idle）
+RUN 引脚保持低电平
+Low Power State P1.7（最低）
+在 Pico 2 的 VBUS 5 V 下测得的典型值；在 RP2350 芯片级（3.3 V），P1.7 可低至 188 µW（约 57 µA）。P1.0–P1.7 各状态及各外设电流（µA/MHz）：见
+Pico 2 Datasheet 表 1–2
+RP2350 Datasheet 14.9.7 节
+采样率（48 MHz 时钟）
+ADC 输入阻抗
+参数 / 通道
+测量范围
+信号 ≤ 3.3 V 时无需分压
+Pico 2 外部通道
+3 个通道（GP26、GP27、GP28）
+RP2350A 有 4 个通道；RP2350B 有 8 个（GP40–47）
+内部通道（ADC3 / ADC4）
+VSYS/3（GP29）+ 温度传感器
+GP29 通过 1/3 分压读取 VSYS
+板上 ADC_VREF
+经 200 Ω + 滤波电容（100 nF / 2.2 µF）+ 1 Ω
+可在第 35 脚接 3.0 V 基准 IC（LM4040）以提高精度
+8 样本 FIFO + 支持 DMA
+中断或连续 DMA 传输，不占用 CPU
+各量程的详细 DNL/INL 未在摘要中单独列出 — 详见
+RP2350 Datasheet 12.4 节与表 1685
+Pico 2 Datasheet 5.3 节
+3 个模块（12 个 SM）
+3 个 Programmable IO 模块 × 4 个状态机：可自行编写高速协议（VGA、SD、WS2812、I2S...）。
+2 个硬件 UART，支持 FIFO 和 DMA。
+按 Function Select 表
+SPI0 和 SPI1，支持 Motorola SPI / TI / Microwire + DMA。
+24 通道（芯片）/ 16（Pico 2）
+RP2350 有 12 个 slice × 2 通道；Pico 2 引出 26 个 GPIO，足够 16 路 PWM 输出。
+任意引出的 GPIO
+内置 USB 1.1 PHY，12 Mbps Host 或 Device，UF2 烧录。
+High-Speed Serial Transmit：高速数据输出（DVI/HDMI 视频）。
+ADC 与温度
+3 个外部通道（GP26–28）+ VSYS/3（GP29）+ 内部温度传感器。
+无需按 BOOTSEL 即可烧录和调试。
+RP2350 没有像 ESP32 那样的自由路由矩阵，每个引脚功能固定（Function Select），但 PIO 可使用任意 GPIO。来源：
+RP2350 Datasheet 1.1 节
+双核 Cortex-M33 或 RISC-V，最高 150 MHz
+SRAM 分 10 个独立 bank（单周期访问）
+Pico 2 外部 QSPI Flash（W25Q32RV）
+高速 XIP 缓存
+OTP 存储器（一次性可编程）
+Pico 2 排针引出 26 个引脚（4 个内部使用）
+双核架构
+启动时选择：2 × Arm Cortex-M33（FPU + DSP）或 2 × Hazard3 RISC-V
+存储扩展
+通过 QSPI 最多支持 16 MB Flash + 16 MB PSRAM（2 个片选）
+Arm TrustZone、安全启动（签名存于 OTP）、硬件 SHA-256、TRNG、抗故障注入
+内核内部供电
+集成开关降压转换器（1.1 V）+ 睡眠时低静态电流 LDO
+RP2350 Datasheet 第 1 章
+封装
+ADC 通道
+RP2350A（用于 Pico 2 / 2 W）
+无（外部 Flash）
+RP2354 在同一封装内集成 2 MB 堆叠 Flash，并保留 QSPI_CSn/SD1 用于 BOOTSEL。来源：
+RP2350 Datasheet 表 1 与 14.3 节
+适用于使用单颗 RP2350 芯片的自制电路。Raspberry Pi Pico 2 板上已集成全部这些元件。标签
+是直接摘自 Raspberry Pi 原理图/数据手册的值；
+是常见做法。
+IOVDD / VREG_VIN 电源
+3.3 V（100 nF + 4.7 µF 电容）
+每对电源引脚旁放置 100 nF 电容
+内核内部稳压器（VREG_LX → DVDD 1.1 V）
+3.3 µH 电感 + 4.7 µF + 100 nF 电容（R17 27 Ω 接 VREG_AVDD）
+为 RP2350 内核提供 1.1 V
+XOSC 晶振（12 MHz，ABM8-272-T3）
+2 × 15 pF 负载电容 + XOUT 串联 1 kΩ
+默认 USB 引导程序需要 12 MHz 时钟
+外部 QSPI Flash（RP2350A/B）
+W25Q32RVXHJQ（4 MB）+ 100 nF + 4.7 µF
+连接 QSPI_SS、SCLK、SD0–SD3 共 6 个引脚
+按钮到 QSPI_SS 串联 1 kΩ
+复位时将 QSPI_SS 拉到 GND 进入 USB 启动
+每条线串联 27 Ω
+靠近芯片引脚，按差分对布线
+从 3.3 V 经 200 Ω + 滤波电容 + 1 Ω
+为 12 位 ADC 滤除噪声
+RUN 引脚（复位）
+内部上拉（+ 接 GND 的按钮；噪声大时外加 10 kΩ）
+拉低以复位芯片
+4.7 kΩ / 2.2 kΩ 接 3.3 V
+参考电路及各元件取值（BOM）：见
+Pico 2 Schematic（附录 B）
+RP2350A MCU 数据摘自 RP2350 Datasheet (RP-008373-DS-3) 和 Pico 2 Datasheet (RP-008299-DS-3)；CYW43439 无线部分请参阅 Pico 2 W Datasheet。
+VSYS 输入电压（RT6154 升降压）
+由 RT6154 产生（建议外部负载 ≤ 300 mA，取决于 VSYS）
+2.4 GHz 单频 Wi-Fi
+内部 SPI
+通过 GP23、GP24、GP25、GP29 通信（不占用外部引脚）
+Pico 2 W 上的 LED 接在 CYW43439 的 WL_GPIO0（而不是普通 Pico 2 那样接 RP2350 的 GP25）。TX 发射功率、RX 灵敏度以及开启 Wi-Fi/BLE 时的峰值电流不在 RP2350 数据手册中 — 详见
+数据摘自 ST 的 STM32F103x8/xB 数据手册 DS5319 和 AN2586；板子电路依据 MakerEdu MKE-K06 Rev 1.0.1 原理图。
+启动模式
+从 Flash 运行程序（默认）
+System memory：ST 引导程序（通过 USART1 PA9/PA10 烧录）
+从 SRAM 运行（调试用）
+在 MKE-K06 板上
+开关 S3 接 3V3，5.1 kΩ 下拉到 GND
+开关拨上 = 进入 ST 引导程序
+10 kΩ 下拉到 GND（R10），未引出到排针
+始终 = 0
+按钮 S4 接 GND，5.1 kΩ 上拉
+4 针 SWD 接口
+保留给 ST-Link
+默认为 JTAG：关闭 JTAG（保留 SWD）后才能用作 GPIO
+BOOT 电平在复位后第 4 个 SYSCLK 上升沿锁存。F103 的 ST 引导程序只支持 USART1；通过 USB 烧录需要另装引导程序。来源：RM0008 3.4 节、AN2606、MKE-K06 原理图。
+VDD 工作电压（板子供 3.3 V）
+VDD 绝对最大值
+VDD 流入 / VSS 流出总电流
+每个 IO 引脚最大电流
+3.3 V 时 ≈ 1.83 V（FT 引脚：0.42·(VDD−2)+1 ≈ 1.55 V）
+3.3 V 时 ≈ 1.16 V
+FT 引脚输入电压
+最大 5.5 V
+仅在 VDD 存在时；普通引脚最大 VDD + 0.3 V
+在 8 mA 时
+压降大，仅在需要时使用
+最大吸收 3 mA
+≤ 2 MHz，负载 ≤ 30 pF，不能输出电流
+典型 40 kΩ
+引脚注入电流
+每引脚 ±5 mA
+总计 ±25 mA
+板载 LDO
+为芯片保留约 50 mA，其余供外设使用
+来源：STM32F103x8/xB Datasheet DS5319 5.2–5.3 节（表 6、7、35、36、37），MKE-K06 原理图。
+Run 72 MHz，从 Flash 运行，开启所有外设
+Run 72 MHz，关闭外设
+Run 36 MHz，开启所有外设
+Run 8 MHz（HSE），开启所有外设
+Sleep 72 MHz，开启所有外设
+Sleep 72 MHz，关闭外设
+Stop，稳压器运行
+Standby，LSE + RTC 开启
+Standby，LSE/RTC 关闭
+VBAT 维持 RTC（VDD 关闭）
+25 °C、VDD = 3.3 V 下的典型值，不含板上元件：红色电源 LED 额外消耗约 1–2 mA，RT9013 LDO 自身约 25 µA，用电池供电时建议拆掉电源 LED。来源：STM32F103x8/xB Datasheet DS5319 表 13–17、21。
+分辨率，2 个 ADC（ADC1、ADC2）
+最快转换时间（ADC 时钟 14 MHz）
+10 个通道
+排针上：PA0–PA7、PB0、PB1
+总误差 典型 / 最大
+测量范围
+无衰减器；测更高电压请用分压电路
+最大 14 MHz
+由 PCLK2 72 MHz 6 分频 → 12 MHz
+信号源阻抗 RAIN
+取决于采样时间；建议 ≤ 10 kΩ
+内部通道
+温度传感器（IN16），VREFINT 1.2 V（IN17）
+温度传感器：4.3 mV/°C，V25 ≈ 1.43 V，精度 ±1.5 °C
+扫描、连续、双 ADC（ADC1 + ADC2 同时），支持 DMA
+定时器触发
+提示：板上 VDDA 直接接 3V3，电源噪声会直接进入测量；可多次取平均或读取 VREFINT 进行补偿。来源：STM32F103x8/xB Datasheet DS5319 表 46、47、49、50。
+最高 4.5 Mbit/s，LIN、IrDA、智能卡、CTS/RTS 流控；支持 DMA。
+最高 18 Mbit/s，主/从，8/16 位，硬件 CRC；支持 DMA。
+100 / 400 kHz，SMBus/PMBus。勘误：总线容易卡死，见 ES0340。
+USB 2.0 设备 12 Mbit/s。板上 D+ 有 1.5 kΩ 上拉和 ESD 二极管。
+1 个（bxCAN）
+CAN 2.0A/B 最高 1 Mbit/s。与 USB 共用 SRAM：USB 和 CAN 不能同时运行。需要外部收发器 IC。
+高级定时器
+16 位，4 路 PWM + 3 路带死区的互补输出，紧急刹车：电机/逆变器控制。
+通用定时器
+16 位，每个 4 路 PWM / 输入捕获 / 编码器通道。
+10 个外部通道 + 温度传感器 + VREFINT，1 µs。
+7 个通道
+由板上 32.768 kHz 晶振驱动，VBAT 维持；20 字节备份寄存器。
+PC14 / PC15（晶振）
+IWDG（独立，LSI 40 kHz 时钟）和 WWDG（窗口）。
+用 ST-Link 通过 SWD 烧录和调试。若不关闭，JTAG 会占用 PA15、PB3、PB4。
+每个外设只能映射到固定引脚或重映射引脚（AFIO），不能像 ESP32 那样任选引脚。来源：STM32F103x8/xB Datasheet DS5319 2.3 节，表 5。
+32 位 ARM，最高 72 MHz，1.25 DMIPS/MHz
+Flash（C8 版本）
+LQFP48 封装；板子引出 32 个 IO 引脚 + SWD
+HSE 8 MHz（板上晶振）× PLL 9 = 72 MHz；HSI 8 MHz 内部 RC；LSE 32.768 kHz；LSI 40 kHz
+10,000 次写入/擦除，数据保持 20 年；1 KB 页
+中断
+NVIC 43 个可屏蔽中断，16 个优先级
+标识
+96 位唯一 ID
+硬件 CRC32 单元
+来源：STM32F103x8/xB Datasheet DS5319 2.3 节，表 2、42。
+MKE-K06 板上的芯片（据卖家称为 ST 原装）
+引脚相同，Flash 更大
+廉价 Blue Pill 上常见的仿制芯片；芯片 ID 不同，ST-Link/IDE 可能报错
+引脚兼容，最高 108 MHz，Flash 等待周期和 USB 时钟不同
+= 48 引脚，
+= −40 ~ 85 °C。许多 C8 芯片实际有 128 KB，但 ST 只保证 64 KB。来源：STM32F103x8/xB Datasheet DS5319 表 2，第 7 节。
+适用于使用单颗 STM32F103C8T6 芯片的自制电路。MKE-K06 板上已有这些元件。标签
+是 ST 数据手册 / AN2586 中的数值，
+是 MKE-K06 原理图上的取值，
+VDD（3 对 VDD/VSS）
+每对 0.1 µF + 公共 4.7–10 µF
+板子：4 个 100 nF 电容（C20–C23）
+板上直接接 3V3
+USB 电源二极管
+防止电流倒灌 USB；JP2 可短接
+0.1 µF 接 GND
+内部上拉约 40 kΩ；板子另加 5.1 kΩ + 按钮
+10 kΩ 接 GND
+板子：5.1 kΩ + 接 3V3 的开关
+8 MHz HSE 晶振
+32.768 kHz LSE 晶振
+按晶振的 CL 选择（X2、C16、C17）
+1.5 kΩ 接 3V3
+电脑识别全速设备所必需（R12）
+每个引脚 5.1 kΩ 接 GND
+让充电器/USB-C 端口提供 5 V
+0.1 µF + 从 3V3 接 BAT54C 二极管
+有电池时断电后 RTC 仍继续运行
+串联 1 kΩ
+PC13 只能吸收 3 mA：LED 较暗，刚好在极限
+8 MHz 晶振
+32.768 kHz 晶振
+BOOT0 开关
+5.1 kΩ 下拉
+5.1 kΩ 上拉
+SWD 接口
+3.3 V（FT 引脚耐 5 V）
+≥0.65·VDD / ≤0.35·VDD（普通引脚）
+推荐 8 mA · 每引脚最大 25 mA · 总计 150 mA
+30–50 kΩ（上拉或下拉）
+按引脚固定，可通过 AFIO 重映射更改
+ARM Cortex-M3 72 MHz，64 KB Flash，20 KB SRAM，USB 全速，CAN，2 个 12 位 ADC；MakerEdu 版本使用 USB-C。
+3.3 V；耐 5 V（FT）引脚：PA8–PA15、PB2–PB4、PB6–PB15
+53.34 × 22.86 mm，2 排 × 20 针，排距 15.24 mm，间距 2.54 mm
+2 × 12 位，排针上 10 个通道：PA0–PA7、PB0、PB1
+通过 SWD 的 ST-Link；或 UART 引导程序（BOOT0 = 1，USART1 PA9/PA10）；USB 烧录需要另装引导程序
+BOOT0 = 0：运行 Flash · BOOT0 = 1 + BOOT1（PB2，10 kΩ 下拉）= 0：ST 引导程序
+晶振
+数据依据 MakerEdu MKE-K06（USB-C，原理图 Rev 1.0.1）。旧款 Micro-USB Blue Pill 引脚顺序相同，但电源电路和 USB 电阻可能不同。板子竖放：SWD 接口在上，USB-C 在下。
+RTC 备用电源。板子从 3V3 经双二极管 KL3（BAT54C）供电；可在此接 1.8–3.6 V 电池。
+板载黄色 LED（D13）经 1 kΩ 接 GND：HIGH = 亮。备份域引脚：电流很小，只用于慢速信号。
+不耐 5 V（仅 3.3 V）。
+电流很小：最大吸收 3 mA，≤ 2 MHz，负载 ≤ 30 pF；不要用来输出电流（DS5319）。
+引线到板外时串联 220–470 Ω 电阻
+连接 RTC 用的 32.768 kHz 晶振（X2）。用作 GPIO 会失去 RTC，且 9 pF 电容会影响信号。
+建议输出 ≤ 8 mA（VOL ≤ 0.4 V），每引脚最大 25 mA；所有引脚合计 ≤ 150 mA。
+12 位 ADC，范围 0–3.3 V（VREF+ = VDDA）。模拟引脚不要输入 > 3.6 V。
+数字模式下耐 5 V（FT）。输出仍只有 3.3 V。
+4.7 kΩ 接 3V3（100 kHz）或 2.2 kΩ（400 kHz）
+拉低以复位。板上有 RST 按钮和 5.1 kΩ 上拉。
+0.1 µF 接 GND（ST 推荐）
+LDO RT9013-33 输出（最大 500 mA）。不要在此接入 5 V。
+每对 VDD/VSS 旁 0.1 µF + 4.7–10 µF（ST AN2586）
+LDO RT9013-33 输出（最大 500 mA）。
+来自 USB-C 的 5V
+VBUS 经肖特基二极管 1N5819（D11；焊接跳线 JP2 可短接）。未插 USB 时可从此处接入外部 5 V。
+默认为 NJTRST（JTAG）。需关闭 JTAG（保留 SWD）才能用作 GPIO。
+默认为 JTDO（JTAG）。需关闭 JTAG（保留 SWD）才能用作 GPIO。
+默认为 JTDI（JTAG）。需关闭 JTAG（保留 SWD）才能用作 GPIO。
+USB D+ 在板上有 1.5 kΩ 上拉到 3V3（R12）。用作 GPIO 会被拉高且失去 USB。
+板载 USB-C 端口的 USB D−（带 ESD 二极管）。用作 GPIO 后无法使用 USB。
+SWD 烧录/调试接口（ST-Link）。为保留 SWD，PA14 未引出到排针。
+SWD 烧录/调试接口（ST-Link）。为保留 SWD，PA13 未引出到排针。
+SWD 接口的 3V3 引脚（ST-Link 检测逻辑电平）。
+SPI.begin();              // use the default SPI pins\ndigitalWrite(CS_PIN, LOW);\nuint8_t r = SPI.transfer(0x9F);\ndigitalWrite(CS_PIN, HIGH);
+CC1101 通用数字输出 0（通过 IOCFG0 寄存器配置）：通常表示数据包已接收/发送完成。
+接支持中断的 GPIO；ELECHOUSE 库称之为 gdo0。
+通用数字输出 2（IOCFG2）：通常表示 FIFO 满/空或检测到载波。
+接支持中断的 GPIO，若库不使用可悬空。
+SPI 片选（拉低进行通信）。
+任意 GPIO 作 CS。用 10 kΩ 上拉到 3V3，并在任何 SPI 设备 begin() 之前在代码中设为 HIGH（多个设备共用总线）。
+模块的 3.3 V 电源（不耐 5 V）。PA+LNA 版发射时有约 115–130 mA 的脉冲电流。
+接 3V3；在 VCC–GND 旁焊 100 µF + 100 nF，电源弱时使用独立的 3.3 V LDO。
+在 SPI 总线上选择显示屏。
+GPIO 作 CS。用 10 kΩ 上拉到 3V3，并在任何 SPI 设备 begin() 之前在代码中设为 HIGH（多个设备共用总线）。
+在 SPI 总线上选择 XPT2046 触摸芯片。
+在 SPI 总线上选择 SD 卡。
+GPIO 作 CS。用 10 kΩ 上拉到 3V3，并在任何 SPI 设备 begin() 之前在代码中设为 HIGH（多个设备共用总线）。CS 悬空时 SD 卡容易占用总线。
+从 CC1101 到板子的 SPI 数据；CSN = LOW 且芯片未就绪时，此引脚保持 HIGH（CHIP_RDYn）。
+接板子的 SPI MISO。
+仅限 3.3 V。PA+LNA 版发射时有约 115–130 mA 的脉冲电流：在 VCC–GND 旁焊 100 µF + 100 nF；3V3 较弱或与多个负载共用时，请使用独立的 3.3 V LDO（例如从 5V 接 AMS1117-3.3）。CSN 用 10 kΩ 上拉。
+2.8 英寸 ILI9341 TFT 显示屏（触摸）
+Adafruit ILI9341 + Adafruit GFX（触摸：XPT2046_Touchscreen）
+240×320，SPI。3.3 V 逻辑。T_* 引脚为 XPT2046 触摸，SD_* 为存储卡槽（可选）。CS、T_CS、SD_CS 应以 10 kΩ 上拉到 3V3，并在初始化前设为 HIGH，否则 SD 卡 / 触摸芯片容易占用 SPI 总线。
+SmartRC-CC1101-Driver-Lib（ELECHOUSE_CC1101）或 RadioLib
+仅限 3.3 V，引脚不耐 5 V。GDO0/GDO2 是状态输出（数据包、FIFO），应接支持中断的 GPIO。发射前请先在 SMA 接口装上 433 MHz 天线。在 VCC–GND 旁焊 10 µF + 100 nF。
+无线
