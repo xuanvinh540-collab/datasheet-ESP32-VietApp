@@ -606,3 +606,29 @@
   :root[data-skin="figma"] .fx-arch-grid { grid-template-columns: 1fr; }
   :root[data-skin="figma"] .fx-arch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- v9 sóng 4.2: Trang chủ ---------- */
+:root[data-skin="figma"] #home .home-hero { padding: 40px 48px; }
+:root[data-skin="figma"] #home .home-hero > img { display: none; }
+:root[data-skin="figma"] #home .home-wm { font-size: 15px !important; letter-spacing: .08em; margin: 0 0 14px; }
+:root[data-skin="figma"] #home .fx-hero-tag { font: 600 clamp(32px, 4.2vw, 56px)/1.05 var(--sans); letter-spacing: -.035em; margin: 0 0 14px; max-width: 16ch; color: var(--fg); }
+:root[data-skin="figma"] #home .home-lead { font-size: 16px; max-width: 56ch; color: var(--muted); }
+:root[data-skin="figma"] #home .fx-flows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+:root[data-skin="figma"] #home .fx-flow { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+:root[data-skin="figma"] #home .fx-flow svg { width: 100%; height: 108px; border-radius: 10px; padding: 8px; margin-bottom: 8px; color: var(--fg); opacity: .85; }
+:root[data-skin="figma"] #home .fx-flow svg .hl { stroke-width: 3; }
+:root[data-skin="figma"] #home .fx-flow-pins svg { background: #e5f4ff; } :root[data-skin="figma"] #home .fx-flow-pins svg .hl { stroke: #0d99ff; }
+:root[data-skin="figma"] #home .fx-flow-wire svg { background: #fff1e0; } :root[data-skin="figma"] #home .fx-flow-wire svg .hl { stroke: #f24e1e; }
+:root[data-skin="figma"] #home .fx-flow-pcb svg { background: #e3f6ea; } :root[data-skin="figma"] #home .fx-flow-pcb svg .hl { stroke: #14ae5c; }
+:root[data-skin="figma"][data-theme="dark"] #home .fx-flow svg { opacity: 1; }
+:root[data-skin="figma"][data-theme="dark"] #home .fx-flow-pins svg { background: rgba(13, 153, 255, .14); }
+:root[data-skin="figma"][data-theme="dark"] #home .fx-flow-wire svg { background: rgba(242, 78, 30, .14); }
+:root[data-skin="figma"][data-theme="dark"] #home .fx-flow-pcb svg { background: rgba(20, 174, 92, .14); }
+:root[data-skin="figma"] #home .fx-fk { font: 500 11px var(--sans); color: var(--muted); display: flex; gap: 6px; align-items: center; }
+:root[data-skin="figma"] #home .fx-fk i { font-style: normal; font: 600 10px var(--mono); background: var(--surface2); border-radius: 5px; padding: 2px 5px; }
+:root[data-skin="figma"] #home .fx-flow h2 { font: 600 18px var(--sans); letter-spacing: -.015em; margin: 0; }
+:root[data-skin="figma"] #home .fx-flow p { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+:root[data-skin="figma"] #home .fx-flow button { align-self: flex-start; margin-top: 8px; border: 0; border-radius: 8px; background: var(--fg); color: var(--surface); font: 600 12.5px var(--sans); padding: 8px 14px; cursor: pointer; }
+:root[data-skin="figma"] #home .fx-recents { margin: 0 0 12px; background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 16px 20px; }
+:root[data-skin="figma"] #home .home-feats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 860px) { :root[data-skin="figma"] #home .fx-flows { grid-template-columns: 1fr; } :root[data-skin="figma"] #home .home-hero { padding: 24px 20px; } :root[data-skin="figma"] #home .home-feats { grid-template-columns: 1fr 1fr; } }

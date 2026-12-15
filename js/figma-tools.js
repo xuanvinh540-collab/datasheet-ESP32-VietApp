@@ -174,7 +174,7 @@
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (PROJ.test(k) && !(k in r)) r[k] = 1; }   // dự án lưu trước khi có danh sách này: không rõ giờ
     const items = Object.keys(r).filter(k => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v && (k.startsWith("build:") ? (v.mods || []).length : (v.comps || []).length); } catch (e) { return false; } })
       .sort((a, b) => r[b] - r[a]).slice(0, 6);
-    if (!box) { box = document.createElement("section"); box.className = "fx-recents"; const h1 = $("h1", home); (h1 && h1.parentElement ? h1.parentElement : home).appendChild(box); }
+    if (!box) { box = document.createElement("section"); box.className = "fx-recents"; const fl = $(".fx-flows", home), h1 = $("h1", home); if (fl) fl.after(box); else (h1 && h1.parentElement ? h1.parentElement : home).appendChild(box); }
     const when = t => { if (t < 1e9) return T("đã lưu trước đây", "saved earlier"); const d = (Date.now() - t) / 6e4; return d < 1 ? T("vừa xong", "just now") : d < 60 ? Math.round(d) + T(" phút trước", " min ago") : d < 1440 ? Math.round(d / 60) + T(" giờ trước", " h ago") : new Date(t).toLocaleDateString(en() ? "en-GB" : "vi-VN"); };
     const info = k => { try { const v = JSON.parse(localStorage.getItem(k)); return k.startsWith("build:") ? [(v.bb && v.bb.on) ? "Breadboard" : "Wiring", (v.mods || []).length + T(" linh kiện", " parts")] : [k === "pcb-studio:v1" ? T("PCB mở rộng", "Module PCB") : T("PCB bo nền", "Carrier PCB"), (v.comps || []).length + T(" linh kiện", " parts")]; } catch (e) { return ["", ""]; } };
     const html = `<h2>${T("Dự án gần đây", "Recent projects")}</h2>` + (items.length ? `<div class="fx-rgrid">${items.map(k => { const [w, n] = info(k); return `<button type="button" class="fx-rcard" data-k="${esc(k)}"><span class="fx-rws">${esc(w)}</span><b>${esc(projName(k))}</b><em>${esc(n)} · ${esc(when(r[k]))}</em></button>`; }).join("")}</div>`
@@ -258,6 +258,36 @@
   }
 
 
+
+  /* ---------- 4.2 Trang chủ: câu chính lớn + 3 luồng chính (Sơ đồ chân → Wiring/Breadboard → PCB) ---------- */
+  const ART = {
+    pins: '<rect x="34" y="18" width="52" height="64" rx="6"/><circle cx="44" cy="28" r="3"/>' + [0, 1, 2, 3, 4].map(i => `<path d="M34 ${30 + i * 11}h-14M86 ${30 + i * 11}h14"/>`).join("") + '<path class="hl" d="M100 52h12"/>',
+    wire: '<rect x="12" y="30" width="34" height="40" rx="5"/><rect x="76" y="22" width="34" height="24" rx="4"/><rect x="80" y="58" width="30" height="22" rx="4"/><path class="hl" d="M46 40c16 0 14-10 30-10"/><path d="M46 52c18 0 16 16 34 16M46 62c10 0 20-24 30-24"/>',
+    pcb: '<rect x="14" y="18" width="94" height="64" rx="7"/><circle cx="24" cy="28" r="3"/><circle cx="98" cy="72" r="3"/><rect x="48" y="36" width="24" height="24" rx="2"/><path class="hl" d="M72 44h14v-14h12M48 52H32v14h-8"/><path d="M60 60v12h20M60 36V26H38"/>'
+  };
+  function homeUI() {
+    const home = $("#home"); if (!home) return;
+    const hero = $(".home-hero", home);
+    let fl = $(".fx-flows", home), tag = $(".fx-hero-tag", home);
+    if (!on()) { fl && fl.remove(); tag && tag.remove(); return; }
+    if (!hero) return;
+    const L = en() ? "en" : "vi"; if (fl && fl.dataset.l === L) return;
+    fl && fl.remove(); tag && tag.remove();
+    const lead = $(".home-lead", hero);
+    tag = document.createElement("p"); tag.className = "fx-hero-tag";
+    tag.textContent = T("Thiết kế mạch vi điều khiển, từ chân đến bo.", "Design microcontroller circuits, from pins to board.");
+    if (lead) lead.before(tag);
+    const F = [
+      ["pins", "01–02", T("Hiểu board", "Know the board"), T("Sơ đồ chân", "Pinout"), T("Tra từng chân, cảnh báo strapping, rồi kiểm cách mạch dùng chân ở Kiến trúc pin.", "Look up every pin and its warnings, then check how your circuit uses them in Pin plan."), T("Mở sơ đồ chân", "Open pinout")],
+      ["wire", "03–04", T("Nối mạch", "Wire it"), "Wiring · Breadboard", T("Thả linh kiện lên board, Auto Wire chọn chân an toàn, xem trên breadboard và lấy code mẫu.", "Drop parts on the board, Auto Wire picks safe pins, see it on a breadboard and grab sample code."), T("Bắt đầu nối dây", "Start wiring")],
+      ["pcb", "05", T("Làm bo", "Make a board"), T("PCB bo nền · PCB mở rộng", "Carrier · Module PCB"), T("Chuyển mạch sang PCB, AutoRoute, kiểm DRC và xuất Gerber để đặt làm.", "Turn the circuit into a PCB, AutoRoute, run DRC and export Gerbers to order."), T("Mở PCB", "Open PCB")]
+    ];
+    fl = document.createElement("section"); fl.className = "fx-flows"; fl.dataset.l = L; fl.setAttribute("aria-label", T("Ba bước chính", "Three main steps"));
+    fl.innerHTML = F.map(([id, n, k, h, p, b]) => `<article class="fx-flow fx-flow-${id}"><svg viewBox="0 0 122 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ART[id]}</svg><span class="fx-fk"><i>${n}</i>${esc(k)}</span><h2>${esc(h)}</h2><p>${esc(p)}</p><button type="button" data-go="${id}">${esc(b)} →</button></article>`).join("");
+    fl.querySelectorAll("button[data-go]").forEach(x => x.onclick = () => FX().go(x.dataset.go));
+    hero.after(fl);
+  }
+
   /* ---------- 4.1 Không gian 02 · Kiến trúc pin ----------
      Đọc mạch đã lưu của board đang chọn (build:<board>) + dữ liệu chân của board (APP.pins):
      xung đột chân, chân strapping / có lưu ý đang bị dùng, bus I2C / SPI, trùng địa chỉ I2C, GPIO còn trống. Chỉ đọc. */
@@ -337,7 +367,7 @@
   }
 
   /* ---------- khởi động ---------- */
-  function tick() { if (!on()) { if (ws() === "arch") FX().go("pins"); projUI(); libUI(); stepsUI(); statusUI(); recentsUI(); return; } projBuild(); projUI(); libUI(); dropSetup(); stepsUI(); statusUI(); if (ws() === "home") recentsUI(); if (ws() === "arch") archRender(); }
+  function tick() { if (!on()) { if (ws() === "arch") FX().go("pins"); projUI(); libUI(); stepsUI(); statusUI(); homeUI(); recentsUI(); return; } projBuild(); projUI(); libUI(); dropSetup(); stepsUI(); statusUI(); if (ws() === "home") { homeUI(); recentsUI(); } if (ws() === "arch") archRender(); }
   function start() {
     addEventListener("keydown", e => {
       if (!on()) return; const k = e.key.toLowerCase();
