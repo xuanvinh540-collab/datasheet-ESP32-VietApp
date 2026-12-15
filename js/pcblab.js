@@ -9520,6 +9520,8 @@
       }
       fail("Unknown action: " + action, "Gọi tools/list để xem lệnh.");
     };
+    // v9: cổng CHỈ ĐỌC cho khung giao diện (ngăn Dữ liệu: BOM / DRC / trạng thái) – không sửa được bo
+    window.PCB_READ = (action, args) => READ_ONLY.has(action) && !["get_image", "export_pdi"].includes(action) ? exec(action, args || {}) : Promise.reject(new Error("PCB_READ chỉ cho lệnh đọc"));
     const runAgentCmd = async ({ id, action, args = {} }, reply) => {
       let res = { id, ok: true };
       const ro = READ_ONLY.has(action), u0 = undo.length, snap = ro ? null : JSON.stringify(S);

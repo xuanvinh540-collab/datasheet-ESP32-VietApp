@@ -129,6 +129,9 @@ Skin khác giữ tên cũ (Nối dây, PCB Maker, Module PCB). URL và trang boa
 | 1.4 So với bản deploy | Xong `7ec8ea37` | `python tools/ui-compare.py 8869`: mất 0 · ẩn 0 · chuyển chỗ có chủ ý 69. Công cụ bắt được 1 lỗi thật: ở bề rộng ≤ 1100 px nút ⋯ của thanh PCB nằm ngoài màn hình (đã sửa) |
 | 2.1 + 2.3 Tên gọi, thang chữ | Xong `4888e293` | xem §7; tiêu đề nhóm, ô tìm, ngày bài viết dùng Inter; mono còn ở tên chân, giao tiếp (I2C/SPI), số đo |
 | 2.2 Một bộ icon | Xong | menu chuột phải chỉ chữ + phím tắt (như Figma); icon Hoàn tác, Làm lại, Đi dây, Viền là icon nét; ⚠ trong cảnh báo giữ vì mang nghĩa |
-| 2.4, 2.5, Sóng 3, Sóng 4 | Chưa làm | |
+| 2.4 Khung panel chung | Xong `5968cafa` + vòng này | Panel phải Wiring/Breadboard: **Thiết kế · Kiểm tra (số cảnh báo) · Mã**. Ngăn **Dữ liệu** dùng chung: Wiring/Breadboard có Netlist · BOM · Cảnh báo; PCB có Netlist (mạng, chân, đã nối chưa) · BOM (ref, SL) · DRC (lỗi / cảnh báo, toạ độ mm), đọc qua cổng chỉ đọc `window.PCB_READ`. Phím Shift+D dùng được ở cả 4 không gian |
+| 2.5 Gộp thanh dọc PCB | Xong `4ef5e055` | Thanh dọc (Chọn, Route, Dim, Pen, Cưa, AutoRoute, Phủ đồng…) hít vào đáy, nằm ngang cạnh thanh chính → 1 dải công cụ như UI3; bản vẽ rộng thêm ~50 px; menu bật ra của Pen mở lên trên trong màn hình; skin khác vẫn để thanh dọc bên phải. Người dùng đã tự kéo thanh dọc đi chỗ khác thì giữ nguyên |
+| Sóng 3, Sóng 4 | Chưa làm | |
 
-Kiểm sau cùng: `test-mcp.js` 19/19 · không lỗi console mới · 1440×900 không cuộn ở 01–05b · đổi skin rồi quay lại trả đúng icon, DOM.
+Kiểm sau cùng (sau 2.4 + 2.5): `test-mcp.js` 19/19 · `ui-compare.py`: mất 0, ẩn 0, chuyển chỗ có chủ ý 89
+Kiểm trước đó: `test-mcp.js` 19/19 · không lỗi console mới · 1440×900 không cuộn ở 01–05b · đổi skin rồi quay lại trả đúng icon, DOM.

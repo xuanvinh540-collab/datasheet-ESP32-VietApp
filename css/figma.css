@@ -430,7 +430,7 @@
 @keyframes fxSheetUp { from { transform: translateY(40px); } }
 /* màn cảm ứng: vùng bấm ≥ 44 px */
 @media (pointer: coarse) {
-  :root[data-skin="figma"] #blist .mod-row, :root[data-skin="figma"] #fxNav button, :root[data-skin="figma"] .fx-menu button { min-height: 44px; }
+  :root[data-skin="figma"] #blist .mod-row, :root[data-skin="figma"] #fxNav button, :root[data-skin="figma"] .fx-menu button, :root[data-skin="figma"] .fx-ptabs button, :root[data-skin="figma"] .fx-dtabs button { min-height: 44px; }
 }
 /* phần tử đệm ::after (order 1, rộng ~380 px) của thanh PCB đẩy cụm nút sang phải khi thanh căn giữa → bỏ */
 :root[data-skin="figma"] #pcblab #plBar.pl-bar::after { display: none !important; }
@@ -468,3 +468,17 @@
 :root[data-skin="figma"][data-fx-side="check"] #bside > :is(.bhint, .blegend, .bcard, .bexp) { display: none; }
 :root[data-skin="figma"][data-fx-side="check"] #bside > .bwarn { display: block; }
 :root[data-skin="figma"] .fx-badge { display: inline-block; min-width: 16px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: #f24822; color: #fff; font: 600 10px/16px var(--sans); font-style: normal; text-align: center; }
+
+/* ---------- v9 sóng 2.4b: ngăn Dữ liệu trong PCB – nổi giữa đáy bản vẽ, nền tối ---------- */
+:root[data-skin="figma"] .pcblab #plStage { position: relative; }
+:root[data-skin="figma"] .pcblab #plStage > .fx-drawer.fx-dpcb {
+  display: block; position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 25; margin: 0;
+  width: auto; max-width: calc(100% - 16px); background: #2c2c2c; color: #e6e6e6; border: 1px solid #444; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+:root[data-skin="figma"][data-fx-drawer] .pcblab #plStage > .fx-drawer.fx-dpcb { width: min(760px, calc(100% - 16px)); }
+:root[data-skin="figma"] .fx-dpcb .fx-dtoggle, :root[data-skin="figma"] .fx-dpcb .fx-dtabs button { color: #cfcfcf; }
+:root[data-skin="figma"] .fx-dpcb .fx-dtoggle:hover, :root[data-skin="figma"][data-fx-drawer] .fx-dpcb .fx-dtabs button[aria-selected="true"] { background: #3a3a3a; color: #fff; }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody { border-top-color: #444; max-height: 240px; }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody th { background: #2c2c2c; color: #9a9a9a; }
+:root[data-skin="figma"] .fx-dpcb .fx-dbody th, :root[data-skin="figma"] .fx-dpcb .fx-dbody td { border-bottom-color: #3a3a3a; font-size: 12px; }
+:root[data-skin="figma"] .fx-dbody td.fx-err { color: #f24822; font-weight: 600; }
+:root[data-skin="figma"] .fx-dbody td.fx-wrn { color: #ffa629; font-weight: 600; }

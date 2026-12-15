@@ -405,29 +405,56 @@
   /* ---------- ⑦ ngăn Dữ liệu (Wiring / Breadboard) ---------- */
   let drawer = null, dTab = "net";
   function toggleDrawer() {
-    const ws = current(); if (ws !== "wire" && ws !== "bb") return;
+    const ws = current(); if (!["wire", "bb", "pcb", "studio"].includes(ws)) return;
     root.toggleAttribute("data-fx-drawer"); drawerSync();
   }
   function drawerSync() {
-    const stage = $("section[data-panel='build'] .bstage");
+    // 2.4: cùng 1 ngăn cho Wiring/Breadboard (trong .bstage) và PCB (nổi trong #plStage)
+    const pcb = isPcb(), stage = pcb ? $("#plStage") : $("section[data-panel='build'] .bstage");
     if (!on() || !stage) { if (drawer) drawer.remove(), drawer = null; return; }
-    if (!drawer || !stage.contains(drawer)) {
+    if (!drawer) {
       drawer = document.createElement("div"); drawer.className = "fx-drawer";
       drawer.innerHTML = '<div class="fx-dhead"><button type="button" class="fx-dtoggle"></button><div class="fx-dtabs" role="tablist"></div></div><div class="fx-dbody"></div>';
       $(".fx-dtoggle", drawer).onclick = toggleDrawer;
-      stage.appendChild(drawer); drawerLabel();
+    }
+    if (drawer.parentNode !== stage) {
+      stage.appendChild(drawer); drawer.classList.toggle("fx-dpcb", pcb);
+      if (pcb && dTab === "warn") dTab = "drc"; if (!pcb && dTab === "drc") dTab = "warn";
+      drawerLabel();
     }
     if (root.hasAttribute("data-fx-drawer")) drawerRender();
   }
   function drawerLabel() {
     if (!drawer) return;
     $(".fx-dtoggle", drawer).innerHTML = ico("table", 14) + `<span>${T("Dữ liệu", "Data")}</span>` + ico("chev", 12);
-    const tabs = [["net", T("Netlist", "Netlist")], ["bom", "BOM"], ["warn", T("Cảnh báo", "Warnings")]];
+    const tabs = [["net", T("Netlist", "Netlist")], ["bom", "BOM"], isPcb() ? ["drc", "DRC"] : ["warn", T("Cảnh báo", "Warnings")]];
     $(".fx-dtabs", drawer).innerHTML = tabs.map(([k, t]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === dTab}">${t}</button>`).join("");
     $$(".fx-dtabs button", drawer).forEach(b => b.onclick = () => { dTab = b.dataset.k; if (!root.hasAttribute("data-fx-drawer")) root.setAttribute("data-fx-drawer", ""); drawerLabel(); drawerRender(); });
   }
+  const isPcb = () => current() === "pcb" || current() === "studio";
+  async function drawerPcb(body) {
+    const R = window.PCB_READ; if (!R) { body.innerHTML = `<p class="fx-empty">${T("PCB chưa sẵn sàng.", "PCB not ready.")}</p>`; return; }
+    const tbl = (head, rows) => `<table><thead><tr>${head.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`;
+    try {
+      if (dTab === "net") {
+        const st = await R("get_state"), nets = {};
+        for (const c of st.comps || []) for (const [pad, n] of Object.entries(c.nets || {})) if (n) (nets[n] = nets[n] || []).push(c.id + "." + pad);
+        const un = new Set(st.unroutedNets || []);
+        const rows = Object.keys(nets).sort().map(n => `<tr><td><code>${esc(n)}</code></td><td>${nets[n].length}</td><td>${nets[n].map(esc).join(", ")}</td><td>${un.has(n) ? T("chưa nối", "unrouted") : "✓"}</td></tr>`);
+        body.innerHTML = rows.length ? tbl([T("Mạng", "Net"), T("Số chân", "Pins"), T("Chân", "Pads"), T("Trạng thái", "Status")], rows) : `<p class="fx-empty">${T("Chưa có mạng.", "No nets yet.")}</p>`;
+      } else if (dTab === "bom") {
+        const b = await R("get_bom");
+        body.innerHTML = tbl([T("Tên", "Name"), "SL", "Ref", T("Giá trị", "Value")], (b.items || []).map(i => `<tr><td>${esc(i.label)}</td><td>${i.count}</td><td>${esc(i.refs.join(", "))}</td><td>${esc(i.val || "")}</td></tr>`));
+      } else {
+        const d = await R("get_drc"), rows = (d.errors || []).map(e => `<tr><td class="fx-err">${T("Lỗi", "Error")}</td><td>${esc(e.msg)}</td><td>${(+e.x).toFixed(1)}, ${(+e.y).toFixed(1)}</td></tr>`)
+          .concat((d.warnings || []).map(e => `<tr><td class="fx-wrn">${T("Cảnh báo", "Warning")}</td><td>${esc(e.msg)}</td><td>${(+e.x).toFixed(1)}, ${(+e.y).toFixed(1)}</td></tr>`));
+        body.innerHTML = rows.length ? tbl([T("Mức", "Level"), T("Nội dung", "Message"), "x, y (mm)"], rows) : `<p class="fx-empty">${T("DRC sạch: không lỗi, không cảnh báo.", "DRC clean: no errors or warnings.")}</p>`;
+      }
+    } catch (e) { body.innerHTML = `<p class="fx-empty">${esc(String(e.message || e))}</p>`; }
+  }
   function drawerRender() {
     if (!drawer) return;
+    if (isPcb()) { drawerPcb($(".fx-dbody", drawer)); return; }
     const body = $(".fx-dbody", drawer), A = window.BUILD_API; if (!A) return;
     const { B, M } = A, b = window.APP && APP.state && APP.state.b, mods = B.mods || [];
     let h = "";
