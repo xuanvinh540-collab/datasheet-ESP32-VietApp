@@ -113,11 +113,23 @@
   function sync() {
     if (!nav) return;
     const c = current();
+    if (prevWs && c !== prevWs) closeFloating(prevWs);
+    prevWs = c;
     nav.querySelectorAll("button").forEach(b => b.dataset.fx === c ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     root.dataset.fxWs = c;
     if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
     libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
     panelHeads(); pinsLayout(); drawerSync(); deEmoji();
+  }
+
+  /* ---------- 1.3: đổi không gian → đóng hộp nổi / menu bật ra của không gian cũ ---------- */
+  let prevWs = null;
+  function closeFloating(from) {
+    closeMenu();
+    const x = s => $$(s).forEach(e => { const b = e.querySelector(".bom-x, .xs-no, .xrx"); b ? b.click() : e.remove(); });
+    x("#bomPop");                                                  // Vật tư gợi ý (mở từ Wiring / PCB)
+    if (from === "wire" || from === "bb") { x(".xsync"); x(".xrpanel"); $$(".bmenu").forEach(e => e.remove()); }
+    if (from === "pcb" || from === "studio") { $$(".pcblab .pl-pop").forEach(e => e.remove()); $$(".pcblab .pl-fly.on").forEach(e => e.classList.remove("on")); }
   }
 
   /* ---------- menu nổi dùng chung ---------- */
