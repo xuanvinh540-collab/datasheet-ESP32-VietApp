@@ -39,7 +39,7 @@
 
   /* ---------- ② không gian làm việc theo mục đích ---------- */
   const ITEMS = [
-    { id: "pins", n: "01", vi: "Tra cứu", en: "Pinout", go: () => clickTab("pins") },
+    { id: "pins", n: "01", vi: "Sơ đồ chân", en: "Pinout", go: () => clickTab("pins") },
     { sep: true },
     { id: "wire", n: "03", vi: "Wiring", en: "Wiring", go: () => window.APP && APP.toWiring("wire") },
     { id: "bb", n: "04", vi: "Breadboard", en: "Breadboard", go: () => window.APP && APP.toWiring("bb") },
@@ -119,6 +119,7 @@
     prevWs = c;
     nav.querySelectorAll("button").forEach(b => b.dataset.fx === c ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
     root.dataset.fxWs = c;
+    if (c === "wire" || c === "bb") { const t = document.title.replace(/^(Wiring|Breadboard|Nối dây)/, c === "bb" ? "Breadboard" : "Wiring"); if (t !== document.title) document.title = t; }
     if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
     libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
     panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet();

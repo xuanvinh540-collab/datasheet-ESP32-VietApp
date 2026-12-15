@@ -434,3 +434,14 @@
 }
 /* phần tử đệm ::after (order 1, rộng ~380 px) của thanh PCB đẩy cụm nút sang phải khi thanh căn giữa → bỏ */
 :root[data-skin="figma"] #pcblab #plBar.pl-bar::after { display: none !important; }
+
+/* ---------- v9 sóng 2.3: thang chữ – Inter cho chữ thường, mono chỉ cho số đo / tên chân / mã ----------
+   Thang: 11 (nhãn phụ) · 12 (thân panel) · 13 (nút, mục danh sách) · 14 (tiêu đề panel) · 16 · 24 */
+:root[data-skin="figma"] :is(.mods-h, .mods-h > span, .mods-ch .mc-t, .mods-more, .mitem .mn, #btitle, .bname, .bname *,
+  .d-kicker, .detail h2, #detailBody h2, .fact dt, .bc-chip, .msearch input, .home-pcard .post-meta, .home-pcard .home-more) {
+  font-family: var(--sans) !important; letter-spacing: normal;
+}
+:root[data-skin="figma"] .mods-ch .mc-t { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: .01em; }
+:root[data-skin="figma"] .mods-h, :root[data-skin="figma"] .mods-h > span { font-size: 12px; font-weight: 600; }
+:root[data-skin="figma"] .msearch input { font-size: 12px; }
+:root[data-skin="figma"] .home-pcard .post-meta { font-size: 11px; color: var(--muted); }

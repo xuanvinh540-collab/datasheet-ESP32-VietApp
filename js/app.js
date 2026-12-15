@@ -506,6 +506,12 @@
   function tabTitle(t) {
     const en = document.documentElement.lang === "en", nm = state.b && state.b.name, bn = nm ? (en ? (window.EN_DATA || {})[nm] || nm : nm) : "";
     const T = { pins: bn ? (en ? `${bn} Pinout` : `${bn} · Sơ đồ chân`) : "", build: (en ? "Wiring" : "Nối dây") + (bn ? " · " + bn : ""), pcblab: state.studio ? "Module PCB" : "PCB Maker", pinworld: "Pinworld", home: "" };
+    // v9 skin Figma: tên tab trình duyệt trùng tên trên thanh không gian ② (bảng thuật ngữ docs/V9_UIUX_CAI_TIEN.md §7)
+    if (document.documentElement.dataset.skin === "figma") {
+      const bb = window.BUILD_API && BUILD_API.B && BUILD_API.B.bb && BUILD_API.B.bb.on;
+      T.build = (bb ? "Breadboard" : "Wiring") + (bn ? " · " + bn : "");
+      T.pcblab = state.studio ? (en ? "Module PCB" : "PCB mở rộng") : (en ? "Carrier PCB" : "PCB bo nền");
+    }
     document.title = (T[t] ? T[t] + " | " : "") + "Pindexio";
   }
   function setTab(t) {
@@ -551,7 +557,7 @@
   let pwLoad = null;
   async function openPinworld() {
     setTab("pinworld");
-    pwLoad = pwLoad || loadJs("js/pinworld.js?v=1795275125");
+    pwLoad = pwLoad || loadJs("js/pinworld.js?v=1795275127");
     await pwLoad; PINWORLD.open();
   }
   document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => {
@@ -616,9 +622,9 @@
   // Tab Build: khu vẽ node riêng; tải module + build.js khi mở lần đầu
   async function openBuild(h) {
     if (state.b.mod) selectBoard(state.lastBoard || BOARDS[0].id);   // Connect cần board thật
-    if (!window.MODULES) await loadJs("js/modules.js?v=1795275125");
+    if (!window.MODULES) await loadJs("js/modules.js?v=1795275127");
     regMine();
-    if (!window.BUILD) await loadJs("js/build.js?v=1795275125");
+    if (!window.BUILD) await loadJs("js/build.js?v=1795275127");
     setTab("build"); BUILD.open(h);
   }
   // PCB Lab: vẽ bo 1 lớp tại nhà (chỉ ESP32-S3-DevKitC-1), tải js/pcblab.js khi mở lần đầu. fromWiring: lấy mạch của tab Wiring
@@ -674,7 +680,7 @@
     });
   }
   async function ensurePcb() {   // nhớ promise: mở 2 lần liền không tải / chạy pcblab.js hai lần
-    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275125"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275125"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275125"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275125"); })();
+    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275127"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275127"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275127"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275127"); })();
     await pcbLoad;
   }
   async function openPcbLab(fromWiring) {
@@ -698,9 +704,9 @@
   if ($("#viewPcbStudio")) $("#viewPcbStudio").onclick = () => openPcbStudio();
   // Trang chủ giới thiệu + tin tức + hướng dẫn: mở khi bấm logo (chưa phải trang mặc định)
   async function openHome(postId) {
-    if (!window.POSTS_EN) await loadJs("js/posts-en.js?v=1795275125").catch(() => { });   // bản dịch bài viết (tuỳ chọn)
-    if (!window.POSTS) await loadJs("js/posts.js?v=1795275125");
-    if (!window.HOME) await loadJs("js/home.js?v=1795275125");
+    if (!window.POSTS_EN) await loadJs("js/posts-en.js?v=1795275127").catch(() => { });   // bản dịch bài viết (tuỳ chọn)
+    if (!window.POSTS) await loadJs("js/posts.js?v=1795275127");
+    if (!window.HOME) await loadJs("js/home.js?v=1795275127");
     setTab("home"); HOME.render(postId);
   }
   document.querySelector(".brand").addEventListener("click", () => openHome());
