@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const isEN = () => (document.documentElement.lang || 'vi') === 'en';
+  const isEN = () => (document.documentElement.lang || 'vi') !== 'vi';
   const L = (vi, en) => (isEN() ? en : vi);
 
   function getContext() {

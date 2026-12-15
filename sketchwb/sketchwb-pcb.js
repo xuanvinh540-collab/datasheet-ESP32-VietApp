@@ -45,7 +45,7 @@
     // 1. Left Column Tabs: Linh kien | Sketch Props
     const tabs = document.createElement('div');
     tabs.className = 'swb-left-tabs';
-    tabs.innerHTML = `<button type="button" class="swb-left-tab active" data-lt="parts">Linh kiện</button><button type="button" class="swb-left-tab" data-lt="sketch">${document.documentElement.lang === "en" ? "Sketch props" : "Thuộc tính Sketch"}</button>`;
+    tabs.innerHTML = `<button type="button" class="swb-left-tab active" data-lt="parts">Linh kiện</button><button type="button" class="swb-left-tab" data-lt="sketch">Thuộc tính Sketch</button>`;
     listEl.prepend(tabs);
 
     const propsPane = document.createElement('div');

@@ -21,7 +21,7 @@
     poll();
   }
   // song ngữ: theo <html lang> (Pindexio đổi bằng nút cờ); L("tiếng Việt", "English")
-  const EN = () => document.documentElement.lang === "en", L = (vi, en) => EN() ? en : vi;
+  const EN = () => document.documentElement.lang !== "vi", L = (vi, en) => EN() ? en : vi;
   const SITE = !!window.MODULES;   // đang nhúng trong Pindexio: tên + icon linh kiện lấy từ thư viện module của site
   const NS = "http://www.w3.org/2000/svg";
   const el = (t, a = {}, p, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; if (p) p.appendChild(e); return e; };

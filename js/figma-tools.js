@@ -9,7 +9,7 @@
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const root = document.documentElement;
   const on = () => root.dataset.skin === "figma";
-  const en = () => root.lang === "en";
+  const en = () => root.lang !== "vi";
   const T = (vi, e) => (en() ? e : vi);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -65,8 +65,7 @@
       { g: T("Xem", "View"), t: T("Ẩn / hiện panel", "Show / hide panels"), k: "⇧ \\", run: () => root.toggleAttribute("data-fx-nopanels") },
       { g: T("Xem", "View"), t: T("Giao diện sáng", "Light theme"), run: () => click("#tLight") },
       { g: T("Xem", "View"), t: T("Giao diện tối", "Dark theme"), run: () => click("#tDark") },
-      { g: T("Xem", "View"), t: "Tiếng Việt", run: () => click('#langSw [data-l="vi"]') },
-      { g: T("Xem", "View"), t: "English", run: () => click('#langSw [data-l="en"]') },
+      ...[["en", "English"], ["vi", "Tiếng Việt"], ["es", "Español"], ["ja", "日本語"], ["zh", "中文"]].map(([l, n]) => ({ g: T("Xem", "View"), t: n, run: () => window.setLang && setLang(l) })),
       { g: T("Trợ giúp", "Help"), t: T("Tất cả phím tắt", "All shortcuts"), k: "Ctrl /", run: keys });
     for (const b of window.BOARDS || []) L.push({ g: "Board", t: b.name, sub: b.chip || b.family || "", run: () => { window.APP && APP.selectBoard(b.id); } });
     for (const k of Object.keys(M)) { const d = M[k]; if (!d || !d.name) continue; const s = srcOf(k); L.push({ g: T("Thêm linh kiện", "Add part"), t: d.name, sub: (d.iface || "") + " · " + T(...SRC[s]), src: s, run: () => addPart(k) }); }

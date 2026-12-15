@@ -9,7 +9,7 @@
   };
   function run() {
     const bar = document.querySelector(".pl-bar"); if (!bar) return;
-    const en = document.documentElement.lang === "en";
+    const en = document.documentElement.lang !== "vi";
     for (const id in M) {
       const b = bar.querySelector("#" + id); if (!b) continue;
       let s = b.querySelector(":scope > span.sl"); const t = M[id][en ? 1 : 0];

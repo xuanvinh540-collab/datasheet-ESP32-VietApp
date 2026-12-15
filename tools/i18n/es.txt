@@ -1,0 +1,1191 @@
+(Nota: el orificio está cerca de otro pin/pista – revisa el DRC)
+(clic para cambiar)
+(editado)
+(sin red)
+(ninguno aún)
+(sin definir – carpeta Descargas)
+(sin definir)
+(solo este pin)
+(paralela, equidistante con la vecina)
+(reducido para encajar)
+(se descartó la pieza separada más pequeña)
+(sin título)
+(usado con 2 filas)
+. Pulsa Autoroute (A).
+Archivo .json de este circuito: vuelve a abrirlo con el botón "Abrir .json"
+0 = Cualquiera. Desliza 10–60 mm para preferir puentes más cortos.
+1 pin
+Conector de 2 pines · 1.27
+Conector de 2 pines · 2.54
+45° estilo KiCad
+Estilo 45°
+Imagen de 600 DPI, imprimir al 100%
+90° redondeado
+<br><i>Arrastra para mover el orificio</i>
+<i>sin usar</i>
+<li>Elige un lápiz: <b>Línea</b> (L) dibuja pistas, <b>Lápiz de puente</b> (J) marca 2 puntos, <b>Recortar</b> (T) marca 2 puntos en una pista para cortar el tramo intermedio y redibujarlo, <b>Seleccionar</b> (Esc) mueve piezas.</li><li>Arrastra el <b>cuerpo de una pista</b> para moverla en paralelo, arrastra un <b>cuadrado</b> para mover una esquina.</li><li>Selecciona un tramo: <b>H</b> horizontal · <b>V</b> vertical · <b>A</b> 45°. <b>Doble clic</b> en una pista añade un vértice; en un cuadrado lo borra.</li><li>Arrastra una <b>pieza</b> para moverla, <b>R</b> la gira.</li><li><b>Puente</b> (J): clic en el inicio y luego en el final (pin, orificio, pista o punto libre). Mientras dibujas, pulsa <b>J</b> para dejar un orificio en el lápiz y saltar con un puente. Las líneas <b>blancas</b> son puentes / contornos de piezas.</li><li>Las pistas dibujadas / editadas a mano quedan <b>bloqueadas</b> 🔒: Autoroute las conserva.</li><li><b>F</b> Empalme / <b>C</b> Chaflán: une 2 pistas en una esquina (viva / biselada). <b>M</b> Regla mide distancias. <b>Comprobar</b> compara el circuito con la pestaña Wiring.</li><li><b>Puentes</b>: clic en un pin → ve a un punto libre → <b>J</b> → clic en el 2.º orificio → sigue dibujando hasta el pin destino. Suelda hilo desnudo (patas de resistencia sobrantes, 0.5 mm) entre los orificios por el lado de componentes, pegado a la placa.</li><li><b>Editar</b> (T F C E): Recortar marca 2 puntos para cortar entre ellos · Empalme / Chaflán sueldan 2 pistas (viva / bisel 45°) · Extender lleva el extremo de una pista a la pista o pin más cercano de la misma red. Pulsa el botón otra vez para desactivarlo.</li><li>Mantén pulsado <b>Línea</b>: ancho y ángulo. Mantén <b>Autoroute</b>: separación de pistas. Mantén <b>Relleno</b>: holgura del relleno. Botón <b>Ancho</b>: actívalo y haz clic en las pistas para cambiarlas.</li><li>Los pines <b>auto-cableados</b> (naranja) se deducen de los nombres (50 %+): compáralos con la hoja de datos y luego ✓ confirma o ✕ desconecta. Las piezas Fritzing sin verificar deben medirse de nuevo con la Regla.</li><li><b>Capas</b> (botón junto a Archivo, como en AutoCAD): basePCB · copper · jumper · paint_1, paint_2… Cada capa tiene nombre, color, mostrar / ocultar, bloqueo y ● fijar como actual (lo dibujado va allí). Añade capas de pintura y cámbialas entre cara superior / inferior. Las capas ocultas o bloqueadas no se pueden editar.</li><li><b>Lápiz</b> (P): la primera fila es ⬚ seleccionar · ✥ mover · ⟳ girar · ✎ editar (texto, tamaño, trazo, relleno, capa) · 🗑 borrar dibujos; R gira 90°. Mano alzada, texto, formas e iconos en la capa actual (<b>pintura</b> serigrafía o <b>cobre</b> grabado, lejos de otros pines / pistas). Texto A–Z, 0–9. Arrastra para dibujar una forma; ✥ selecciona y mueve; Supr borra.</li><li><b>Selección múltiple</b>: Mayús o Ctrl + clic para añadir / quitar, arrastra sobre el fondo para un cuadro de selección; Supr borra todo, el botón Ancho cambia las pistas seleccionadas, Mayús+L bloquea. Mantén <b>Espacio</b> + arrastra (o botón central) para desplazar.</li><li><b>Sierra</b> (W): corta / amplía / perfora la placa con líneas rectas (ajuste 15°), disponible cuando el 60 % de las conexiones están ruteadas; el relleno se actualiza solo.</li><li>Menú <b>Archivo</b>: Guardar (Ctrl+S) · Guardar como (Ctrl+Mayús+S) · Abrir (Ctrl+O) · Abrir reciente (5 proyectos).</li><li><b>/</b> invierte la postura de 45° · <b>Esc</b> cancela · <b>Ctrl+Z</b> deshace.</li>
+El extremo de una pista no tiene esquina que biselar – selecciona un punto de quiebre (cuadrado).
+A4 escala 1:1, combina las capas seleccionadas en un .pdf
+Divisor de tensión para ADC
+Acción
+Añadir
+Añadir y colocar piezas
+Añadir pieza
+Añadir piezas
+Añade piezas primero y luego compacta.
+Añadir a la placa
+Añadir a mis piezas
+Añadir vértice aquí
+Ajusta las opciones de arriba y pulsa “Aplicar” para volver a rutear de una vez.
+Avanzado
+Enlaces de afiliado
+Enlaces de afiliado – Pindexio puede recibir una comisión, el precio no cambia
+Tras rutear: reducir la placa a piezas + pistas
+Alinear horizontal (X)
+Alinear vertical (Y)
+Todo
+Todos los pines auto-cableados confirmados. Asegúrate de haberlos comparado con la hoja de datos.
+Todas las redes conectadas, sin pines abiertos.
+Todos los atajos
+Permitir puentes que se cruzan (amarillo)
+Rellenar también zonas no conectadas a GND
+Ámbar
+Analógico
+Ancla (A)
+Ángulo
+Cualquiera
+Aplicaciones
+Aplicar
+Arquitectura
+También se rellenan zonas no conectadas a GND: cobre flotante, sin red.
+Organizar
+Organizar piezas
+Organizar: coloca las piezas automáticamente (clic otra vez para otra disposición: compacta / ancha / alta)
+Flecha
+Recursos
+Audio y zumbadores
+Auto (AutoRoute)
+Intercambio auto de pines (GPIO más cercano del mismo lado)
+Recorte auto DESACTIVADO: marca 2 puntos en una pista para cortar entre ellos.
+Recorte auto ACTIVADO: 1 clic corta el tramo entre los 2 vértices / intersecciones más cercanos.
+Recorte auto: 1 clic corta el tramo de pista entre los 2 vértices / quiebres / intersecciones más cercanos
+Auto: mover / añadir / quitar piezas vuelve a rutear las redes afectadas
+Re-ruteo auto desactivado: pulsa Autoroute (A) cuando lo necesites.
+Ajuste auto a las piezas
+Ajuste auto a las piezas: redimensiona el contorno de la PCB a las piezas actuales
+Ajuste auto a las piezas
+Intercambia pines GPIO libres por los pines del MCU más cercanos del mismo lado antes de rutear
+AutoRoute: clic para rutear al instante y abrir opciones (90° / 45° / Más corto, separación, ancho). A = rutear ahora.
+Revisa a ojo las pistas y puentes ruteados automáticamente.
+Guardado automático
+Disponible
+Atrás · cara de cobre
+Atrás: cara de cobre vista desde abajo (espejada).
+Fondo
+Equilibrado
+Desnudo
+El puente desnudo cruzaría un pin de otra red – elige otro punto.
+Básico
+Lo básico
+Antes de fabricar la PCB: imprime el archivo 1:1 en papel, coloca encima los módulos / la placa reales para comprobar los orificios y revisa cada conexión.
+Punto de quiebre añadido – arrastra el cuadrado para doblar la pista.
+Punto de quiebre eliminado – la pista va recta entre sus vecinos. Ctrl+Z para deshacer.
+Puntos de quiebre
+Tamaño del bisel (mm)
+Esquemático de bloques y netlist: revisa conexiones de pines, redes abiertas y resáltalas en la PCB
+Azul
+Azul continuo: solo lo que queda dentro
+Placa
+Placa (Sierra)
+Diagrama de bloques de la placa: periféricos y los buses/pines hacia el chip
+Borde de la placa
+Placa ampliada a lo largo del corte.
+Pin de la placa
+Tamaño de la placa
+Placas
+Placas y piezas
+Cuerpo
+Arranque / Strapping
+Los dos extremos del corte están en el mismo punto.
+Ambos puntos están en la misma pista – Empalme une dos pistas distintas.
+Selección por cuadro: Cruce (tocando)
+Selección por cuadro: Ventana (dentro del todo)
+Selección por cuadro
+Protoboard de 830 puntos
+Ver plantillas…
+El navegador no permite elegir carpetas (requiere Chrome/Edge). Puedes escribir o pegar la ruta de la carpeta.
+Examinar…
+Informe de error (UI / PCB / Wiring)
+Pasos de montaje
+Montar con módulos
+Capacidad del bus C (pF)
+Botón
+Botones y potenciómetros
+Comprar
+Comprar aquí
+Comprar en
+Comprar piezas para este circuito
+CPU y memoria
+R calculada =
+R1 calculada =
+Calculadoras
+Se puede enlazar
+Cancelar
+No se puede clonar la placa MCU anfitriona.
+No se pueden unir estos dos puntos.
+No se puede guardar (datos de bloque no válidos).
+No se puede guardar esta pieza.
+No se puede guardar: el almacenamiento del navegador está lleno. Quita algunas de Mis piezas o usa Descargar .pdi.
+No se puede desenlazar un pin de la placa anfitriona.
+Lienzo
+Lienzo primero
+Solo lienzo
+Condensador
+Condensador · 5.08
+PCB portadora
+Portadora · PCB de módulo
+Condensador cerámico · 2.54
+Tamaño del chaflán:
+Cambiar color
+Cambia las conexiones de pines en el panel derecho.
+Cambia el pin de dirección (ADDR/AD0) o usa un segundo bus I2C.
+Cambiar estilo de cable
+Comprobar
+Comprobar con la PCB
+Comprobar solo funciona dentro de Pindexio (necesita la pestaña Wiring).
+Revisar pines y añadir…
+Comprobar: compara la PCB con la pestaña Wiring y las hojas de datos, señala diferencias y dudas (solo informa, no corrige)
+Verificado
+Verificado.
+Especificaciones del chip
+Variantes del chip
+Elegir carpeta…
+Elegir carpeta de guardado
+Círculo
+Círculo (arrastrar)
+Circuito ·
+GPIO limpio — ECHO de 5 V necesita divisor de 1k+2k
+GPIO limpio — el LED debe pasar por una R de 220 Ω
+Borrar
+Borrar todo
+¿Borrar todos los cables?
+Borrar texto y dibujos de cobre
+Vaciar lista de recientes
+Holgura
+Clic / mantener: restricción de ángulo
+Marca 2 puntos en una pista → se elimina el tramo intermedio; clic en un puente para borrarlo (T)
+Clic en X → puntos A, B… (se añaden orificios) → pin destino Y; clic derecho para parar. Luego convierte a cobre o repásalo con el Lápiz (J)
+Haz clic en un 2.º punto distinto del primero.
+Haz clic en una pista de cobre (o en un puente para quitarlo).
+Haz clic en un 2.º tramo de pista distinto.
+Haz clic en una línea para ir allí. Corrígelo en la PCB (pines, pistas) o en la pestaña Wiring y vuelve a Comprobar.
+Haz clic en una pieza para ampliarla, revisar sus pines y añadirla a tus piezas.
+Clic en una pista: añade un punto de quiebre · clic en un punto de quiebre: lo quita (tecla X) · Esc para salir
+Clic en cada esquina; clic en el primer punto, Intro o clic derecho para cerrar · Esc cancela
+Clic cerca del extremo de una pista → se extiende recta hasta la pista / pin más cercano de la misma red (E)
+Haz clic cerca del extremo de una pista para extenderla.
+Haz clic sobre la propia pista seleccionada.
+Clic en pin 1 → pin 2 para enlazar (verde: ok, naranja: pregunta, rojo: bloqueado); clic en una línea de conexión para desenlazar el pin más cercano; Esc para salir
+Clic en punto 1 → punto 2 para medir; se ajusta a centros de orificios / pines y ejes de pistas (M)
+Haz clic en el 2.º extremo libre de pista (no sobre un pin) – o clic derecho / Esc para salir.
+Haz clic en el 2.º tramo de pista para soldar (o clic derecho para salir).
+Clic en el centro y arrastra para dibujar un círculo · Esc cancela
+Clic en el siguiente punto (añade un orificio) o en el vértice / pin destino · clic derecho o Esc para parar
+Clic para cambiar de placa
+Clic para poner una esquina · clic en un pin / pista para conectar · clic derecho / Intro termina aquí · Mayús = cualquier ángulo · / invierte 45° · Retroceso quita una esquina · Esc cancela
+Clic para colocar la pieza clonada (Mayús fija horizontal/vertical, R gira 90°, Esc cancela)
+Clic para colocar el componente (R gira 90°, colócalo sobre una pista para intercalarlo, Esc cancela)
+Clic para renombrar
+Haz clic donde se juntan 2 pistas, o primero en la 1.ª pista.
+Cerrar
+Cerrar (Esc)
+Cerrar menú, diálogo, biblioteca
+Código
+Contraer / expandir
+Práctica habitual
+Piezas complementarias
+Piezas complementarias para placas propias
+Cara de componentes
+Componentes
+Confirmar
+Confirmar todo
+Conflicto
+Conectar IA (MCP)
+Conectar IA…
+Conecta el pin de alimentación solo a la tensión adecuada
+Conectado – la IA puede usar esta pestaña
+Conectado. Clic derecho en un puente → Hacer H/V/45° o Convertir a cobre.
+Conectando…
+Conector
+Conectores e inalámbrico
+Conecta
+Línea auxiliar
+Contacto (Email / Telegram, opcional)
+Contexto:
+Control
+Convertir todos los puentes de esta red
+Convertir a cobre
+Convertir en puente aislado
+Pista convertida en puente aislado (amarillo) con pads de soldadura propios.
+Copiado
+Código #define copiado
+Cobre
+Copiar
+Copiar #define
+Copiar BOM
+Copiar enlace
+Copiar enlace: quien lo abra verá exactamente este circuito
+Base + comunidad
+Radio de esquina
+No se pudo añadir esta pieza.
+No se encontró una intersección válida entre estos dos tramos.
+No se pudo cargar Pinworld.
+No se pudo cargar la biblioteca de geometría (polyclip). Revisa la red y reintenta.
+No se pudo cargar la lista de piezas. Prueba a recargar la página.
+No se pudo cargar la lista de plantillas.
+No se pudo cargar la plantilla.
+No se pudo contactar con el servidor de comentarios.
+No se pudo leer pindexio-library.json.
+No se pudo leer el archivo.
+No se pudo guardar (almacenamiento del navegador lleno o bloqueado).
+No se pudo saber si esta pieza es de orificio pasante o SMD.
+No se pudo escribir en la carpeta.
+Crear PCB
+Crear forma y tamaño de la PCB (Rectángulo / Círculo / Polígono)
+Corriente (mA)
+Consumo de corriente
+Capa actual
+Corriente por pin
+Curvo
+Personalizado
+Color personalizado
+Corta / amplía / perfora la placa con líneas rectas: marca puntos, con el primero y el último en el borde (o un lazo cerrado dentro para perforar). Ajuste 15°, Mayús = libre. Doble clic / Intro / clic derecho para cortar. Disponible cuando el 60 % de las conexiones están ruteadas (W)
+Hacer un orificio en la placa.
+Cortar la parte más pequeña de la placa.
+Punto de corte demasiado cerca de un pin u otra pista – elige un sitio más despejado.
+Cortar con puente
+Cian
+DRC limpio: sin errores ni avisos.
+Oscuro
+Modo oscuro
+Tema oscuro
+Datos
+Panel de datos
+Hoja de datos
+Pin con aviso en la hoja de datos — evitar
+Dbl
+Reducir
+Biblioteca Pinworld por defecto (pindexio-library.json)
+Por defecto: carpeta Descargas (escribe la ruta o pulsa Examinar…)
+Eliminar
+Eliminar todo
+¿Eliminar el bloque?
+Eliminar línea auxiliar
+Eliminar puente
+Eliminar capa
+Eliminar la capa y sus dibujos
+¿Eliminar la capa?
+Eliminar objeto de pintura
+Eliminar pieza
+Eliminar pin
+Eliminar selección
+¿Eliminar este bloque? Las placas que lo usen (si hay) perderán su forma y pines. Descarga antes una copia .pdi.
+Eliminar este tramo
+Eliminar vértice
+Supr: borra todo · botón Ancho: cambia el ancho de las pistas · Mayús+L: bloquear / desbloquear · Mayús / Ctrl + clic: añadir / quitar · clic en vacío: deseleccionar
+Describe el problema o la sugerencia...
+Diseño
+Diseña circuitos con microcontroladores, de los pines a la placa.
+Detalles y DRC
+Diámetro Ø
+Periféricos digitales
+Cota
+Herramienta de cota
+Cota: línea de cota: marca 2 puntos y fija la distancia para empujar la pieza y sus pistas (D)
+Diodo DO-35 · 7.62
+Directo
+Ruta de cobre directa: clic en cualquier sitio → clic en las esquinas → clic en un pin / pista para conectar, clic derecho / Intro para parar (L)
+Línea directa
+Dirección
+Pantalla
+Pantallas
+Distancia
+Distancia (mm)
+Documentación
+No volver a mostrar
+Hecho
+Descargar
+Descarga la placa como archivo .pdi (copia, compartir, añadir a templates/)
+Descargar a la carpeta Descargas del navegador
+Descargado
+Arrastrar lienzo
+Arrastra piezas, selecciona pistas, arrastra el fondo para desplazar (Esc)
+Arrastra para dibujar un rectángulo · Esc cancela
+Arrastra para mover
+Arrastra para mover la ventana (doble clic: pantalla completa)
+Arrastra para desplazar · pellizca / rueda para zoom · doble toque para acercar
+Arrastra para reordenar este grupo · doble clic: orden por defecto
+Arrastra para redimensionar
+Arrastrar: flotar / anclar a un borde
+Dibujando puente desnudo
+Dibujando puente aislado (amarillo)
+Dibujando pistas
+Dibuja sin parar, Esc para salir. El dibujo nuevo tiene un marco: arrastra el borde = mover · las esquinas escalan · el tirador redondo gira (15°, Mayús = libre). R gira 90°, Supr borra.
+Taladro Ø (<span class="uu">mm</span>)
+Orificio taladrado
+Corriente de salida
+Coloca piezas en la placa: Auto Wire elige pines seguros, míralo en un protoboard y obtén código de ejemplo.
+Dirección I2C duplicada
+Cables Dupont
+ESP32 (atenuación 11–12 dB) lee bien hasta ~2.5–3.1 V · Pico 3.3 V · Uno 5 V.
+Cada dispositivo ~10 pF, cableado ~50–100 pF/m.
+Editar
+Editar en Wiring
+Editar pines
+Editar pines / tamaño
+Editar líneas de conexión
+Edita la selección: texto, tamaño, trazo, relleno, capa
+Editando pistas
+English
+Escribe un nombre.
+Introduce un valor
+Error
+Errores
+Espressif recomienda R 10 kΩ + C 1 µF en el pin EN.
+Incluso el bisel más pequeño rompe la holgura (demasiado cerca de una vecina) – no se aplica.
+Todo está ya ruteado.
+Función experimental
+Exportar
+Exportar y ayuda
+Exportar / compartir
+Exportar Gerber, imágenes…
+Exportar PNG…
+Exportar esquemático
+Exporta cobre, serigrafía, cara de componentes (SVG / PNG 1:1) o Gerber para fabricantes
+Exportar…
+Bibliotecas externas
+Bibliotecas externas – Pinworld (piezas de la comunidad)
+Biblioteca externa – Pinworld
+Petición de función / placa
+Comentarios
+Percloruro férrico para PCB
+Archivo
+Archivo y teclas comunes
+Nombre del archivo
+Archivo demasiado grande (más de 5 MB), no es un .pdi de Pindexio.
+Rellena las zonas libres con cobre GND (holgura en el panel derecho, radios térmicos)
+Relleno
+Buscar pin: 8, ADC, SDA, TX…
+Ajustar
+Ajustar al circuito
+Ajustar vista
+Grabación de firmware
+Voltear
+Voltear pieza / placa
+Objeto de pintura volteado (para transferencia térmica).
+Fuente
+Las huellas de algunos módulos (WS2812, VL53L0X, INMP441…) son estimadas.
+Para fabricantes de PCB / fresado CNC · un .zip
+Formato
+Libre
+Ángulo libre
+Orificio libre
+Mano alzada
+Mano alzada, texto, formas e iconos sobre cobre o pintura blanca · elige capa y forma en el panel izquierdo (P)
+Biblioteca de piezas Fritzing (vista previa)
+Fuente Fritzing
+Tienda Fritzing
+Fritzing, sin verificar: compara con la hoja de datos.
+Frente
+Vista frontal / trasera
+Vista frontal / trasera (V)
+Frente · cara de componentes
+Etiqueta Frente/Atrás siempre visible – clic para ocultarla sola
+La etiqueta Frente/Atrás se oculta sola (pasa el ratón para verla) – clic para mostrarla siempre
+Frente: cara de componentes.
+Pantalla completa
+Funciones
+Relleno GND
+Relleno GND añadido en las zonas libres. Vuelve a rutear para quitar pistas GND sobrantes.
+El relleno GND no se incluye en el Gerber.
+Relleno GND eliminado.
+GPIO
+GPIO en uso
+Los pines GPIO ya están casi en su mejor posición.
+Separación entre pistas al rutear automáticamente (no el relleno). Desliza a la derecha: pistas más separadas. Solo se aplica si no queda nada sin rutear.
+Separación entre pistas al rutear automáticamente. Desliza a la derecha: pistas más separadas.
+General
+Gerber, imágenes, arte…
+Verde discontinuo: lo que toca = seleccionado
+Rejilla
+Rejilla y ajuste:
+Ajuste a la rejilla al colocar / arrastrar (compartido con el botón Ajuste principal)
+Deducido
+Guía
+Difícil de montar, puede tocar pines: vuelve a ejecutar Autoroute o mueve la pieza.
+Conector
+Corazón
+Alto
+Alto H (mm)
+Ayuda
+Ayuda y documentación
+Las capas ocultas / bloqueadas no se pueden editar. La exportación incluye todas las capas.
+Ocultar / mostrar paneles
+Resaltando red:
+Mantener: opciones de relleno
+Mantener: ancho y ángulo
+Orificio
+Orificio Ø (mm)
+Inicio
+Horiz
+Cómo funciona
+Cómo se usa
+Cómo se usa…
+Cómo usa tu circuito los pines de la placa: conflictos, pines de strapping, buses. Leído del circuito Wiring guardado.
+Entendido
+Pull-up I2C
+Datos I2S
+Circuitos integrados
+CI y pasivos
+IO MUX (FSPI) o matriz GPIO
+Importar desde Wiring
+En uso
+Incluir
+Aumentar
+Inductor
+Entrada
+Aislado (amarillo) — clic para desnudo
+Los pines de interfaz cambiaron. Las placas que usan este bloque avisarán para revisar el cableado. ¿Guardar igualmente?
+Interno
+Pull interno
+Datos no válidos.
+Problemas
+2 puntos unidos (Empalme): cada extremo se deslizó recto en su propia dirección.
+Puente
+Ángulo del puente
+Restricción de ángulo del puente
+El puente conecta dos pads fijos de componentes y no puede cambiar de longitud.
+Orificio de puente colocado (cerca de otro pin/pista – revisa el DRC si hace falta).
+Lápiz de puente
+Puente colocado – sigue dibujando cobre desde el 2.º orificio.
+Puente eliminado.
+Puente dividido / sustituido por cobre.
+Cable puente
+Puente:
+Puente: marca 2 puntos en la pista seleccionada para cortar · Esc cancela
+Puente: clic en el inicio (vértice / extremo de pista, pin, orificio o punto libre) · Esc cancela
+Puente: clic donde va el 2.º orificio (se ajusta suavemente a vértices / extremos / pines) · Esc cancela
+Puentes
+Conservar piezas: mantiene las piezas y reasigna los pines a la placa nueva; se quitan las pistas hacia la placa para volver a rutear. Placa nueva: empezar vacío. Ctrl+Z para deshacer.
+Mantiene estilo y piezas, cambia el orden de los cables para generar otra disposición (Ctrl+Z para volver)
+Atajos de teclado
+Tipo
+Conoce la placa
+LED 3/5 mm · 2.54
+Resistencia para LED
+Capas
+Capas y lápiz
+Capas: mostrar / ocultar, bloquear, color, capa actual
+Disposición
+Disposición:
+Déjalo en blanco para ser anónimo
+Largo W (<span class="uu">mm</span>)
+Longitud
+Longitud W (mm)
+Nivel
+Bibliotecas
+Biblioteca escrita en la carpeta.
+Modo claro
+Tema claro
+Rayo
+Lima
+Línea (arrastrar)
+Ángulo de línea
+Línea dibuja pistas
+Ancho de línea
+Enlace
+Enlazar / desenlazar pines
+Enlace copiado
+¿Enlazar los pines?
+Los enlaces llevan directamente a los documentos originales de los fabricantes. Los datos de la app son un resumen; revisa la última revisión antes de diseñar hardware real.
+Cargar biblioteca desde carpeta
+Cargando la lista de piezas…
+Cargando…
+Bloquear
+Bloquear / desbloquear
+Pistas seleccionadas bloqueadas.
+Bloqueada: Autoroute conserva esta pista.
+Lógica
+Nivel lógico
+Consulta cada pin y sus avisos, y luego revisa cómo los usa tu circuito en Plan de pines.
+Corte del paso bajo f = 1/(2πRC) =
+URL de MCP – pégala en Claude / Antigravity / Cursor
+Magenta
+Menú principal
+Hacer 45°
+Haz una placa
+Hacer horizontal
+Hacer vertical
+Manual
+Manual / editado
+Documentos del fabricante
+Marcar como verificado
+Longitud máx. del puente
+Mensaje
+Minimizar
+Espejo
+Modo
+PCB de módulo
+Módulos
+Luna
+Más herramientas
+Motores
+Motores y relés
+Mover (arrastrar)
+Moverse por los menús
+Mueve uno a un GPIO libre en Wiring.
+Mover pines, tamaño de pad, taladro, cuerpo
+Pasar esta capa de pintura a la otra cara
+Mueve piezas y vuelve a rutear (Ctrl+Z para deshacer)
+Moviendo el pin
+Varios objetos seleccionados
+Bloque de mi placa: una placa aparte, conectada por sus pines de interfaz.
+Mis piezas
+Pin NC / de control / restringido
+NUEVA FORMA DE PCB
+Nombre
+Se necesitan al menos 2 puntos para cortar.
+Necesita una placa anfitriona (ESP32, Pico…) en la PCB.
+Necesita ≥ 2 pines y un cuerpo válido.
+Red
+Netlist
+Redes
+Nueva PCB
+Nueva PCB creada.
+Código nuevo
+Nombre de la nueva pieza:
+Aún no hay contorno de placa. Crea primero una placa.
+Aún no hay componentes en la PCB
+Sin conflictos ni pines de riesgo.
+Aún no hay conexiones.
+Sin errores → Exportar
+Sin errores → exportar / PCB
+Aún no hay enlace
+Aún no hay ningún módulo cableado a un pin IO.
+Aún no hay redes definidas.
+Aún no hay redes.
+Aún no hay piezas. Añade algunas en Wiring y vuelve.
+Aún no hay piezas. Ve a la tienda Fritzing, elige una pieza de orificio pasante y pulsa Revisar pines y añadir.
+Aún no hay piezas. Elige una en Recursos.
+Aún no hay proyectos. Abre Wiring o PCB y añade una pieza; se guarda solo y aparece aquí.
+No hay pistas en la selección.
+Aún no hay pistas en la placa.
+No hay pistas ni puentes que borrar.
+Sin avisos.
+Sin avisos. Todos los pines cableados a la tensión correcta.
+Ninguna aún – abre la biblioteca Pinworld
+No enlazado:
+Nota
+Nota: el orificio del puente está cerca de otro pin/pista – revisa el DRC si hay que ajustarlo.
+Nota: el orificio inicial está cerca de otro pin/pista – se colocó igualmente, revisa el DRC si hay que ajustarlo.
+Notas
+No se encontró nada.
+No hay nada de la misma red delante de este extremo.
+Nada que rehacer.
+Nada que deshacer.
+Numeración
+OK
+ACTIVADO: selecciona cualquier objeto que toque (verde discontinuo). DESACTIVADO: solo objetos totalmente dentro del cuadro (azul continuo).
+Desactivado
+Desactivado: el tamaño de la placa queda fijo.
+Esquemático oficial
+En iPhone: toca Compartir → Añadir a pantalla de inicio para pantalla completa.
+Activado: mover / añadir / quitar piezas vuelve a rutear las redes afectadas.
+Activado: la placa se ajusta a las piezas al añadir / quitar / mover.
+Abrir
+Abrir .json…
+Abrir PCB
+Abrir Sierra (editar forma de la PCB)
+Abre Wiring y pulsa Auto Wire.
+Abre Wiring para guardar / abrir un proyecto
+Abrir una plantilla
+Extremos abiertos
+Abrir diagrama de pines
+Abrir reciente
+Abrir…
+Optimizar pines
+O escribe directamente a:
+Otro
+Salida
+Sobrescribir
+PCB
+Contorno de la PCB
+La PCB ya es un rectángulo por defecto.
+La PCB coincide con la pestaña Wiring.
+La PCB no está lista.
+Forma de la PCB restablecida al rectángulo por defecto.
+Falló la exportación PNG, prueba SVG.
+Imagen PNG
+Imagen PNG: diagrama de cableado, esquemático y código con las opciones de abajo
+Compactar
+Diámetro del pad (mm)
+Forma del pad
+Tamaño del pad Ø (mm)
+Separación de pads
+Pad Ø (<span class="uu">mm</span>)
+Pads
+Arte en pintura
+Capa de pintura
+Desplazar
+Ruteo de pistas paramétrico con restricciones de Sketch (cotas, ángulos, ajuste)
+Pieza
+Los gráficos y datos de las piezas pertenecen al
+La pieza ya está en el lienzo.
+Pin de la pieza
+Pieza guardada.
+Origen de la pieza
+Piezas
+Piezas y selección
+Solo lápiz
+Herramienta lápiz
+Dibujo solo con lápiz ACTIVADO (los dedos desplazan/hacen zoom)
+Periféricos
+Elige primero una placa en Diagrama de pines.
+Elige al menos una capa
+Elige al menos una pieza con pines de interfaz (normalmente el conector J1).
+Elige módulos: la app asigna pines seguros (✓). Cambia un pin desde la lista, o pulsa ☝ y toca un pin de la placa (anillo verde = seguro, naranja = precaución).
+Pin
+Pin / Pad: define pines, paso, diámetro del pad, redondo/cuadrado, giro, SMD y clic para colocar
+Corrección de pin / hoja de datos
+Componentes de pines: par de pads de 2 pines (SMD / pasante) en tamaños estándar o propios. Suéltalo sobre una pista para intercalarlo
+Número de pines
+Funciones de pines, avisos y enlaces a hojas de datos
+El pin tiene aviso en la hoja de datos
+Tira de pines
+Info de pines y hojas de datos de la placa
+Pares de pines
+Plan de pines
+Plan de pines ·
+No se encontraron las posiciones de los pines en el SVG de la PCB.
+Filas de pines
+Estado de pines
+Tabla de pines
+Comentarios de Pindexio
+Diagrama de pines
+Pines
+Pines / conector
+Pines cambiados
+Pines cambiados:
+Pines de
+Pinworld · piezas de la comunidad. Añade piezas a “Mis piezas” para usarlas en Wiring, Breadboard y PCB.
+Paso
+Paso (<span class="uu">mm</span>)
+Paso (mm)
+Confirma, por favor
+Escribe un mensaje.
+Punto 1 seleccionado – clic en un 2.º extremo libre: cada extremo se desliza recto hasta encontrarse (clic derecho / Esc para salir)
+El punto 2 está en otra pista – punto 1 reiniciado en esta pista.
+Polígono
+Relleno
+El relleno borra los dibujos de cobre.
+El relleno no borra los dibujos de cobre.
+Alimentación
+Alimentación y límites
+Entrada de alimentación
+Pin de alimentación a un pin de señal
+Pin de alimentación — no conectes señal
+Placa anterior sustituida (Ctrl+Z para deshacer) ·
+Redes privadas (por R, C…)
+Proyecto
+Archivo de proyecto (.pdi)…
+Enlace del proyecto
+Nombre del proyecto
+Props
+Acciones rápidas
+Acciones rápidas…
+R gira · suéltalo sobre una pista para intercalarlo
+Circuito RC (retardo de reset / filtro)
+Color aleatorio
+Líneas de conexión
+Reorganiza el ESP32-S3 y los módulos de forma compacta; placa dimensionada según el número de piezas
+Re-ruteando…
+Leyendo la pieza…
+Placas reales: opacidad de la foto
+Reasigna pines GPIO de la placa para cables más cortos, sin cruces y con menos puentes (Ctrl+Z para deshacer)
+Lista de recientes vaciada.
+Proyectos recientes
+Rectángulo
+Rectángulo (arrastrar, Mayús = cuadrado)
+Pad rectangular
+Rojo
+Rehacer
+Rehacer (toque con 3 dedos)
+Restante
+Quitar
+¿Quitar todas las pistas y puentes de la placa?
+Quitar y continuar
+Quitar de Mis piezas
+¿Quitar pistas?
+Se quitaron todas las pistas y puentes (Ctrl+Z para deshacer).
+Quitado de Mis piezas.
+Renombrar pin (Intro para guardar)
+Renombrar pines
+Reservado
+Restablecer
+Restablecer PCB (borrar cortes y orificios)
+¿Restablecer la placa?
+Volver a la carpeta Descargas por defecto
+Restablecer: borra todo excepto la placa
+Resistencia
+Resistencia 1/4W · 10.16
+Pin de resistencia
+Resolución
+Restaurar la placa de antes de los cambios de la IA
+Placa restaurada a antes de los cambios de la IA (Ctrl+Z para deshacer)
+Ángulos rectos, pocos quiebres
+Girar
+Girar (arrastra alrededor del centro, pasos de 15°; Mayús = libre)
+Girar 180°
+Girar 90° (tecla R)
+Girar la pieza seleccionada
+Rotación
+Redondo
+Pad redondo con orificio central (forma vectorial, Ø2 mm por defecto como un pin de componente; arrastra / deslizador para cambiar el tamaño)
+Rutear todo
+Herramienta de ruta
+Ruteo
+Estilo de ruteo
+Separación de filas (pulgadas)
+Filas
+Regla
+Unidad de la regla:
+Tarjeta SD
+SMD
+SMD (sin orificio)
+Pieza SMD: PCB Maker solo admite pines de orificio pasante, así que no se puede añadir.
+GPIO libre y seguro
+Misma pieza
+Guardar
+Guardar .json
+Guardar / abrir proyecto (.pdi)
+Guardar de nuevo (ya existe)
+Guardar como…
+Guardar archivo
+Carpeta de guardado (Exportar, Guardar proyecto)
+Guardar selección
+Guardar selección como…
+Guarda toda la placa como un bloque en Mis piezas: colócalo en PCB Maker y reábrelo en PCB de módulo para editarlo
+Guardar en
+Guardar en Mis piezas
+Guardar en:
+Guardado
+Guardado como:
+Se guarda automáticamente en este navegador tras cada cambio
+Guardado. Abre PCB Maker, sección Mis piezas, para colocarlo. La pieza queda sin verificar: compárala con la hoja de datos y vuelve a medirla con la Regla.
+Guardado:
+Guardando…
+Sierra
+Esquemático
+Esquemático y netlist
+Buscar
+Buscar acciones, placas, piezas…
+Buscar piezas
+Buscar piezas para añadir…
+Buscar piezas…
+Buscar piezas… (p. ej. servo, DHT22, LM34)
+Buscar plantillas…
+Tramos
+Seleccionar
+Selecciona un dibujo
+Selecciona antes una pieza de la placa.
+Selecciona una pieza para quitar los cables que llegan a ella.
+Selecciona una pieza para girarla.
+Selecciona una pista para bloquear / desbloquear.
+Selecciona una pista y pulsa J (o clic derecho en la pista).
+Seleccionar todas las rutas
+Selecciona todas las pistas de cobre de la placa para cambiar su ancho de una vez
+Seleccionar red
+Selecciona una o más pistas (Mayús / Ctrl + clic, o arrastra un cuadro) para cambiar el ancho.
+Seleccionar toda la pista conectada
+Herramienta de selección
+Selecciona pistas (Mayús / Ctrl + clic, arrastra un cuadro para varias) y mueve el deslizador · clic en vacío para cerrar
+Selecciona pistas y arrastra para cambiar su ancho. Sin selección: fija el ancho de las pistas nuevas.
+Seleccionar pista completa
+Pieza seleccionada
+Pista seleccionada
+Enviar
+Envía comentarios o informa de un problema
+Enviando...
+Sensores
+Fijar como actual (lo dibujado va aquí)
+Fijar distancia
+Ajustes
+Ajustes…
+Forma
+Compartir
+Compartir el pin seleccionado
+Compartir esta placa
+Bus I2C compartido: necesita pull-ups de 4.7 kΩ en SDA/SCL (muchos módulos ya los llevan).
+Shields / complementos
+Atajos
+Más corto
+Mostrar / ocultar
+Mostrar / ocultar paneles
+Mostrar / ocultar líneas de conexión
+Mostrar todas las piezas
+Mostrar más
+Mostrando todas las herramientas – clic para las básicas
+Mostrando herramientas básicas – clic para todas
+Caras
+Señal
+Marcas de serigrafía
+Redes de un solo pin (¿abiertas/errata?)
+Placa de cobre de una cara
+Trazo simple · cursiva
+Trazo simple · recta
+Tamaño
+Apariencia
+Con funda
+Sonrisa
+SoC + Flash + PSRAM (Octal) + antena en PCB
+Estaño 60/40
+Algunos parámetros aún no se han verificado en una placa real:
+Separación
+Velocidad
+Dividir
+Repartir
+Separa las líneas de conexión cuando se solapan pines alineados
+Cuadrado
+Pad cuadrado
+Pad cuadrado con orificio central (forma vectorial, 2 mm por defecto como un pin de componente; arrastra / deslizador para cambiar el tamaño)
+Estándar
+SMD estándar
+Valores estándar
+Estrella
+Empezar a cablear
+Estado
+Estado
+Recto
+Enderezar
+Pin de strapping — puede afectar al arranque
+Strapping ⚠
+Trazo
+Lápiz óptico detectado — modo solo lápiz ACTIVADO (los dedos desplazan/hacen zoom)
+BOM sugerida para este circuito
+Sugerido:
+Sol
+Alimentación (V)
+Intercambiar (A ↔ B)
+Intercambiar ancla fija y destino
+Intercambiar lados de la lista de piezas / propiedades
+Cambiar a
+Cambiar al tema oscuro
+Cambiar a puente aislado (amarillo)
+Cambiar al tema claro
+Toma los módulos y pines cableados en la pestaña ⚡ Wiring
+Toca un pin para ver sus funciones, avisos y piezas sugeridas.
+Destino (B)
+Plantilla descargada. Añade el archivo a templates/ y una entrada en templates/index.json.
+Plantillas
+Texto
+Texto (escribe y luego haz clic en la placa)
+¡Gracias! Comentario guardado.
+No se puede leer el archivo .fzp.
+El archivo .pdi no tiene número de versión.
+No se puede leer el SVG de la PCB.
+El SVG de la PCB no tiene tamaño.
+La PCB usa una única placa ESP32-S3.
+El tramo contiguo es demasiado corto para biselar.
+El bloque necesita al menos 2 pines de interfaz.
+No se encontró el origen del bloque.
+La placa necesita al menos 2 piezas.
+El contorno de la placa del archivo no es válido.
+El corte no da una forma de placa válida.
+El corte debe empezar y terminar en el borde de la placa (o ser un lazo cerrado dentro de ella).
+El corte va por dentro y por fuera de la placa: dibújalos por separado.
+No se puede leer el archivo (no es un .pdi válido).
+El archivo contiene un dibujo no válido.
+El archivo contiene un puente no válido.
+El archivo contiene una pista no válida.
+El archivo está dañado o no tiene datos de placa.
+El archivo se descarga en tu carpeta Descargas con la extensión .pdi.
+El puente pasaría sobre un pin de otra red – elige otro punto.
+La lista de capas del archivo no es válida.
+El punto de encuentro está detrás del extremo anclado – la pista tendría que dar la vuelta.
+El punto de encuentro queda muy fuera de la placa.
+Las piezas incluidas en el archivo no son válidas.
+El relleno se actualiza solo.
+La sierra está disponible cuando al menos el 60 % de las conexiones están ruteadas.
+Los dos puntos de corte deben estar a al menos 5.08 mm (2 pasos de rejilla).
+Los dos puntos coinciden – elige el punto 2 más lejos.
+Las dos pistas son paralelas – nunca se encuentran.
+Toda la placa se convierte en un bloque. Elige solo el conector con el que se enchufa a otro circuito: sus pines serán los pines del bloque.
+Esta placa usa lógica de 3.3 V: nunca conectes señales de 5 V directamente a un GPIO.
+Esta esquina ya es de 135° (biselada) – nada que hacer.
+Este archivo se guardó con un Pindexio más nuevo. Recarga la página para actualizar y vuelve a abrirlo.
+No es un archivo de proyecto de Pindexio (.pdi).
+Esta pieza no encaja en la placa actual.
+Esta pieza se usa en la placa: elimínala antes de la placa.
+Este punto es recto – no hay esquina que biselar.
+Esta hoja
+Tres pasos principales
+Orificio pasante (funciona en PCB Maker)
+Alternar Ajustar todo / 1:1 con desplazamiento
+Alternar pantalla completa
+Alternar rejilla y ajuste 1.27 mm / 2.54 mm
+Alternar puente aislado con funda (amarillo)
+Alternar unidad de la regla mm / pulgada
+Alternar ajuste a vértices y guías inteligentes (S / F4)
+Demasiado cerca de un punto de quiebre existente – haz clic en el propio punto para quitarlo.
+Herramienta
+Herramientas
+Herramientas primero
+Barra superior
+Longitud total
+Táctil
+Dibujo táctil y con lápiz ACTIVADO
+Selección táctil / por cruce
+Pista
+Pista cortada y unida con un puente (línea blanca). El hueco queda libre para otras pistas.
+Tramo de pista cortado automáticamente y sustituido por un puente.
+Separación de pistas
+Pista demasiado corta (< 3 mm) para convertirla en puente.
+Ancho de pista
+Ancho de pista: clic para activar, elige un ancho y haz clic en las pistas para cambiarlas; clic otra vez para desactivar
+Transparente
+Triángulo (arrastrar)
+Recortar
+Recortar (T) · Empalme (F) · Chaflán (C) · Extender (E): clic para abrir, clic otra vez para cerrar
+Recortar · Empalme · Chaflán · Extender
+Recortar: clic en el punto 2 de la misma pista – se elimina el tramo intermedio (Esc cancela)
+Probar otra ruta (Re-rutear)
+Probar a reorganizar
+Probando disposiciones…
+Desactivar
+Activar
+Convierte el circuito en una PCB, AutoRoute, ejecuta el DRC y exporta Gerber para encargarla.
+Dos pines de la placa anfitriona: no se pueden enlazar
+Tipo
+Vf típica: rojo 1.8–2.2 V · verde 2.0–3.2 V · azul/blanco 2.8–3.3 V.
+UART/I2C
+UART0 — compartido con flash/Serial
+Pin USB D-/D+ — desactiva el USB
+Sin verificar: compara los pines con la hoja de datos y vuelve a medir con la Regla en PCB Maker.
+Piezas sin conectar
+Deshacer
+Deshacer (toque con 2 dedos)
+Deshacer / rehacer
+Desenlazando el pin
+Desbloquear
+Desbloqueada.
+Quitar marca de verificado
+PCB portadora sin título
+Módulo sin título
+Desconectar
+Desconectar pieza
+¿Desconectar la pieza?
+Desconectar: con pieza seleccionada → quita sus cables; sin selección → borra todas las pistas y puentes (Ctrl+Z para deshacer)
+Sin conectar
+Hasta 60 piezas en Mis piezas.
+Hasta 60 piezas. Quita algunas en Mis piezas.
+Usar
+Uso interno
+Solo pines en uso
+Normalmente 1 o 2; escribe otro número (hasta 10) si hace falta
+Valor
+Vectorial, imprimir al 100%
+Vert
+Ajuste a vértices y guías inteligentes DESACTIVADO (F4).
+Ajuste a vértices y guías inteligentes ACTIVADO (F4).
+Vértice añadido – arrastra el cuadrado para moverlo.
+Por matriz GPIO
+Ver
+Ver en la PCB
+Vout con Vin máx. =
+Aviso
+Avisos
+Suelda 2 pistas con bisel de 45° (recorta lo que sobra o extiende extremos sueltos y achaflana la esquina) · Clic en la intersección o cable 1 → cable 2 · O clic en un punto de quiebre para biselarlo · Clic derecho sale (C)
+Suelda 2 pistas sin bisel (recorta lo que sobra o extiende extremos sueltos hasta una esquina viva) · Clic en la intersección o cable 1 → cable 2 · Clic derecho sale (F)
+Soldar con bisel de 45° (Chaflán)
+Soldar en esquina viva (Empalme)
+Pistas soldadas con bisel de 45° (Chaflán) y exceso recortado.
+Pistas soldadas en esquina viva (Empalme) y exceso recortado.
+Rueda
+Donde siga atascado: permite que los puentes se crucen. Los puentes que se cruzan se vuelven amarillos: usa cable con funda.
+Blanco
+Wi-Fi y BLE
+Ancho H (<span class="uu">mm</span>)
+Ancho
+Ancho H (mm)
+Ancho W (mm)
+Cable 1 seleccionado – clic en el cable 2 para soldar (clic derecho / Esc para salir)
+Extremo del cable demasiado cerca de un pin u otra pista – no se puede poner un orificio aquí.
+Cablear todos los pines
+Cabléalo
+Cable necesario ≈
+Cable a través de la resistencia R (divisor / límite de corriente)
+Conectado a
+Inalámbrico
+Wiring
+Ejemplo de cableado
+Espacio de trabajo
+Escribir biblioteca en la carpeta
+Marcaste esta pieza como verificada.
+Zoom
+Zoom +
+Acercar
+Alejar
+Zoom −
+todo ruteado
+guía de montaje
+auto
+errores bloqueantes
+placa + piezas
+inferior
+errores de holgura
+cerrar
+compacta
+conflictos
+cobre + pads + relleno
+actual
+hecho
+dibuja una pista
+dibujos
+en
+en-GB
+en/
+grabado
+GPIO libres
+mano alzada · texto · formas · iconos
+h
+horiz · vert · 45°
+es un pin de strapping, conectado a
+puente
+orificio de puente
+orificio de puente demasiado cerca de un pin
+el puente pasa sobre un pin
+puente demasiado corto (< 2.54 mm)
+puentes
+los puentes se cruzan o se tocan
+ahora mismo
+con licencia
+enlazar 2 puntos
+placa principal
+medir
+min
+mover
+mover piezas
+redes ruteadas
+sin pin aún
+sin avisos
+ninguno
+aún no a
+activado
+pintura / serigrafía
+pintura, cara inferior
+pintura, cara de componentes
+pines de piezas sin conectar:
+parcialmente bloqueada
+piezas
+elige en Recursos o arrastra al lienzo
+pin fuera del borde de la placa
+pin/orificio demasiado cerca del orificio de montaje de la esquina
+pines
+pines abiertos – prueba Auto Wire
+pines demasiado juntos
+se enchufa en
+se enchufa en la PCB
+se enchufa en la PCB · 3.3 V
+pulsa Autoroute (A)
+imprimir en la cara de componentes
+listo
+listo para imprimir
+solo reorganizar
+girar + reorganizar
+solo girar
+ejecutar
+guardado antes
+tramo
+corto
+fuente
+pines de strapping en uso
+intercambiado
+alta
+orificio pasante
+transferencia de tóner sobre el cobre
+demasiado cerca
+demasiado cerca del borde de la placa
+demasiado cerca del orificio de montaje de la esquina
+demasiado cerca del pin
+toca el orificio de montaje de la esquina
+toca el pin
+pistas
+escribe un nombre para filtrar
+tipos
+sin verificar
+sin rutear
+redes sin rutear
+cables sin rutear
+sin usar
+variantes
+variantes – elige una:
+vía J1
+vs
+avisos
+al reutilizarlos, cita a Fritzing y comparte tu trabajo con la misma licencia. Algunas piezas aportadas por la comunidad pueden tener sus propias condiciones, revisa el repositorio original. Las imágenes se cargan directamente desde jsDelivr al verlas; Pindexio no guarda copia. Las piezas que añades se guardan solo en este navegador.
+ancha
+cableado vía J1
+cables
+· Ctrl+Z para deshacer
+· soldado sobre los pines
+· la pestaña Wiring conserva la placa anterior · Ctrl+Z para deshacer
+· activa el relleno GND para verlo
+· actualiza el firmware · Ctrl+Z para deshacer
+· conecta la placa a la PCB por el conector J1 (cables Dupont)
+— sin conectar —
+— alimentación / señal mezcladas
+ℹ Pin de alimentación / control
+→ elegir E24
+→ elegir
+⇄ Intercambiar ancla
+⇄ Ancla pasada al otro extremo
+⇋ Voltear (espejo)
+▲ Ventajas
+▼ Inconvenientes
+⚠ El cobre dibujado a mano toca un pin: deja un hueco o habrá cortocircuito.
+⚠ El cobre dibujado a mano toca una pista: deja un hueco o habrá cortocircuito.
+⚠ Usar con cuidado
+⚠ las señales largas y rápidas pueden captar ruido
+⛔ No usar como GPIO
+✅ Libre para usar
+✎ Editar pines / tamaño
+✎ Fijar distancia
+✏ Renombrar pines
+✓ La PCB coincide con la pestaña Wiring.
+⟳ Girar 90°
+⤢ Alinear directo
+⤴ Compartir esta placa
+⤼ Puente
+⬆ Abrir .json
+⬇ Archivo .json
+⬇ Descargar
+⬇ Imagen PNG
+⬌ Alinear horizontal (X)
+⬍ Alinear vertical (Y)
+⬛ Desactivar relleno GND
+⬛ Relleno GND
+〰 Línea (pista de cobre)
+💾 Guardar selección
+💾 Guardar selección como…
+📁 Examinar…
+📋 Clonar pieza
+📌 Tira de pines
+📐 Línea de cota
+🔍 Buscar y añadir pieza…
+🔒 bloqueada (a mano / editada)
+🔗 Copiar enlace
+🔗 Enlace
+🗑 Eliminar
+🗑 Línea auxiliar eliminada
+🪚 Sierra (cortar placa)
+＋ Nueva red

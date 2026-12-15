@@ -2,7 +2,7 @@
    Bài viết nằm trong js/posts.js, sửa bằng trang admin. */
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const en = () => document.documentElement.lang === "en";
+  const en = () => document.documentElement.lang !== "vi";
   let tab = "news";
 
   // Markdown rút gọn, luôn thoát HTML trước nên nội dung bài không chèn được mã lạ

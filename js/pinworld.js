@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   const ROOT = document.getElementById("pinworld"); if (!ROOT || window.PINWORLD) return;
-  const EN = () => document.documentElement.lang === "en", L = (vi, en) => EN() ? en : vi;
+  const EN = () => document.documentElement.lang !== "vi", L = (vi, en) => EN() ? en : vi;
   const KEY = "pindexio-myparts", PAGE = 96, LIC = "CC BY-SA 3.0";
   const css = `
   #pinworld { color: var(--fg); display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; align-items: start; }

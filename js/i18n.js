@@ -3,6 +3,7 @@
    từng chân/board vẫn giữ tiếng Việt. Thêm câu mới: thêm cặp "tiếng Việt": "English" vào EN. */
 (function () {
   const EN = {
+    "Bấm để đổi tên dự án": "Click to rename", "Không gian làm việc": "Workspace", "Thuộc tính Sketch": "Properties",
     "Thông tin chân & datasheet board": "Pin info & board datasheets", "⤴ Chia sẻ board này": "⤴ Share this board", "Ghép module": "Build with modules", "Tín hiệu ra": "Output", "Tín hiệu vào": "Input", "I2S data": "I2S data", "Module": "Modules", "Copy #define": "Copy #define",
     "⬇ Ảnh PNG": "⬇ PNG image", "⬇ File .json": "⬇ .json file", "🔗 Link": "🔗 Link", "⬆ Mở .json": "⬆ Open .json",
     "Chọn module: app tự gán chân an toàn (✓). Đổi chân bằng danh sách, hoặc bấm ☝ rồi chạm chân trên board (vòng xanh = an toàn, cam = có lưu ý).": "Pick modules: the app assigns safe pins (✓). Change a pin from the list, or press ☝ then tap a board pin (green ring = safe, orange = caution).",
@@ -80,9 +81,17 @@
     [/^(.+): Mặt trước$/, "$1: Front side"],
     [/^(\d+°) · Mặt sau$/, "$1 · Back"]
   ];
-  let lang = "vi";
-  try { lang = localStorage.getItem("lang") || "vi"; } catch (e) { }
-  if (window.PAGE_LANG) lang = window.PAGE_LANG; // trang /en/… luôn mở tiếng Anh, trang thường luôn tiếng Việt
+  /* v9: 5 ngôn ngữ. vi ↔ en như cũ (từ điển EN, khoá là câu tiếng Việt). es / ja / zh: dịch tiếp từ câu tiếng Anh
+     (từ điển window.I18N_X[l], khoá là câu tiếng Anh) → mọi chỗ code đang ra tiếng Anh (L(vi,en), T(vi,en)…) đều dịch được.
+     Câu chưa có trong từ điển giữ tiếng Anh. Mặc định: tiếng Anh; người đã chọn ngôn ngữ giữ lựa chọn.
+     Máy tìm kiếm (bot) luôn thấy đúng ngôn ngữ của trang (trang gốc tiếng Việt, /en/ tiếng Anh) để không lệch SEO. */
+  const LANGS = ["vi", "en", "es", "ja", "zh"];
+  const BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|lighthouse/i.test(navigator.userAgent || "");
+  let saved = null; try { saved = localStorage.getItem("lang"); } catch (e) { }
+  if (!LANGS.includes(saved)) saved = null;
+  let lang = BOT ? (window.PAGE_LANG || "vi")
+    : window.PAGE_LANG === "en" ? (saved && saved !== "vi" ? saved : "en")   // trang /en/…: tiếng Anh, hoặc es/ja/zh nếu đã chọn
+    : (saved || "en");
   const orig = new WeakMap();
   const D = k => EN[k] != null ? EN[k] : (window.EN_DATA || {})[k];
   // thay tên module / cụm cố định nằm giữa câu ghép (vd "LED 7 đoạn · G (drag to wire)")
@@ -122,24 +131,54 @@
     const sb = sub(k); if (sb !== k) return s.replace(k, sb);
     return null;
   };
-  window.trEN = x => (lang === "en" ? (tr(x) ?? x) : x);   // cho confirm()/alert() trong code khác
+  // lớp thứ 2: tiếng Anh → es / ja / zh
+  const XD = () => (window.I18N_X || {})[lang] || null;
+  const xr = s => {
+    const d = XD(); if (!d || s == null) return null; const k = s.trim(); if (!k) return null;
+    if (d[k] != null) return s.replace(k, d[k]);
+    const ic = k.match(/^([^\p{L}\p{N}<(]+)(.+)$/u); if (ic && d[ic[2]] != null) return s.replace(k, ic[1] + d[ic[2]]);   // ký hiệu đầu câu (⚠ ✓ 🔗 …)
+    const co = k.match(/^(.+?)([:：]\s*)$/); if (co && d[co[1]] != null) return s.replace(k, d[co[1]] + co[2]);
+    if (k.includes(" · ")) { const ps = k.split(" · "), out = ps.map(x => d[x] ?? x); if (out.some((x, i) => x !== ps[i])) return s.replace(k, out.join(" · ")); }
+    return null;
+  };
+  const tx = o => { if (lang === "vi") return o; const e = tr(o) ?? o; return lang === "en" ? e : (xr(e) ?? e); };
+  window.trEN = x => (lang === "vi" ? x : tx(x));   // cho confirm()/alert() trong code khác
+  const ATS = ["placeholder", "aria-label", "title"], lastSet = new WeakMap();
+  function fixAttrs(n) {
+    for (const at of ATS) if (n.hasAttribute && n.hasAttribute(at)) {
+      const key = "data-o-" + at, cur = n.getAttribute(at), ls = lastSet.get(n) || {};
+      // code khác vừa đặt lại thuộc tính (khác giá trị mình đã dịch) → lấy làm câu gốc mới
+      if (!n.hasAttribute(key) || (ls[at] !== undefined && cur !== ls[at])) n.setAttribute(key, cur);
+      const v = tx(n.getAttribute(key)); ls[at] = v; lastSet.set(n, ls); if (cur !== v) n.setAttribute(at, v);
+    }
+  }
   function fixNode(n) {
     if (n.nodeType === 3) {
       if (!orig.has(n)) orig.set(n, n.nodeValue);
-      const o = orig.get(n), en = lang === "en" ? tr(o) : null;
-      const want = en || o; if (n.nodeValue !== want) n.nodeValue = want;
+      const o = orig.get(n), want = tx(o); if (n.nodeValue !== want) n.nodeValue = want;
     } else if (n.nodeType === 1) {
-      for (const at of ["placeholder", "aria-label", "title"]) if (n.hasAttribute && n.hasAttribute(at)) {
-        const key = "data-o-" + at; if (!n.hasAttribute(key)) n.setAttribute(key, n.getAttribute(at));
-        const o = n.getAttribute(key), en = lang === "en" ? tr(o) : null; n.setAttribute(at, en || o);
-      }
+      if (n.getAttribute && n.getAttribute("translate") === "no") return;
+      fixAttrs(n);
       if (n.nodeName === "SCRIPT" || n.nodeName === "STYLE") return;
       n.childNodes.forEach(fixNode);
     }
   }
   const run = () => fixNode(document.body);
-  new MutationObserver(ms => { if (lang === "en") ms.forEach(m => m.addedNodes.forEach(fixNode)); }).observe(document.documentElement, { childList: true, subtree: true });
-  window.setLang = l => {
+  new MutationObserver(ms => {
+    if (lang === "vi") return;
+    ms.forEach(m => m.type === "attributes" ? (m.target.getAttribute("translate") !== "no" && fixAttrs(m.target)) : m.addedNodes.forEach(fixNode));
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ATS });
+  // từ điển es/ja/zh tải khi cần (cùng phiên bản cache với i18n.js)
+  const me = document.currentScript, ver = me && (me.src.match(/[?&]v=([^&]+)/) || [])[1];
+  const loadX = l => new Promise(res => {
+    if (l === "vi" || l === "en" || (window.I18N_X || {})[l]) return res();
+    const sc = document.createElement("script"); sc.src = (me ? new URL("i18n-" + l + ".js", me.src).href : "js/i18n-" + l + ".js") + (ver ? "?v=" + ver : "");
+    sc.onload = sc.onerror = () => res(); document.head.appendChild(sc);
+  });
+  window.LANGS = LANGS; window.getLang = () => lang;
+  window.setLang = async l => {
+    if (!LANGS.includes(l)) l = "en";
+    await loadX(l);
     lang = l; document.documentElement.lang = l;
     try { localStorage.setItem("lang", l); } catch (e) { }
     document.querySelectorAll("#langSw button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));

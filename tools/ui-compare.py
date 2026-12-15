@@ -43,6 +43,8 @@ def scan(url):
     with sync_playwright() as p:
         b = p.chromium.launch(channel="msedge")
         pg = b.new_page(viewport={"width": 1440, "height": 900})
+        # v9 mặc định tiếng Anh: ép tiếng Việt để so khớp nhãn với bản gốc
+        pg.add_init_script("try{localStorage.setItem('lang','vi')}catch(e){}")
         pg.goto(url, wait_until="networkidle"); pg.wait_for_timeout(1500)
         r = pg.evaluate(SCAN); b.close(); return r
 

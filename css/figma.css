@@ -524,7 +524,7 @@
 :root[data-skin="figma"] #fxProj .fx-pname:hover { box-shadow: inset 0 0 0 1px var(--line); }
 :root[data-skin="figma"] #fxProj .fx-pname[contenteditable="true"] { box-shadow: inset 0 0 0 2px #0d99ff; text-overflow: clip; }
 :root[data-skin="figma"] #fxProj .fx-psave { font: 11px var(--sans); color: var(--muted); white-space: nowrap; }
-:root[data-skin="figma"][data-fx-ws="pcb"] #fxProj .fx-pname, :root[data-skin="figma"][data-fx-ws="studio"] #fxProj .fx-pname { color: #fff; }
+:root[data-skin="figma"][data-theme="dark"][data-fx-ws="pcb"] #fxProj .fx-pname, :root[data-skin="figma"][data-theme="dark"][data-fx-ws="studio"] #fxProj .fx-pname { color: #fff; }
 @media (max-width: 1250px) { :root[data-skin="figma"] #fxProj .fx-psave { display: none; } :root[data-skin="figma"] #fxProj { max-width: 170px; } }
 @media (max-width: 760px) { :root[data-skin="figma"] #fxProj:not([hidden]) { display: none; } }
 /* Trang chủ: Dự án gần đây */
@@ -653,7 +653,8 @@
 }
 :root[data-skin="figma"] .home-more { color: #0a66b8; }
 :root[data-skin="figma"] #bbopv { color: #0a66b8; }
-:root[data-skin="figma"] .pl-side .nets button.ok { color: #4ade80; }
+:root[data-skin="figma"] .pl-side .nets button.ok { color: #15803d; }
+:root[data-skin="figma"][data-theme="dark"] .pl-side .nets button.ok { color: #4ade80; }
 :root[data-skin="figma"] .pcblab[data-studio] button.on { color: #fff !important; }
 
 /* ---------- v9 vòng 5: đáy PCB gọn, không chồng lấn ---------- */
@@ -713,3 +714,6 @@
 :root[data-skin="figma"]:not([data-theme="dark"]) .pcblab :is(.pl-bar, .pl-vbar) .tb:not(.on):not([aria-pressed="true"]):hover { background: var(--surface2) !important; }
 :root[data-skin="figma"] #fxRightBar button.fx-icon { width: 30px; padding: 0; justify-content: center; background: none; color: var(--fg); }
 :root[data-skin="figma"] #fxRightBar button.fx-icon:hover { background: var(--surface2); }
+
+/* v9 vòng 6: chữ build trên nền canvas sáng */
+:root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #plBuild { color: #555; }

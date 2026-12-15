@@ -10,7 +10,7 @@
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const root = document.documentElement;
   const on = () => root.dataset.skin === "figma";
-  const en = () => root.lang === "en";
+  const en = () => root.lang !== "vi";
   const T = (vi, e) => (en() ? e : vi);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const clickEl = s => { const e = typeof s === "string" ? $(s) : s; if (e) { e.click(); return true; } return false; };
@@ -38,6 +38,11 @@
     globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 1.6 9.4 0 11M8 2.5c-1.6 1.6-1.6 9.4 0 11"/>',
   };
   const ico = (k, s) => `<svg class="fx-i" viewBox="0 0 16 16" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+
+  /* ---------- ngôn ngữ: 5 lựa chọn (tên mỗi ngôn ngữ viết bằng chính ngôn ngữ đó, không dịch) ---------- */
+  const LANG_N = { en: "English", vi: "Tiếng Việt", es: "Español", ja: "日本語", zh: "中文" };
+  const curLang = () => (window.getLang ? getLang() : root.lang) || "en";
+  const langItems = () => Object.keys(LANG_N).map(l => ({ t: LANG_N[l], checked: curLang() === l, run: () => window.setLang && setLang(l) }));
 
   /* ---------- ② không gian làm việc theo mục đích ---------- */
   const ITEMS = [
@@ -67,7 +72,7 @@
     setTimeout(sync, 1600);
   }
 
-  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn;
+  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn, langBtn;
   function buildBar() {
     const bar = $(".appbar"); if (!bar) return;
     nav = document.createElement("nav"); nav.id = "fxNav"; nav.setAttribute("aria-label", "Không gian làm việc");
@@ -93,7 +98,10 @@
     shareBtn.onclick = e => { e.stopPropagation(); openMenu(shareBtn, shareMenu(), true); };
     themeBtn = document.createElement("button"); themeBtn.type = "button"; themeBtn.id = "fxTheme"; themeBtn.className = "fx-ghost fx-icon";
     themeBtn.onclick = () => clickEl(root.dataset.theme === "dark" ? "#tLight" : "#tDark");
-    right.append(themeBtn, libBtn, shareBtn);
+    langBtn = document.createElement("button"); langBtn.type = "button"; langBtn.id = "fxLang"; langBtn.className = "fx-ghost";
+    langBtn.setAttribute("aria-haspopup", "menu"); langBtn.setAttribute("translate", "no");
+    langBtn.onclick = e => { e.stopPropagation(); openMenu(langBtn, langItems(), true); };
+    right.append(langBtn, themeBtn, libBtn, shareBtn);
     bar.appendChild(right);
 
     // ? trợ giúp nổi góc phải dưới (như Figma)
@@ -112,6 +120,7 @@
     libBtn.innerHTML = ico("book") + `<span>${T("Thư viện", "Libraries")}</span>`;
     libBtn.title = T("Thư viện ngoài – Pinworld (kho linh kiện cộng đồng)", "External libraries – Pinworld (community parts)");
     shareBtn.textContent = T("Chia sẻ", "Share");
+    langBtn.innerHTML = ico("globe") + `<span>${curLang().toUpperCase()}</span>`; langBtn.title = "Language · Ngôn ngữ · Idioma · 言語 · 语言"; langBtn.setAttribute("aria-label", langBtn.title);
     const dk = root.dataset.theme === "dark"; themeBtn.innerHTML = ico(dk ? "sun" : "moon");
     themeBtn.title = dk ? T("Chuyển sang giao diện sáng", "Switch to light theme") : T("Chuyển sang giao diện tối", "Switch to dark theme"); themeBtn.setAttribute("aria-label", themeBtn.title);
     helpBtn.title = T("Trợ giúp & tài liệu", "Help & docs"); helpBtn.setAttribute("aria-label", helpBtn.title);
@@ -140,7 +149,7 @@
     if (!on()) { sw && sw.remove(); $(".fx-mback") && $(".fx-mback").remove(); setSheet(null); return; }
     if (!sw) {
       sw = document.createElement("div"); sw.className = "fx-msw"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "Panel");
-      const vi = root.lang !== "en";
+      const vi = root.lang === "vi";
       sw.innerHTML = `<button type="button" data-sh="lib" aria-pressed="false">${ico("lib", 16)}<span>${vi ? "Thư viện" : "Library"}</span></button>`
         + `<button type="button" data-sh="props" aria-pressed="false">${ico("props", 16)}<span>${vi ? "Thuộc tính" : "Properties"}</span></button>`;
       sw.addEventListener("click", e => { const b = e.target.closest("[data-sh]"); if (b) setSheet(root.dataset.fxSheet === b.dataset.sh ? null : b.dataset.sh); });
@@ -240,8 +249,7 @@
       { t: T("Tính toán", "Calculators"), run: () => go("calc") },
       { t: T("Tài liệu", "Docs"), run: () => go("docs") },
       { sep: true },
-      { t: "Tiếng Việt", checked: !en(), run: () => clickEl('#langSw [data-l="vi"]') },
-      { t: "English", checked: en(), run: () => clickEl('#langSw [data-l="en"]') },
+      ...langItems(),
       skinSel && { sep: true },
       skinSel && { head: T("Kiểu giao diện", "Skin") },
       ...(skinSel ? [...skinSel.options].map(o => ({ t: o.textContent, checked: o.selected, run: () => { skinSel.value = o.value; skinSel.dispatchEvent(new Event("change", { bubbles: true })); } })) : []),

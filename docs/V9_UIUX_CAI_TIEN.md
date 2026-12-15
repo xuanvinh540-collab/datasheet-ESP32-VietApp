@@ -140,3 +140,16 @@ Skin khác giữ tên cũ (Nối dây, PCB Maker, Module PCB). URL và trang boa
 
 Kiểm sau cùng (sau 2.4 + 2.5): `test-mcp.js` 19/19 · `ui-compare.py`: mất 0, ẩn 0, chuyển chỗ có chủ ý 89
 Kiểm trước đó: `test-mcp.js` 19/19 · không lỗi console mới · 1440×900 không cuộn ở 01–05b · đổi skin rồi quay lại trả đúng icon, DOM.
+
+### Vòng 5–6 (phản hồi chủ dự án: chồng lấn, dư đáy, sáng/tối, ngôn ngữ)
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Bố cục PCB | Xong `4677b2e4` | Bỏ khoảng trống 52 px ở đáy (`.pcblab` cao `100dvh - 64px`), gợi ý định tuyến và thông báo lên giữa phía trên, ngăn Data không đè panel phải |
+| Thanh công cụ PCB đứng bên phải | Xong `4677b2e4` | Nằm giữa canvas và panel phải (`fxDock5` chuyển người dùng cũ) |
+| Giao diện sáng / tối | Xong | Nút mặt trời / mặt trăng trên thanh trên; PCB theo giao diện (trước luôn tối); sửa chữ trắng trên nền trắng (tên dự án, nút Mua, nhãn build, ✓ nguồn) |
+| 5 ngôn ngữ, mặc định tiếng Anh | Xong | vi · en · es · ja · zh. Nút quả địa cầu trên thanh trên. Lớp 2 dịch en → es/ja/zh bằng từ điển `js/i18n-<l>.js` (1191 câu, tải khi chọn). Nguồn dịch: `tools/i18n/<l>.txt`, sinh bằng `node tools/i18n-extract.js` rồi `node tools/i18n-build.js`. Máy tìm kiếm vẫn thấy ngôn ngữ của trang (SEO không đổi) |
+
+Giới hạn còn lại: nội dung kỹ thuật trong `EN_DATA` (mô tả chân, cảnh báo dài) và chuỗi ghép có biến `${}` vẫn hiện tiếng Anh ở es/ja/zh; tên một số module tiếng Việt chưa có bản dịch tiếng Anh.
+
+Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, ẩn 0 · a11y 7 không gian: 0 nút thiếu tên, 0 chữ thiếu tương phản ở PCB / PCB mở rộng.

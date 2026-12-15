@@ -169,7 +169,7 @@
     if (!showAlt() || ["power", "gnd", "ctl", "nc"].includes(p.cat)) return "";
     const f = p.fn.find(x => !/^Arduino|^PIO|^Ground|^GPIO\d|^IO\d/.test(x)), a = p.fn.find(x => /^Arduino (SDA|SCL|MOSI|MISO|SCK|SS)$/.test(x));
     // dịch trước rồi mới cắt ngắn, nếu không chuỗi cắt dở sẽ không khớp từ điển EN
-    const tr = x => document.documentElement.lang === "en" ? ((window.EN_DATA || {})[x] || x) : x;
+    const tr = x => document.documentElement.lang !== "vi" ? ((window.EN_DATA || {})[x] || x) : x;
     const main = f ? tr(f).replace(/ \(.*\)$/, "").replace(" · ", "·") : "";
     return (a ? a.slice(8) + (main ? " · " + main : "") : main).slice(0, 20);
   }
@@ -328,7 +328,7 @@
     $("#viewSch").setAttribute("aria-pressed", state.view === "sch");
     $("#bTitle").textContent = state.b.name;
     renderSeoTable(); renderBuy();
-    const en = document.documentElement.lang === "en", bn = en ? (window.EN_DATA || {})[state.b.name] || state.b.name : state.b.name;
+    const en = document.documentElement.lang !== "vi", bn = en ? (window.EN_DATA || {})[state.b.name] || state.b.name : state.b.name;
     if (state.tab === "pins" || !state.tab) tabTitle("pins");
     $("#bSub").textContent = state.b.mod ? `Linh kiện · ${state.b.chip} · nguồn ${state.b.logic}` : `${state.b.vendor} · ${state.b.chip} · logic ${state.b.logic}`;
     const note = [state.b.note, state.view === "pcb" && state.b.photo ? state.b.photo.credit : ""].filter(Boolean).join(" · ");
@@ -397,7 +397,7 @@
   }
   // Chia sẻ: Web Share API trên điện thoại (Zalo, Messenger…), máy tính thì copy link
   async function share() {
-    const en = document.documentElement.lang === "en", p = state.sel, b = state.b;
+    const en = document.documentElement.lang !== "vi", p = state.sel, b = state.b;
     const title = p ? `${b.name} – ${p.name}` : (en ? `${b.name} pinout` : `Sơ đồ chân ${b.name}`);
     const text = p ? `${p.name}: ${p.fn.slice(0, 4).join(", ")}${p.warn ? " ⚠" : ""}` : (en ? "Pin functions, warnings and datasheet links" : "Chức năng từng chân, cảnh báo, link datasheet");
     const url = location.href;
@@ -417,7 +417,7 @@
   function renderSeoTable() {
     const box = document.querySelector(".seo"); if (!box) return;
     // HTML do js/seo-body.js dựng, đúng y như trang tĩnh (xem tools/build-seo.js)
-    box.innerHTML = window.seoBody(state.b, { en: document.documentElement.lang === "en", pins: state.b.mod ? null : pins });
+    box.innerHTML = window.seoBody(state.b, { en: document.documentElement.lang !== "vi", pins: state.b.mod ? null : pins });
   }
 
 
@@ -434,7 +434,7 @@
   function renderBuy() {
     const box = $("#buyBox"), row = $("#buyRow"); if (!box) return;
     const A = window.AFFILIATE || {}, ph = window.BOARD_PHOTOS || {};
-    const en = document.documentElement.lang === "en", rReal = detectRegion(), curReal = A[rReal] || Object.values(A)[0] || {}, r = region(), cur = A[r] || curReal;
+    const en = document.documentElement.lang !== "vi", rReal = detectRegion(), curReal = A[rReal] || Object.values(A)[0] || {}, r = region(), cur = A[r] || curReal;
     // nút "Mua board này" màu cyan cạnh tên board: dẫn tới link tiếp thị của đúng board đang xem
     const url0 = !state.b.mod && (curReal.links || {})[state.b.id];
     for (const btn of document.querySelectorAll(".buy-btn")) { btn.hidden = !url0; if (url0) { btn.href = url0; btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 2-1.5L22 7H6"/></svg>${en ? "Buy here" : "Mua tại đây"}`; btn.title = `${en ? "Buy" : "Mua"} ${en && window.trEN ? trEN(state.b.name) : state.b.name} ${en ? "on" : "trên"} ${curReal.shop || ""}`; } }
@@ -504,7 +504,7 @@
   let work = "pins"; try { work = localStorage.getItem("workTab") || "pins"; } catch (e) { }
   // tên tab trình duyệt: gọn, theo trang đang mở (trang board giữ tên board; PCB Maker / Module PCB không kèm board)
   function tabTitle(t) {
-    const en = document.documentElement.lang === "en", nm = state.b && state.b.name, bn = nm ? (en ? (window.EN_DATA || {})[nm] || nm : nm) : "";
+    const en = document.documentElement.lang !== "vi", nm = state.b && state.b.name, bn = nm ? (en ? (window.EN_DATA || {})[nm] || nm : nm) : "";
     const T = { pins: bn ? (en ? `${bn} Pinout` : `${bn} · Sơ đồ chân`) : "", build: (en ? "Wiring" : "Nối dây") + (bn ? " · " + bn : ""), pcblab: state.studio ? "Module PCB" : "PCB Maker", pinworld: "Pinworld", home: "" };
     // v9 skin Figma: tên tab trình duyệt trùng tên trên thanh không gian ② (bảng thuật ngữ docs/V9_UIUX_CAI_TIEN.md §7)
     if (document.documentElement.dataset.skin === "figma") {
@@ -533,7 +533,7 @@
   // 3 bước Nối dây / Breadboard / PCB Maker ở giữa header: chỉ hiện ở trang board (Sơ đồ chân, Wiring, PCB Maker)
   (() => {   // các trang board (/esp32-…/, /en/…) là bản HTML riêng: chèn thanh nếu chưa có
     if (document.getElementById("modeBar")) return; const nav = document.querySelector(".appbar .tabbar"); if (!nav) return;
-    const en = document.documentElement.lang === "en", d = document.createElement("div");
+    const en = document.documentElement.lang !== "vi", d = document.createElement("div");
     d.className = "modebar"; d.id = "modeBar"; d.hidden = true; d.setAttribute("role", "group"); d.setAttribute("aria-label", en ? "Build steps" : "Các bước làm mạch");
     d.innerHTML = `<button type="button" data-m="wire"><i>1</i>${en ? "Wiring" : "Nối dây"}</button><button type="button" data-m="bb"><i>2</i>Breadboard</button><button type="button" data-m="pcb"><i>3</i>PCB Maker</button><button type="button" data-m="studio"><i>4</i>Module PCB</button>`;
     nav.before(d);
@@ -557,7 +557,7 @@
   let pwLoad = null;
   async function openPinworld() {
     setTab("pinworld");
-    pwLoad = pwLoad || loadJs("js/pinworld.js?v=1795275155");
+    pwLoad = pwLoad || loadJs("js/pinworld.js?v=1795275159");
     await pwLoad; PINWORLD.open();
   }
   document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => {
@@ -622,9 +622,9 @@
   // Tab Build: khu vẽ node riêng; tải module + build.js khi mở lần đầu
   async function openBuild(h) {
     if (state.b.mod) selectBoard(state.lastBoard || BOARDS[0].id);   // Connect cần board thật
-    if (!window.MODULES) await loadJs("js/modules.js?v=1795275155");
+    if (!window.MODULES) await loadJs("js/modules.js?v=1795275159");
     regMine();
-    if (!window.BUILD) await loadJs("js/build.js?v=1795275155");
+    if (!window.BUILD) await loadJs("js/build.js?v=1795275159");
     setTab("build"); BUILD.open(h);
   }
   // PCB Lab: vẽ bo 1 lớp tại nhà (chỉ ESP32-S3-DevKitC-1), tải js/pcblab.js khi mở lần đầu. fromWiring: lấy mạch của tab Wiring
@@ -668,7 +668,7 @@
   }
   // hộp xác nhận tự vẽ (đẹp hơn confirm() của trình duyệt); trả về Promise<boolean>
   function confirmBox(msg, o = {}) {
-    const en = document.documentElement.lang === "en";
+    const en = document.documentElement.lang !== "vi";
     return new Promise(res => {
       const d = document.createElement("div"); d.className = "xsync cfm"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
       d.innerHTML = `<div class="xsync-box cfm-box"><button type="button" class="cfm-x" aria-label="${en ? "Close" : "Đóng"}">✕</button><div class="cfm-ic${o.danger ? " bad" : ""}" aria-hidden="true">${o.danger ? "!" : "?"}</div><h3>${esc(o.title || (en ? "Please confirm" : "Xác nhận"))}</h3><p>${esc(msg)}</p><div class="xsync-b"><button type="button" class="xs-no">${esc(o.cancel || (en ? "Cancel" : "Huỷ"))}</button><button type="button" class="xs-go${o.danger ? " danger" : ""}">${esc(o.ok || (en ? "OK" : "Đồng ý"))}</button></div></div>`;
@@ -680,7 +680,7 @@
     });
   }
   async function ensurePcb() {   // nhớ promise: mở 2 lần liền không tải / chạy pcblab.js hai lần
-    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275155"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275155"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275155"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275155"); })();
+    pcbLoad = pcbLoad || (async () => { if (!window.MODULES) await loadJs("js/modules.js?v=1795275159"); regMine(); if (!window.affUrl) await loadJs("js/aff.js?v=1795275159"); if (!window.PCBSolver) await loadJs("js/pcb-solver.js?v=1795275159"); if (!window.PCBLAB) await loadJs("js/pcblab.js?v=1795275159"); })();
     await pcbLoad;
   }
   async function openPcbLab(fromWiring) {
@@ -704,9 +704,9 @@
   if ($("#viewPcbStudio")) $("#viewPcbStudio").onclick = () => openPcbStudio();
   // Trang chủ giới thiệu + tin tức + hướng dẫn: mở khi bấm logo (chưa phải trang mặc định)
   async function openHome(postId) {
-    if (!window.POSTS_EN) await loadJs("js/posts-en.js?v=1795275155").catch(() => { });   // bản dịch bài viết (tuỳ chọn)
-    if (!window.POSTS) await loadJs("js/posts.js?v=1795275155");
-    if (!window.HOME) await loadJs("js/home.js?v=1795275155");
+    if (!window.POSTS_EN) await loadJs("js/posts-en.js?v=1795275159").catch(() => { });   // bản dịch bài viết (tuỳ chọn)
+    if (!window.POSTS) await loadJs("js/posts.js?v=1795275159");
+    if (!window.HOME) await loadJs("js/home.js?v=1795275159");
     setTab("home"); HOME.render(postId);
   }
   document.querySelector(".brand").addEventListener("click", () => openHome());
