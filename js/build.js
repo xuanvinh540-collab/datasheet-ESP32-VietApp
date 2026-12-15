@@ -1165,10 +1165,10 @@
     if (!L.length) return "";
     const items = L.map(x => {
       const main = x.id === b.id, ex = extra.includes(x.id), canBB = ["ESP32", "RP2"].includes(x.family), ok = B.bb.on ? canBB || main : supported(x);
-      const mark = main ? "★" : ex ? "✓" : B.bb.on ? "+" : "⇄", tip = main ? "Board chính" : B.bb.on ? (ex ? "Bỏ board này khỏi mạch" : "Cắm thêm board vào cùng mạch") : "Đổi board chính";
+      const mark = main ? "★" : "⇄", tip = main ? "Board chính" : "Đổi board chính";
       return `<button class="mitem bdi${main || ex ? " on" : ""}" data-bd="${x.id}"${ok ? "" : " disabled"} title="${tip}" style="--mc:#f5d63d"><span>${mark}</span>${bdIcon(x)}<span class="mn">${esc(x.name.replace(/^Raspberry Pi /, "RPi "))}</span><span class="mi">${esc(x.family === "Raspberry Pi" ? "RPi" : x.family)}</span></button>`;
     }).join("");
-    return fold("board", "🧠", "Dev board", `<div class="muted small bdhint">${B.bb.on ? "★ chính · + cắm thêm" : "⇄ đổi board chính"}</div>${items}`, q);
+    return fold("board", "🧠", "Dev board", `<div class="muted small bdhint">⇄ đổi board chính</div>${items}`, q);
   }
   // nhóm thu gọn / mở rộng bằng mũi tên; nhớ nhóm đã đóng (trên máy người dùng). Đang tìm thì luôn mở
   const CLOSED = (() => { try { return new Set(JSON.parse(localStorage.getItem("wcat-closed") || "[]")); } catch (e) { return new Set(); } })();
@@ -1190,10 +1190,14 @@
     const b = A.state.b;
     if (!B.bb.on) { if (id === b.id) return; A.selectBoard(id); window.BUILD.open(); return; }
     if (id === b.id) return A.toast("Đây là board chính.");
-    B.bb.extra = B.bb.extra || [];
-    const k = B.bb.extra.findIndex(x => x.id === id) + 1;
-    if (k) return removeExtra(k);
-    else { if (B.bb.extra.length >= 2) return A.toast("Tối đa 3 board trong một mạch."); B.bb.extra.push({ id }); B.buses.push({}); B.bb.cur = B.bb.extra.length; }
+    // tab Breadboard: bấm board = ĐỔI board chính (không cắm thêm board); giữ số tấm breadboard + linh kiện tương thích
+    const keep = B.mods.map(m => m.type), n = B.bb.n;
+    A.selectBoard(id); window.BUILD.open();
+    const nb = A.state.b;
+    B.bb = { on: true, n, board: null, extra: [], cur: 0 }; B.buses = [{}]; B.cam = null; B.selM = B.selW = B.selX = null;
+    B.mods = keep.filter(k => M[k] && modOK(M[k], nb)).map(k => ({ type: k, pins: {}, fresh: true, host: 0 }));
+    if (keep.length > B.mods.length) A.toast("Một số linh kiện không dùng được với board mới nên đã bỏ.");
+    syncBB();
     save(); refresh();
   }
   function renderCatList(b) {
