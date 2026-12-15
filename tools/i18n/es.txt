@@ -1189,3 +1189,4 @@ cables
 🗑 Línea auxiliar eliminada
 🪚 Sierra (cortar placa)
 ＋ Nueva red
+Comunidad de Discord

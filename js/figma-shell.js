@@ -35,6 +35,7 @@
     props: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/><circle cx="6" cy="4.5" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/><circle cx="7" cy="11.5" r="1.2"/>',
     sun: '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
     moon: '<path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.5 4.5 0 0 0 6.6 6.6z"/>',
+    chat: '<path d="M3 4.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7.5L4.5 13v-2.6A2 2 0 0 1 3 8.5z"/><path d="M6 6.5h.01M8 6.5h.01M10 6.5h.01"/>',
     globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 1.6 9.4 0 11M8 2.5c-1.6 1.6-1.6 9.4 0 11"/>',
   };
   const ico = (k, s) => `<svg class="fx-i" viewBox="0 0 16 16" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -72,7 +73,10 @@
     setTimeout(sync, 1600);
   }
 
-  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn, langBtn;
+  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn, langBtn, chatBtn;
+  // cộng đồng Pindexio trên Discord (link mời không hết hạn)
+  const DISCORD = "https://discord.gg/K7DjBYeUM";
+  const openDiscord = () => window.open(DISCORD, "_blank", "noopener");
   function buildBar() {
     const bar = $(".appbar"); if (!bar) return;
     nav = document.createElement("nav"); nav.id = "fxNav"; nav.setAttribute("aria-label", "Không gian làm việc");
@@ -101,7 +105,9 @@
     langBtn = document.createElement("button"); langBtn.type = "button"; langBtn.id = "fxLang"; langBtn.className = "fx-ghost";
     langBtn.setAttribute("aria-haspopup", "menu"); langBtn.setAttribute("translate", "no");
     langBtn.onclick = e => { e.stopPropagation(); openMenu(langBtn, langItems(), true); };
-    right.append(langBtn, themeBtn, libBtn, shareBtn);
+    chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.id = "fxDiscord"; chatBtn.className = "fx-ghost fx-icon";
+    chatBtn.onclick = openDiscord;
+    right.append(chatBtn, langBtn, themeBtn, libBtn, shareBtn);
     bar.appendChild(right);
 
     // ? trợ giúp nổi góc phải dưới (như Figma)
@@ -123,6 +129,7 @@
     langBtn.innerHTML = ico("globe") + `<span>${curLang().toUpperCase()}</span>`; langBtn.title = "Language · Ngôn ngữ · Idioma · 言語 · 语言"; langBtn.setAttribute("aria-label", langBtn.title);
     const dk = root.dataset.theme === "dark"; themeBtn.innerHTML = ico(dk ? "sun" : "moon");
     themeBtn.title = dk ? T("Chuyển sang giao diện sáng", "Switch to light theme") : T("Chuyển sang giao diện tối", "Switch to dark theme"); themeBtn.setAttribute("aria-label", themeBtn.title);
+    chatBtn.innerHTML = ico("chat"); chatBtn.title = T("Cộng đồng Discord", "Discord community"); chatBtn.setAttribute("aria-label", chatBtn.title);
     helpBtn.title = T("Trợ giúp & tài liệu", "Help & docs"); helpBtn.setAttribute("aria-label", helpBtn.title);
     $$(".fx-phead").forEach(h => h.remove()); panelHeads();
     if (fxRight) pinsTabs();
@@ -275,6 +282,7 @@
       { t: T("Tài liệu", "Docs"), icon: "book", run: () => go("docs") },
       { t: T("Tính toán", "Calculators"), icon: "grid", run: () => go("calc") },
       $("#fbFab") && { t: T("Góp ý", "Feedback"), icon: "link", run: () => clickEl("#fbFab") },
+      { t: T("Cộng đồng Discord", "Discord community"), icon: "chat", run: openDiscord },
       { sep: true },
       { t: T("Thanh lệnh nhanh", "Quick actions"), k: "Ctrl K", run: () => window.FXT && FXT.palette() },
       { t: T("Tất cả phím tắt", "All shortcuts"), k: "Ctrl /", run: () => window.FXT && FXT.keys() },
