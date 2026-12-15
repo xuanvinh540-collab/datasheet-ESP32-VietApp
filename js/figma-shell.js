@@ -392,7 +392,9 @@
     for (const sc of scopes) {
       const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
       let n; while ((n = w.nextNode())) {
-        if (on()) { if (EMO.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(".mod-row, .mitem, .board-card, .bc-icon, svg"))) {   // emoji làm hình linh kiện thì giữ orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(EMO, ""); } }
+        // emoji làm hình linh kiện (trong hàng linh kiện / thẻ board) thì giữ
+        const keep = n.parentElement && n.parentElement.closest(".mod-row, .mitem, .board-card, .bc-icon, svg");
+        if (on()) { if (EMO.test(n.nodeValue) && !keep) { orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(EMO, ""); } }
         else if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); }
       }
     }

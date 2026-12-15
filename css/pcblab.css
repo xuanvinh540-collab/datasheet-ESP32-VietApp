@@ -435,7 +435,9 @@
    - Thanh trên (Toolbar): kéo xuống / đẩy lên bằng tai mũi tên
    - Cột nút công cụ vẽ (pl-vbar): Xếp từ trên xuống thành 2 CỘT, KHÔNG CÓ THANH TRƯỢT
    ========================================================= */
-@media (max-width: 1600px) and (max-height: 760px) and (orientation: landscape) {
+/* v9: chỉ cho màn cảm ứng (điện thoại / máy tính bảng xoay ngang). Laptop dùng chuột có cửa sổ thấp (≤760 px)
+   trước đây cũng rơi vào đây → mất thanh trên (không còn nút chuyển Wiring / PCB) và ra bố cục nút to của điện thoại. */
+@media (max-width: 1600px) and (max-height: 760px) and (orientation: landscape) and (pointer: coarse) {
   /* Ẩn header lớn của trang web khi xoay ngang để nhường 100% chiều cao cho PCB Lab */
   body > header.appbar {
     display: none !important;
