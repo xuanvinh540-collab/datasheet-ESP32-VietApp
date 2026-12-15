@@ -150,10 +150,11 @@
   const btnText = (sel, re) => $$(sel).find(b => re.test(b.textContent || ""));
   const ACT = {
     png: () => btnText("#bside .bexp button", /PNG/i) || $("#bpng"),
+    pngOpts: () => $("#bpng"),
     json: () => btnText("#bside .bexp button", /json/i),
     link: () => btnText("#bside .bexp button", /Link/i),
     openJson: () => btnText("#bside .bexp label", /json/i),
-    pinsShare: () => $("section[data-panel='pins'] .btn-share"),
+    pinsShare: () => $("#detailBody .share"),   // board (khi chưa chọn chân) hoặc chân đang chọn
     pcbFile: () => $("#plFile"),
     pcbExport: () => $("#plExport"),
   };
@@ -196,7 +197,7 @@
   function shareMenu() {
     const ws = current(), build = ws === "wire" || ws === "bb", pcb = ws === "pcb" || ws === "studio";
     const L = [];
-    if (ws === "pins") L.push({ t: T("Chia sẻ board này", "Share this board"), icon: "link", dis: !has("pinsShare"), run: () => act("pinsShare") },
+    if (ws === "pins") L.push({ t: $("#detailBody .btn-share") ? T("Chia sẻ board này", "Share this board") : T("Chia sẻ chân đang chọn", "Share selected pin"), icon: "link", dis: !has("pinsShare"), run: () => act("pinsShare") },
       { t: T("Sao chép liên kết", "Copy link"), icon: "link", run: () => { navigator.clipboard && navigator.clipboard.writeText(location.href); window.APP && APP.toast && APP.toast(T("Đã chép liên kết", "Link copied")); } });
     if (build) L.push({ t: T("Liên kết dự án", "Project link"), icon: "link", dis: !has("link"), run: () => act("link") },
       { sep: true }, { head: T("Xuất", "Export") },
