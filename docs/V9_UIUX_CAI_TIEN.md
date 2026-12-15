@@ -162,3 +162,14 @@ Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, 
   - Thêm tab `{ k: "arch", vi: "Kiến trúc pin", en: "Pin plan" }` vào `PINS_TABS`; tab này vẽ nội dung của `archRender()` (`js/figma-tools.js`) vào panel phải thay cho `section[data-panel='arch']` toàn màn.
   - Lối tắt `FXT.openArch()` (bảng lệnh, thẻ trang chủ) chuyển sang: mở Sơ đồ chân rồi chọn tab Kiến trúc pin.
   - Sửa `MOVED` trong `tools/ui-compare.py` nếu cần. Kiểm test-mcp, ui-compare, a11y.
+
+- **Nút phóng to toàn màn hình (chế độ tập trung).** Chủ dự án muốn một nút trên thanh trên khi bấm sẽ:
+  - bật Fullscreen API của trình duyệt (`document.documentElement.requestFullscreen()`), ẩn thanh địa chỉ và tab trình duyệt;
+  - đồng thời ẩn thanh trên của app và các thanh công cụ / panel phụ, để vùng thao tác (canvas PCB, Wiring, Breadboard, sơ đồ chân) to và gọn.
+
+  Cách làm:
+  - Thoát bằng Esc, phím tắt F11 hoặc `\`, hoặc một nút nhỏ mờ ở góc. Khi thoát, các panel hiện lại đúng như trước.
+  - Lưu trạng thái panel trước khi ẩn.
+  - Trên iPhone không có Fullscreen API: chỉ ẩn phần giao diện của app (gợi ý "Thêm vào màn hình chính" đã có sẵn).
+  - Xem lại chuỗi "Toggle fullscreen" đã có ở PCB để dùng chung một cơ chế.
+  - Kiểm test-mcp, ui-compare.
