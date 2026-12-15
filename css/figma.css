@@ -554,3 +554,55 @@
 :root[data-skin="figma"] #fxStatus:not([hidden]) { display: block; margin-left: auto; font: 11px var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; min-width: 0; }
 :root[data-skin="figma"] #fxStatus b.w { color: #e8870e; font-weight: 600; } :root[data-skin="figma"] #fxStatus b.e { color: #f24822; font-weight: 600; }
 @media (max-width: 1099px) { :root[data-skin="figma"] #fxStatus:not([hidden]) { display: none; } }
+
+/* ---------- v9 sóng 4.1: không gian 02 · Kiến trúc pin ---------- */
+:root[data-skin="figma"] section.fx-arch:not([hidden]) { display: flex; flex-direction: column; gap: 12px; height: calc(100vh - 72px); overflow: hidden; }
+:root[data-skin="figma"][data-fx-ws="arch"] body { overflow: hidden; }
+:root[data-skin="figma"] .fx-arch-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+:root[data-skin="figma"] .fx-arch-head > div { flex: 1; min-width: 260px; }
+:root[data-skin="figma"] .fx-arch-head h1 { font: 600 20px var(--sans); margin: 0 0 2px; letter-spacing: -.01em; }
+:root[data-skin="figma"] .fx-arch-head p { margin: 0; color: var(--muted); font-size: 12px; }
+:root[data-skin="figma"] .fx-arch-board { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--sans); color: var(--muted); }
+:root[data-skin="figma"] .fx-arch-board select { font: 500 12px var(--sans); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+:root[data-skin="figma"] .fx-arch-go { border: 0; border-radius: 7px; background: #0d99ff; color: #fff; font: 600 12px var(--sans); padding: 7px 12px; cursor: pointer; }
+:root[data-skin="figma"] .fx-arch-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; }
+:root[data-skin="figma"] .fx-arch-main { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+:root[data-skin="figma"] .fx-arch-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+:root[data-skin="figma"] .fx-card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+:root[data-skin="figma"] .fx-card b { font: 600 22px var(--sans); letter-spacing: -.02em; }
+:root[data-skin="figma"] .fx-card span { font-size: 12px; color: var(--muted); }
+:root[data-skin="figma"] .fx-card.bad b { color: #f24822; } :root[data-skin="figma"] .fx-card.warn b { color: #e8870e; } :root[data-skin="figma"] .fx-card.ok b { color: #14ae5c; }
+:root[data-skin="figma"] .fx-arch-tbar { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+:root[data-skin="figma"] .fx-arch-tbar label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
+:root[data-skin="figma"] .fx-arch-tbl { flex: 1; min-height: 0; overflow: auto; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); }
+:root[data-skin="figma"] .fx-arch-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; }
+:root[data-skin="figma"] .fx-arch-tbl th { position: sticky; top: 0; z-index: 1; background: var(--surface); text-align: left; font-weight: 500; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+:root[data-skin="figma"] .fx-arch-tbl td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+:root[data-skin="figma"] .fx-arch-tbl td b { font: 600 12px var(--mono); }
+:root[data-skin="figma"] .fx-arch-tbl td em { font-style: normal; color: var(--muted); font-size: 10.5px; margin-left: 6px; }
+:root[data-skin="figma"] .fx-arch-tbl tr.st-free td, :root[data-skin="figma"] .fx-arch-tbl tr.st-na td { color: var(--muted); }
+:root[data-skin="figma"] .fx-arch-tbl tr.st-bad { background: rgba(242, 72, 34, .07); }
+:root[data-skin="figma"] .fx-use { display: inline-block; margin: 0 8px 2px 0; white-space: nowrap; }
+:root[data-skin="figma"] .fx-use code, :root[data-skin="figma"] .fx-bus code, :root[data-skin="figma"] .fx-iss code { font: 11px var(--mono); }
+:root[data-skin="figma"] .fx-st { display: inline-block; font: 600 10.5px var(--sans); padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+:root[data-skin="figma"] .fx-st-bad { background: #f24822; color: #fff; } :root[data-skin="figma"] .fx-st-warn { background: #ffe8c2; color: #8a4b00; }
+:root[data-skin="figma"] .fx-st-info { background: #e5f4ff; color: #0768ae; } :root[data-skin="figma"] .fx-st-ok { background: #dcf5e6; color: #0b7a3e; }
+:root[data-skin="figma"] .fx-st-free { background: transparent; color: var(--muted); border: 1px solid var(--line); } :root[data-skin="figma"] .fx-st-pwr { background: var(--surface2); color: var(--muted); }
+:root[data-skin="figma"] .fx-arch-side { overflow: auto; min-height: 0; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 14px; }
+:root[data-skin="figma"] .fx-arch-side h3 { font: 600 13px var(--sans); margin: 4px 0 8px; display: flex; gap: 6px; align-items: center; }
+:root[data-skin="figma"] .fx-arch-side h3 em { font-style: normal; font-size: 11px; color: var(--muted); }
+:root[data-skin="figma"] .fx-arch-side h3 + .fx-bus, :root[data-skin="figma"] .fx-iss + h3, :root[data-skin="figma"] .fx-arch-side .fx-empty + h3 { margin-top: 16px; }
+:root[data-skin="figma"] .fx-iss { border-left: 3px solid var(--line); padding: 6px 0 6px 10px; margin-bottom: 8px; }
+:root[data-skin="figma"] .fx-iss-bad { border-color: #f24822; } :root[data-skin="figma"] .fx-iss-warn { border-color: #ffa629; } :root[data-skin="figma"] .fx-iss-info { border-color: #0d99ff; }
+:root[data-skin="figma"] .fx-iss b { font: 600 12px var(--sans); } :root[data-skin="figma"] .fx-iss p { margin: 2px 0; font-size: 12px; }
+:root[data-skin="figma"] .fx-iss span { display: block; font-size: 11.5px; color: var(--muted); }
+:root[data-skin="figma"] .fx-bus { font-size: 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+:root[data-skin="figma"] .fx-bus > b { width: 100%; font: 600 11px var(--sans); color: var(--muted); }
+:root[data-skin="figma"] .fx-bus ul { width: 100%; margin: 2px 0 0; padding-left: 16px; }
+:root[data-skin="figma"] .fx-bus .mut { color: var(--muted); }
+@media (max-width: 1099px) {
+  :root[data-skin="figma"] section.fx-arch:not([hidden]) { height: auto; overflow: visible; }
+  :root[data-skin="figma"][data-fx-ws="arch"] body { overflow: auto; }
+  :root[data-skin="figma"] .fx-arch-grid { grid-template-columns: 1fr; }
+  :root[data-skin="figma"] .fx-arch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -40,6 +40,7 @@
   /* ---------- ② không gian làm việc theo mục đích ---------- */
   const ITEMS = [
     { id: "pins", n: "01", vi: "Sơ đồ chân", en: "Pinout", go: () => clickTab("pins") },
+    { id: "arch", n: "02", vi: "Kiến trúc pin", en: "Pin plan", go: () => window.FXT && FXT.openArch() },
     { sep: true },
     { id: "wire", n: "03", vi: "Wiring", en: "Wiring", go: () => window.APP && APP.toWiring("wire") },
     { id: "bb", n: "04", vi: "Breadboard", en: "Breadboard", go: () => window.APP && APP.toWiring("bb") },
