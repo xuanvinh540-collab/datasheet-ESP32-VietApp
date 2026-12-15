@@ -179,7 +179,17 @@
   }
   function closeMenu() { if (pop) { pop.remove(); pop = null; } }
   addEventListener("click", e => { if (pop && !pop.contains(e.target)) closeMenu(); });
-  addEventListener("keydown", e => { if (e.key === "Escape" && pop) closeMenu(); });
+  addEventListener("keydown", e => {
+    if (!pop) return;
+    if (e.key === "Escape") { closeMenu(); return; }
+    // 3.6: menu đi bằng phím mũi tên / Home / End (như menu Figma)
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+      const bs = $$("button:not([disabled])", pop); if (!bs.length) return; e.preventDefault();
+      let i = bs.indexOf(document.activeElement);
+      i = e.key === "Home" ? 0 : e.key === "End" ? bs.length - 1 : e.key === "ArrowDown" ? (i + 1) % bs.length : (i - 1 + bs.length) % bs.length;
+      bs[i].focus();
+    }
+  });
 
   // nút/điều khiển cũ theo không gian đang mở
   const btnText = (sel, re) => $$(sel).find(b => re.test(b.textContent || ""));
@@ -201,6 +211,7 @@
     const theme = root.dataset.theme, skinSel = $("#skin");
     return [
       { t: T("Trang chủ", "Home"), icon: "grid", run: () => clickEl(".brand") },
+      { t: T("Thanh lệnh nhanh…", "Quick actions…"), k: "Ctrl K", run: () => window.FXT && FXT.palette() },
       { sep: true },
       { head: T("Tệp", "File") },
       build && { t: T("Mở file .json…", "Open .json…"), icon: "open", run: () => act("openJson") },
@@ -214,7 +225,7 @@
       { sep: true },
       { head: T("Xem", "View") },
       { t: T("Ẩn / hiện panel", "Show / hide panels"), k: "⇧\\", checked: !root.hasAttribute("data-fx-nopanels"), run: () => root.toggleAttribute("data-fx-nopanels") },
-      { t: T("Ngăn dữ liệu", "Data drawer"), k: "⇧D", checked: root.hasAttribute("data-fx-drawer"), dis: !build, run: toggleDrawer },
+      { t: T("Ngăn dữ liệu", "Data drawer"), k: "⇧D", checked: root.hasAttribute("data-fx-drawer"), dis: !build && !pcb, run: toggleDrawer },
       { t: T("Giao diện sáng", "Light theme"), checked: theme === "light", run: () => clickEl("#tLight") },
       { t: T("Giao diện tối", "Dark theme"), checked: theme === "dark", run: () => clickEl("#tDark") },
       { sep: true },
@@ -249,6 +260,9 @@
       { t: T("Tài liệu", "Docs"), icon: "book", run: () => go("docs") },
       { t: T("Tính toán", "Calculators"), icon: "grid", run: () => go("calc") },
       $("#fbFab") && { t: T("Góp ý", "Feedback"), icon: "link", run: () => clickEl("#fbFab") },
+      { sep: true },
+      { t: T("Thanh lệnh nhanh", "Quick actions"), k: "Ctrl K", run: () => window.FXT && FXT.palette() },
+      { t: T("Tất cả phím tắt", "All shortcuts"), k: "Ctrl /", run: () => window.FXT && FXT.keys() },
       { sep: true },
       { head: T("Phím tắt", "Shortcuts") },
       { t: T("Ẩn / hiện panel", "Hide / show panels"), k: "⇧\\", run: () => root.toggleAttribute("data-fx-nopanels") },
@@ -549,4 +563,6 @@
     new MutationObserver(() => { if (current() === "pinworld") libHead(); }).observe($("section[data-panel='pinworld']") || root, { attributes: true, attributeFilter: ["hidden"] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  // dùng chung cho js/figma-tools.js (Sóng 3: thanh lệnh, phím tắt, dự án, thanh trạng thái…)
+  window.FX = { go, current, openLib, openMenu, closeMenu, toggleDrawer, ico, T, esc, on, sync, shareMenu, get shareBtn() { return shareBtn; } };
 })();

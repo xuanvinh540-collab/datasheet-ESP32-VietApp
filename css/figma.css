@@ -482,3 +482,75 @@
 :root[data-skin="figma"] .fx-dpcb .fx-dbody th, :root[data-skin="figma"] .fx-dpcb .fx-dbody td { border-bottom-color: #3a3a3a; font-size: 12px; }
 :root[data-skin="figma"] .fx-dbody td.fx-err { color: #f24822; font-weight: 600; }
 :root[data-skin="figma"] .fx-dbody td.fx-wrn { color: #ffa629; font-weight: 600; }
+
+/* ================= v9 Sóng 3 (js/figma-tools.js) ================= */
+#fxProj, #fxStatus, .fx-srcf, .fx-steps, .fx-recents { display: none; }
+/* 3.1 / 3.6 thanh lệnh + bảng phím tắt */
+.fx-pal-back { position: fixed; inset: 0; z-index: 9990; background: rgba(0,0,0,.28); display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
+.fx-pal { width: min(640px, calc(100vw - 24px)); max-height: 70vh; display: flex; flex-direction: column; background: #1e1e1e; color: #e6e6e6; border-radius: 13px; box-shadow: 0 16px 48px rgba(0,0,0,.45); overflow: hidden; font: 13px/1.4 "Inter", system-ui, sans-serif; }
+.fx-pal-in { border: 0; outline: 0; background: transparent; color: #fff; font: 15px "Inter", system-ui, sans-serif; padding: 16px 18px; border-bottom: 1px solid #383838; }
+.fx-pal-in::placeholder { color: #8c8c8c; }
+.fx-pal-list { overflow: auto; padding: 6px; }
+.fx-pal-g { font-size: 11px; font-weight: 600; color: #8c8c8c; padding: 10px 10px 4px; }
+.fx-pal-list button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; color: inherit; padding: 8px 10px; border-radius: 7px; font: inherit; cursor: pointer; }
+.fx-pal-list button[aria-selected="true"], .fx-pal-list button:hover { background: #0d99ff; color: #fff; }
+.fx-pal-list button em { font-style: normal; color: #9a9a9a; font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.fx-pal-list button[aria-selected="true"] em { color: #dbeeff; }
+.fx-pal-list kbd, .fx-pal-foot kbd, .fx-krow kbd { font: 11px "Inter", system-ui, sans-serif; color: #b3b3b3; border: 1px solid #444; border-radius: 4px; padding: 1px 5px; margin-left: 6px; white-space: nowrap; }
+.fx-pal-list button em + kbd { margin-left: 8px; }
+.fx-pal-list button span + kbd { margin-left: auto; }
+.fx-pal-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid #383838; color: #8c8c8c; font-size: 11px; }
+.fx-pal .fx-empty { color: #9a9a9a; padding: 14px; margin: 0; }
+.fx-keys { padding: 0 0 12px; }
+.fx-keys-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid #383838; }
+.fx-keys-x { border: 0; background: none; color: #b3b3b3; font-size: 14px; cursor: pointer; border-radius: 6px; width: 28px; height: 28px; }
+.fx-keys-x:hover { background: #383838; color: #fff; }
+.fx-keys-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 20px; padding: 6px 18px; overflow: auto; }
+.fx-keys h4 { font-size: 11px; font-weight: 600; color: #8c8c8c; margin: 12px 0 6px; }
+.fx-krow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; }
+/* nhãn nguồn S / C / M */
+.fx-src { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; font: 700 9.5px/1 "Inter", system-ui, sans-serif; font-style: normal; color: #fff; flex: none; }
+.fx-src-S { background: #8c8c8c; } .fx-src-C { background: #14ae5c; } .fx-src-M { background: #9747ff; }
+/* 3.2 tên dự án */
+:root[data-skin="figma"] #fxProj:not([hidden]) { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 300px; margin-left: 4px; }
+:root[data-skin="figma"] #fxProj .fx-pname { font: 600 13px var(--sans); color: var(--fg); padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; outline: 0; }
+:root[data-skin="figma"] #fxProj .fx-pname:hover { box-shadow: inset 0 0 0 1px var(--line); }
+:root[data-skin="figma"] #fxProj .fx-pname[contenteditable="true"] { box-shadow: inset 0 0 0 2px #0d99ff; text-overflow: clip; }
+:root[data-skin="figma"] #fxProj .fx-psave { font: 11px var(--sans); color: var(--muted); white-space: nowrap; }
+:root[data-skin="figma"][data-fx-ws="pcb"] #fxProj .fx-pname, :root[data-skin="figma"][data-fx-ws="studio"] #fxProj .fx-pname { color: #fff; }
+@media (max-width: 1250px) { :root[data-skin="figma"] #fxProj .fx-psave { display: none; } :root[data-skin="figma"] #fxProj { max-width: 170px; } }
+@media (max-width: 760px) { :root[data-skin="figma"] #fxProj:not([hidden]) { display: none; } }
+/* Trang chủ: Dự án gần đây */
+:root[data-skin="figma"] .fx-recents { display: block; margin: 28px 0 8px; text-align: left; }
+:root[data-skin="figma"] .fx-recents h2 { font: 600 16px var(--sans); margin: 0 0 12px; }
+:root[data-skin="figma"] .fx-rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+:root[data-skin="figma"] .fx-rcard { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); cursor: pointer; font: 13px var(--sans); }
+:root[data-skin="figma"] .fx-rcard:hover { border-color: #0d99ff; box-shadow: 0 0 0 1px #0d99ff; }
+:root[data-skin="figma"] .fx-rcard .fx-rws { font-size: 11px; font-weight: 600; color: #0d99ff; }
+:root[data-skin="figma"] .fx-rcard em { font-style: normal; font-size: 12px; color: var(--muted); }
+/* 3.3 lọc nguồn + kéo thả */
+:root[data-skin="figma"] #blist > .fx-srcf { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 8px; }
+:root[data-skin="figma"] .fx-srcf button { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 3px 7px; font: 500 11.5px var(--sans); cursor: pointer; }
+:root[data-skin="figma"] .fx-srcf button em { font-style: normal; color: var(--muted); }
+:root[data-skin="figma"] .fx-srcf button[aria-pressed="true"] { background: #0d99ff; border-color: #0d99ff; color: #fff; }
+:root[data-skin="figma"] .fx-srcf button[aria-pressed="true"] em { color: #dbeeff; }
+:root[data-skin="figma"] .fx-srcf button:disabled { opacity: .45; cursor: default; }
+:root[data-skin="figma"] #blist .mod-row .fx-src { margin-left: 4px; }
+:root[data-skin="figma"][data-fx-src="S"] #blist .mod-row:not([data-src="S"]), :root[data-skin="figma"][data-fx-src="C"] #blist .mod-row:not([data-src="C"]),
+:root[data-skin="figma"][data-fx-src="M"] #blist .mod-row:not([data-src="M"]) { display: none; }
+:root[data-skin="figma"] #blist .mod-row[draggable="true"] { cursor: grab; }
+:root[data-skin="figma"] .bstage.fx-dropping { box-shadow: inset 0 0 0 2px #0d99ff; }
+/* 3.4 hướng dẫn 3 bước */
+:root[data-skin="figma"] #bside > .fx-steps { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+:root[data-skin="figma"][data-fx-side="check"] #bside > .fx-steps { display: none; }
+:root[data-skin="figma"] .fx-step { display: flex; gap: 8px; align-items: flex-start; }
+:root[data-skin="figma"] .fx-step i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 10px var(--sans); font-style: normal; color: var(--muted); }
+:root[data-skin="figma"] .fx-step.ok i { background: #14ae5c; border-color: #14ae5c; color: #fff; }
+:root[data-skin="figma"] .fx-step b { display: block; font: 600 12px var(--sans); }
+:root[data-skin="figma"] .fx-step.ok b { color: var(--muted); }
+:root[data-skin="figma"] .fx-step span { display: block; font-size: 11px; color: var(--muted); }
+:root[data-skin="figma"] .fx-steps-go { align-self: flex-start; margin-left: 26px; border: 0; border-radius: 6px; background: #0d99ff; color: #fff; font: 600 11.5px var(--sans); padding: 4px 10px; cursor: pointer; }
+/* 3.5 thanh trạng thái: bên phải đầu ngăn Dữ liệu (Wiring / Breadboard) */
+:root[data-skin="figma"] #fxStatus:not([hidden]) { display: block; margin-left: auto; font: 11px var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; min-width: 0; }
+:root[data-skin="figma"] #fxStatus b.w { color: #e8870e; font-weight: 600; } :root[data-skin="figma"] #fxStatus b.e { color: #f24822; font-weight: 600; }
+@media (max-width: 1099px) { :root[data-skin="figma"] #fxStatus:not([hidden]) { display: none; } }
