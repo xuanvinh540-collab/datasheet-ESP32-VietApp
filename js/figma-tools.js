@@ -366,6 +366,23 @@
     $(".fx-arch-only", sec).onchange = e => { archOnlyUsed = e.target.checked; archRender(true); };
   }
 
+
+  /* ---------- 4.4 hiệu năng: tải trước mã PCB (≈0.9 MB) lúc rảnh ở Wiring/Breadboard hoặc khi rê chuột lên nút PCB ---------- */
+  let pcbPre = false;
+  function prefetchPcb() {
+    if (pcbPre || window.PCBLAB) return; pcbPre = true;
+    const me = document.querySelector('script[src*="figma-tools.js"]'), v = me ? (me.src.match(/[?&]v=([^&]+)/) || [])[1] : "";
+    for (const f of ["js/pcb-solver.js", "js/pcblab.js"]) { const l = document.createElement("link"); l.rel = "prefetch"; l.as = "script"; l.href = f + (v ? "?v=" + v : ""); document.head.appendChild(l); }
+  }
+  function prefetchSetup() {
+    const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ""))) return;   // tiết kiệm dữ liệu: không tải trước
+    document.addEventListener("pointerover", e => { if (e.target.closest && e.target.closest('#fxNav [data-fx="pcb"], #fxNav [data-fx="studio"], #modeBar [data-m="pcb"], #modeBar [data-m="studio"]')) prefetchPcb(); }, true);
+    document.addEventListener("focusin", e => { if (e.target.closest && e.target.closest('#fxNav [data-fx="pcb"], #fxNav [data-fx="studio"]')) prefetchPcb(); }, true);
+    const idle = window.requestIdleCallback || (f => setTimeout(f, 1500));
+    const chk = () => { if (["wire", "bb", "arch"].includes(ws())) idle(prefetchPcb, { timeout: 4000 }); };
+    new MutationObserver(chk).observe(document.documentElement, { attributes: true, attributeFilter: ["data-fx-ws"] }); setTimeout(chk, 2500);
+  }
+
   /* ---------- khởi động ---------- */
   function tick() { if (!on()) { if (ws() === "arch") FX().go("pins"); projUI(); libUI(); stepsUI(); statusUI(); homeUI(); recentsUI(); return; } projBuild(); projUI(); libUI(); dropSetup(); stepsUI(); statusUI(); if (ws() === "home") { homeUI(); recentsUI(); } if (ws() === "arch") archRender(); }
   function start() {
@@ -380,7 +397,7 @@
     let mt = 0; addEventListener("pointermove", e => { if (Date.now() - mt > 60) { mt = Date.now(); statusUI(e); } }, { passive: true });
     addEventListener("wheel", () => setTimeout(statusUI, 60), { passive: true });
     setInterval(() => { if (isPcb()) statusUI(); }, 2000);
-    tick();
+    prefetchSetup(); tick();
   }
   window.FXT = { palette, keys, addPart, srcOf, openArch };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else setTimeout(start, 0);

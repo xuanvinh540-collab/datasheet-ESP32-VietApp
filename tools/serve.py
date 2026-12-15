@@ -94,8 +94,11 @@ class NoCache(http.server.SimpleHTTPRequestHandler):
         self._json(404, {"ok": False, "error": "Not found"})
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store, must-revalidate")
-        self.send_header("Expires", "0")
+        if os.environ.get("PINDEX_CF"):   # giống mặc định Cloudflare Pages (đo hiệu năng): luôn hỏi lại, trả 304 nếu không đổi
+            self.send_header("Cache-Control", "public, max-age=0, must-revalidate")
+        else:
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+            self.send_header("Expires", "0")
         super().end_headers()
 
     def log_message(self, *a):
