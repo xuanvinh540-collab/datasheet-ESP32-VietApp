@@ -375,7 +375,10 @@
 /* (pcb-ui2.css ép hiện span.sl bằng selector có 2 id → cần selector mạnh hơn) */
 :root[data-skin="figma"] #pcblab.pcblab #plBar.pl-bar .tb:has(> svg) > span,
 :root[data-skin="figma"] #pcblab.pcblab #plVbar.pl-vbar .tb:has(> svg) > span { display: none !important; }
-:root[data-skin="figma"] .pcblab .dk-bottom > .pl-bar { justify-content: center; width: auto !important; max-width: 100%; flex: 0 1 auto; }
+:root[data-skin="figma"] .pcblab .dk-bottom > .pl-bar { justify-content: safe center; width: auto !important; max-width: 100%; flex: 0 1 auto; }
+/* cụm Nối dây | Breadboard | PCB Maker trong thanh PCB trùng thanh không gian ② → ẩn (giống .bmode ở Wiring);
+   không ẩn thì cụm này (≈300 px, không dồn vào ⋯ được) đẩy nút ⋯ ra ngoài màn hình ở bề rộng ≤ 1100 px */
+:root[data-skin="figma"] #pcblab #plBar > .pl-modes { display: none !important; }
 :root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]),
 :root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) body { background: #1e1e1e !important; }
 :root[data-skin="figma"] .pcblab .pl-bar .tb { min-width: 32px; height: 32px; padding: 0 6px !important; flex-direction: row !important; gap: 4px; }
@@ -429,3 +432,5 @@
 @media (pointer: coarse) {
   :root[data-skin="figma"] #blist .mod-row, :root[data-skin="figma"] #fxNav button, :root[data-skin="figma"] .fx-menu button { min-height: 44px; }
 }
+/* phần tử đệm ::after (order 1, rộng ~380 px) của thanh PCB đẩy cụm nút sang phải khi thanh căn giữa → bỏ */
+:root[data-skin="figma"] #pcblab #plBar.pl-bar::after { display: none !important; }
