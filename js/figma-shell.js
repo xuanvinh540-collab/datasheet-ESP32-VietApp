@@ -122,7 +122,7 @@
     if (c === "wire" || c === "bb") { const t = document.title.replace(/^(Wiring|Breadboard|Nối dây)/, c === "bb" ? "Breadboard" : "Wiring"); if (t !== document.title) document.title = t; }
     if (c !== "pinworld" && c !== "calc" && c !== "docs") lastWs = c;
     libBtn && libBtn.setAttribute("aria-pressed", c === "pinworld" ? "true" : "false");
-    panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet(); toolIcons();
+    panelHeads(); pinsLayout(); drawerSync(); deEmoji(); mobileSheet(); toolIcons(); sideTabs();
   }
 
   /* ---------- 1.2: điện thoại – bản vẽ trước, Thư viện / Thuộc tính thành ngăn kéo từ dưới lên ---------- */
@@ -294,6 +294,34 @@
       });
       el.prepend(h);
     }
+  }
+  /* ---------- 2.4: panel phải Wiring/Breadboard = Thiết kế · Kiểm tra · Mã (cùng khung với Tra cứu và PCB) ----------
+     Thiết kế: chú giải màu + thẻ linh kiện · Kiểm tra: cảnh báo / chân chưa nối · Mã: #define. Nội dung vẫn do build.js vẽ. */
+  function sideTabs() {
+    const el = $("#bside"); if (!el) return;
+    let h = $(":scope > .fx-stabs", el), emp = $(":scope > .fx-sempty", el);
+    if (!on()) { h && h.remove(); emp && emp.remove(); delete root.dataset.fxSide; return; }
+    const A = window.BUILD_API, code = A && A.B && A.B.tab === "code";
+    let v = root.dataset.fxSide || "design"; if (code) v = "code"; else if (v === "code") v = "design";
+    root.dataset.fxSide = v;
+    let nW = $$(":scope > .bwarn > div", el).filter(d => !/^\s*ℹ/.test(d.textContent)).length;
+    if (code) nW = sideTabs.n || 0; else sideTabs.n = nW;   // tab Mã không vẽ cảnh báo: giữ số lần trước
+    if (!h) {
+      h = document.createElement("div"); h.className = "fx-stabs fx-ptabs"; h.setAttribute("role", "tablist");
+      h.addEventListener("click", e => {
+        const t = e.target.closest("[data-v]"); if (!t) return; const want = t.dataset.v;
+        root.dataset.fxSide = want;
+        const src = $(`#bside .btabs [data-tab="${want === "code" ? "code" : "mods"}"]`);
+        if (src && src.getAttribute("aria-pressed") !== "true") src.click(); else sideTabs();
+      });
+      el.prepend(h);
+    }
+    h.innerHTML = [["design", T("Thiết kế", "Design")], ["check", T("Kiểm tra", "Check") + (nW ? ` <i class="fx-badge">${nW}</i>` : "")], ["code", T("Mã", "Code")]]
+      .map(([k, t]) => `<button type="button" role="tab" data-v="${k}" aria-selected="${k === v}">${t}</button>`).join("");
+    if (v === "check" && !$(":scope > .bwarn", el)) {
+      if (!emp) { emp = document.createElement("p"); emp.className = "fx-sempty fx-empty"; el.appendChild(emp); }
+      emp.textContent = T("Không có cảnh báo. Mạch đã nối đủ và đúng mức điện áp.", "No warnings. All pins wired at the right voltage.");
+    } else emp && emp.remove();
   }
   function renderLayers(el) {
     let box = $(":scope > .fx-layers", el);
@@ -474,7 +502,7 @@
     new MutationObserver(() => { sync(); if (!on()) closeMenu(); dispatchEvent(new Event("resize")); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });   // resize: dock PCB xếp lại theo skin
     // nội dung panel trái/drawer vẽ lại khi dữ liệu đổi
     let tm; const lazy = () => { clearTimeout(tm); tm = setTimeout(() => {
-      panelHeads(); deEmoji();
+      panelHeads(); deEmoji(); sideTabs();
       const bl = $("#blist"); if (bl && bl.dataset.fxView === "layers") renderLayers(bl);
       if (root.hasAttribute("data-fx-drawer")) drawerRender();
     }, 120); };
