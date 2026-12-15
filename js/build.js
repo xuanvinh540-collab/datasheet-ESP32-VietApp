@@ -1040,6 +1040,7 @@
         const tb = (id, ic, t, tip) => `<button type="button" class="bbtn" id="${id}" title="${tip}" aria-label="${t}"><i aria-hidden="true">${String(ic).startsWith("svg:") ? `<svg viewBox="0 0 24 24">${SVGI[ic.slice(4)] || ""}</svg>` : ic}</i><span>${t}</span></button>`;
         // chế độ: Nối dây (mặc định) | Breadboard – bấm Breadboard lần nữa để đổi 1 → 2 → 3 tấm
         tools.innerHTML = `<span class="bmode" role="group" aria-label="Chế độ">` + tb("bmwire", "svg:wire", "Nối dây", "Chế độ nối dây mặc định") + tb("bbtog", "▦", "Breadboard", "Cắm lên breadboard; bấm lần nữa để đổi số tấm 1 → 2 → 3") + tb("bmpcb", "🖨", "PCB Maker", "Làm bo mạch in 1 lớp từ mạch này (in ủi nhiệt, ăn mòn tại nhà)") + `</span>`
+          + tb("bundo", "↶", "Hoàn tác", "Hoàn tác (Ctrl+Z)") + tb("bredo", "↷", "Làm lại", "Làm lại (Ctrl+Shift+Z / Ctrl+Y)") + `<span class="bsep"></span>`
           + tb("bauto", "svg:spark", "Auto Wire", "Auto Wire: tự nối các chân linh kiện chưa nối vào chân hợp lý của board (nguồn, GND, bus I2C / SPI, GPIO). Không đụng chân bạn đã nối tay.").replace('class="bbtn"', 'class="bbtn key"')
           + `<span class="bwtools">` + tb("barr", "svg:arr", "Arrange", "Đổi cách sắp xếp linh kiện").replace('class="bbtn"', 'class="bbtn key"') + tb("bstyle", "svg:scheme", "Style","Đổi kiểu đi dây").replace('class="bbtn"', 'class="bbtn key"') + tb("brot", "svg:rot", "Xoay", "Xoay board 90°") + tb("bflip", "svg:flip", "Lật", "Lật mặt: xem mặt trước / mặt sau (V)")
           + `<span class="bsep"></span><label class="bslider" title="Dãn dây"><i aria-hidden="true">↔</i><input id="bspread" type="range" min="0.6" max="2.8" step="0.1" value="${B.spread}" aria-label="Dãn dây"><output id="bspreadv">×${B.spread}</output></label></span>`
@@ -1050,6 +1051,7 @@
 ;
         // hàng 1: 3 nút chế độ; hàng 2: công cụ còn lại + zoom
         bar.insertBefore(tools, zoomBox); if (zoomBox) tools.appendChild(zoomBox); zoomBox && zoomBox.appendChild(tools.querySelector("#bpng"));   // Export cuối cùng bên phải, đi cùng cụm zoom
+        $("#bundo").onclick = () => histGo(true); $("#bredo").onclick = () => histGo(false); histUI();
         $("#barr").onclick = () => arrangeModules(); $("#bauto").onclick = () => autoWireAll(); ["bsync", "bxchk"].forEach(id => $("#" + id).classList.add("big"));
         $("#brot").onclick = () => rotateBoard();
         $("#bflip").onclick = () => toggleViewFlip();
@@ -1101,6 +1103,10 @@
     addEventListener("keydown", e => {
       if (e.key === "Escape") { closeMenu(); toggleSet(false); }
       const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+      if (A.state.tab === "build" && (e.ctrlKey || e.metaKey) && !e.altKey && !typing) {
+        const k = e.key.toLowerCase();
+        if (k === "z" || k === "y") { e.preventDefault(); histGo(k === "z" && !e.shiftKey); return; }
+      }
       if (A.state.tab === "build" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing) {
         if ((e.key === "r" || e.key === "R") && B.selM != null) { e.preventDefault(); rotateMod(B.selM); return; }
         if (!B.bb.on && (e.key === "v" || e.key === "V")) { e.preventDefault(); toggleViewFlip(); return; }
@@ -1147,12 +1153,12 @@
     B.cam = null; B.selM = B.selW = null; save(); refresh(); A.toast("Đã reset");
   }
   async function toggleBB() {
-    if (!window.BBOARD) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/breadboard.js?v=1795275117"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    if (!window.BBOARD) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "js/breadboard.js?v=1795275118"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
     if (!BBOARD.ok()) { A.toast("Board này không cắm breadboard được."); return; }
     if (B.bb.on) B.bb.n = B.bb.n % 3 + 1; else { B.bb.on = true; B.bb.n = 1; }   // vào tab breadboard luôn bắt đầu 1 tấm     // đang bật: bấm lần nữa xoay vòng 1 → 2 → 3 tấm
     B.cam = null; B.selM = B.selW = null; save(); refresh();
   }
-  window.BUILD_API = { B, M, A, el, COLOR, esc, svg, toSvg, save, refresh, draw: () => draw(), hostBoard, hostOf, hosts, getPin, autoAssign, unwireMod, selectWire, closeMenu };
+  window.BUILD_API = { B, M, A, el, COLOR, esc, svg, toSvg, save, refresh, draw: () => draw(), hostBoard, hostOf, hosts, getPin, autoAssign, unwireMod, selectWire, closeMenu, undo: () => histGo(true), redo: () => histGo(false), hist: () => ({ undo: H.u.length, redo: H.r.length }) };
   function zoom(f, c) { const k = B.cam; c = c || { x: k.x + k.w / 2, y: k.y + k.h / 2 }; k.x = c.x - (c.x - k.x) * f; k.y = c.y - (c.y - k.y) * f; k.w *= f; k.h *= f; svg().setAttribute("viewBox", `${k.x} ${k.y} ${k.w} ${k.h}`); }
 
   /* ---------- Thanh bên ---------- */
@@ -1300,8 +1306,26 @@
     if ($("#bspread")) { $("#bspread").value = B.spread; $("#bspreadv").textContent = "×" + B.spread; }
     B.cam = null; save();
   }
-  function save() { try { localStorage.setItem("build:" + board().id, JSON.stringify(dump())); } catch (e) { } }
-  function restore() { CUR = 0; B.boardId = board().id; B.buses = [{}]; B.mods = []; B.arm = null; B.cam = null; B.brot = 0; B.bflip = false; B.flip = false; B.bb = { on: false, n: 1, board: null, extra: [], cur: 0 }; try { const o = JSON.parse(localStorage.getItem("build:" + B.boardId) || "null"); if (o) load(o); } catch (e) { } }
+  function save() { try { localStorage.setItem("build:" + board().id, JSON.stringify(dump())); } catch (e) { } histSave(); }
+  /* Hoàn tác / Làm lại (v9): mỗi lần save() là 1 trạng thái; các lần save sát nhau (< 500 ms, vd. kéo thả) gộp thành 1 bước.
+     Lịch sử theo board đang mở; đổi board chính thì lịch sử bắt đầu lại. */
+  var H = { u: [], r: [], last: null, t: 0, mute: false };   // var: save() có thể chạy trước dòng này lúc khởi tạo
+  function histSave() {
+    if (!H || H.mute) return; let j; try { j = JSON.stringify(dump()); } catch (e) { return; }
+    if (H.last === null || j === H.last) { H.last = j; return; }
+    const now = Date.now(); if (now - H.t > 500) { H.u.push(H.last); if (H.u.length > 50) H.u.shift(); }
+    H.t = now; H.r.length = 0; H.last = j; histUI();
+  }
+  function histGo(back) {
+    const from = back ? H.u : H.r, to = back ? H.r : H.u;
+    if (!from.length) { A.toast(back ? "Không còn gì để hoàn tác." : "Không còn gì để làm lại."); return; }
+    to.push(H.last); const s = from.pop(); H.mute = true;
+    try { const sel = B.bb && B.bb.on; load(JSON.parse(s)); if (B.bb && sel !== B.bb.on) B.cam = null; } finally { H.mute = false; }
+    H.last = s; H.t = 0; B.selM = B.selW = B.selX = null; B.arm = null; refresh(); histUI();
+  }
+  function histUI() { if (!H) return; const u = $("#bundo"), r = $("#bredo"); if (u) u.disabled = !H.u.length; if (r) r.disabled = !H.r.length; }
+  function histReset() { if (!H) return; H.u.length = 0; H.r.length = 0; H.t = 0; try { H.last = JSON.stringify(dump()); } catch (e) { H.last = null; } histUI(); }
+  function restore() { CUR = 0; B.boardId = board().id; B.buses = [{}]; B.mods = []; B.arm = null; B.cam = null; B.brot = 0; B.bflip = false; B.flip = false; B.bb = { on: false, n: 1, board: null, extra: [], cur: 0 }; if (H) H.mute = true; try { const o = JSON.parse(localStorage.getItem("build:" + B.boardId) || "null"); if (o) load(o); } catch (e) { } finally { if (H) H.mute = false; } histReset(); }
   const popBom = () => {
     if (!window.showBomPopup) return;
     const items = (B.mods || []).map(m => { const d = M[m.type] || {}; return { name: d.name || m.type, query: (d.name || m.type).replace(/\(.*?\)/g, "").trim() }; });
