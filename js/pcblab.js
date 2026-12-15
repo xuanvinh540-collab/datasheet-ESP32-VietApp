@@ -8200,6 +8200,8 @@
       const P = { list: $(".pl-list"), bar: $("#plBar"), vbar: $("#plVbar"), side: $(".pl-side") }, stage = $("#plStage");
       if (!P.list || !P.bar || !P.vbar || !P.side || !stage || $(".dk-mid")) return;
       const ALLOW = { list: ["left", "right"], side: ["left", "right"], vbar: ["left", "right"], bar: ["top", "bottom"] };
+      // v9 skin Figma: thanh công cụ dọc được hít vào ĐÁY, nằm ngang cạnh thanh chính (toolbar UI3)
+      const allow = k => k === "vbar" && document.documentElement.dataset.skin === "figma" ? ["left", "right", "bottom"] : ALLOW[k];
       const DEF = { list: "left", side: "right", vbar: "right", bar: "top" };
       const mkd = c => { const d = document.createElement("div"); d.className = c; return d; };
       const WR = { top: mkd("dk-top"), left: mkd("dk-left"), right: mkd("dk-right"), bottom: mkd("dk-bottom") }, mid = mkd("dk-mid");
@@ -8207,9 +8209,9 @@
       mid.append(WR.left, stage, WR.right);
       let st = { on: false, it: {}, w: {} }; try { st = Object.assign(st, JSON.parse(localStorage.getItem("pl-dock") || "{}")); } catch (e) { }
       const save = () => { try { localStorage.setItem("pl-dock", JSON.stringify(st)); } catch (e) { } };
-      const dockInto = (k, e) => { const el = P[k]; el.style.left = el.style.top = el.style.height = ""; if (e === "left") WR.left.prepend(el); else WR[e].append(el); };
+      const dockInto = (k, e) => { const el = P[k]; el.style.left = el.style.top = el.style.height = ""; if (!allow(k).includes(e)) e = DEF[k]; P[k].classList.toggle("dk-horiz", k === "vbar" && e === "bottom"); if (e === "left" || (k === "vbar" && e === "bottom")) WR[e].prepend(el); else WR[e].append(el); };
       const place = k => {
-        const el = P[k], d = st.it[k] || { m: "dock", e: DEF[k] }; el.classList.toggle("pl-float", d.m === "float");
+        const el = P[k], d = st.it[k] || { m: "dock", e: DEF[k] }; el.classList.toggle("pl-float", d.m === "float"); if (d.m === "float") el.classList.remove("dk-horiz");
         el.style.width = (k === "list" || k === "side") && st.w[k] ? st.w[k] + "px" : "";
         if (d.m === "float") { if (el.parentNode !== ROOT) ROOT.appendChild(el); el.style.left = `min(${d.x}px, calc(100% - 120px))`; el.style.top = `min(${d.y}px, calc(100% - 60px))`;   /* khung nhỏ lại (fullscreen, cửa sổ hẹp): khung nổi luôn còn trong màn hình */ el.style.height = d.h ? Math.min(d.h, Math.max(160, ROOT.clientHeight - d.y - 6)) + "px" : ""; if (k === "bar") el.style.width = ""; }
         else dockInto(k, d.e);
@@ -8217,7 +8219,7 @@
       const applyAll = () => {
         const on = st.on && !NARROW(); ROOT.classList.toggle("dk-on", on);
         if (on) ["list", "bar", "vbar", "side"].forEach(place);
-        else Object.values(P).forEach(el => { el.classList.remove("pl-float"); el.style.left = el.style.top = el.style.height = el.style.width = ""; });
+        else Object.values(P).forEach(el => { el.classList.remove("pl-float", "dk-horiz"); el.style.left = el.style.top = el.style.height = el.style.width = ""; });
         repos();
         if (on) { const R = ROOT.getBoundingClientRect(), sg = stage.getBoundingClientRect(); if (R.width > 400 && R.height > 300 && (sg.width < 200 || sg.height < 150)) { st = { on: false, it: {}, w: {} }; save(); applyAll(); } }   // khung nổi bóp mất bản vẽ → tự về bố cục mặc định
       };
@@ -8248,7 +8250,7 @@
           const d = st.it[k]; d.x = clamp(x - off.x, 0, R.width - 60); d.y = clamp(y - off.y, 0, R.height - 30); el.style.left = d.x + "px"; el.style.top = d.y + "px"; if (d.h) el.style.height = Math.min(d.h, Math.max(160, R.height - d.y - 6)) + "px";
           const ew = el.offsetWidth, eh = el.offsetHeight;   // xét cả con trỏ lẫn mép khung: mép nào gần nhất thì hít
           const dist = { left: Math.min(x, d.x), right: Math.min(R.width - x, R.width - d.x - ew), top: Math.min(y, d.y), bottom: Math.min(R.height - y, R.height - d.y - eh) }; zone = null; let best = T;
-          for (const z of ALLOW[k]) if (dist[z] < best) { best = dist[z]; zone = z; }
+          for (const z of allow(k)) if (dist[z] < best) { best = dist[z]; zone = z; }
           hints.forEach(h => h.classList.toggle("hot", h.dataset.z === zone));
           if (zone) { const w = k === "vbar" ? 80 : Math.min(st.w[k] || 260, 360), v = zone === "left" || zone === "right"; prev.style.display = "block"; prev.style.left = (zone === "right" ? R.width - w : 0) + "px"; prev.style.top = (zone === "bottom" ? R.height - 52 : 0) + "px"; prev.style.width = (v ? w : R.width) + "px"; prev.style.height = (v ? R.height : 52) + "px"; } else prev.style.display = "none";
           repos();
@@ -8259,7 +8261,7 @@
           if (!moved && first) { st.on = false; }
           save(); applyAll();
         };
-        const hints = ALLOW[k].map(z => { const h = mkd("dk-hint dk-hint-" + z); h.dataset.z = z; ROOT.appendChild(h); return h; });
+        const hints = allow(k).map(z => { const h = mkd("dk-hint dk-hint-" + z); h.dataset.z = z; ROOT.appendChild(h); return h; });
         const up0 = up; up = () => { hints.forEach(h => h.remove()); up0(); };
         g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
       }

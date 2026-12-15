@@ -459,12 +459,19 @@
 
   function start() {
     // PCB: mặc định thanh công cụ dock ở ĐÁY (tính năng dock sẵn có của pcblab); người dùng đã tự dock thì giữ nguyên
-    try { if (on() && !localStorage.getItem("pl-dock")) localStorage.setItem("pl-dock", JSON.stringify({ on: true, it: { bar: { m: "dock", e: "bottom" } }, w: {} })); } catch (e) { }
+    // 2.5: thanh công cụ dọc (Chọn, Route, Dim, Pen…, AutoRoute, Phủ đồng) cũng hít vào ĐÁY, nằm ngang cạnh thanh chính – 1 thanh đáy như UI3.
+    // Người dùng đã tự kéo thanh dọc đi chỗ khác thì giữ nguyên; chỉ chuyển 1 lần (cờ fxDock25).
+    try {
+      if (on()) {
+        const d = JSON.parse(localStorage.getItem("pl-dock") || "null") || { on: true, it: {}, w: {} };
+        if (!localStorage.getItem("fxDock25")) { d.on = true; d.it = d.it || {}; if (!d.it.bar) d.it.bar = { m: "dock", e: "bottom" }; if (!d.it.vbar || (d.it.vbar.m === "dock" && d.it.vbar.e === "right")) d.it.vbar = { m: "dock", e: "bottom" }; localStorage.setItem("pl-dock", JSON.stringify(d)); localStorage.setItem("fxDock25", "1"); }
+      }
+    } catch (e) { }
     buildBar();
     const mo = new MutationObserver(() => sync());
     $$("main > section[data-panel]").forEach(s => mo.observe(s, { attributes: true, attributeFilter: ["hidden"] }));
     new MutationObserver(() => { label(); libHeadLabel(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
-    new MutationObserver(() => { sync(); if (!on()) closeMenu(); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });
+    new MutationObserver(() => { sync(); if (!on()) closeMenu(); dispatchEvent(new Event("resize")); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });   // resize: dock PCB xếp lại theo skin
     // nội dung panel trái/drawer vẽ lại khi dữ liệu đổi
     let tm; const lazy = () => { clearTimeout(tm); tm = setTimeout(() => {
       panelHeads(); deEmoji();

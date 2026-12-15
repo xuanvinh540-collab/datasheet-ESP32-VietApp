@@ -445,3 +445,17 @@
 :root[data-skin="figma"] .mods-h, :root[data-skin="figma"] .mods-h > span { font-size: 12px; font-weight: 600; }
 :root[data-skin="figma"] .msearch input { font-size: 12px; }
 :root[data-skin="figma"] .home-pcard .post-meta { font-size: 11px; color: var(--muted); }
+
+/* ---------- v9 sóng 2.5: PCB – thanh công cụ dọc nằm ngang ở ĐÁY, cạnh thanh chính (1 dải công cụ như UI3) ---------- */
+:root[data-skin="figma"] .pcblab .dk-bottom { display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; }
+:root[data-skin="figma"] .pcblab .dk-bottom > .pl-vbar.dk-horiz {
+  flex-direction: row; align-items: center; width: auto !important; height: auto !important; max-height: none; overflow: visible;
+  padding: 4px 6px; gap: 2px; flex: none; border-radius: 12px; box-sizing: border-box; min-height: 42px; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .pl-tools { display: flex; flex-direction: row; align-items: center; gap: 2px; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .pl-tools::before, :root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .pl-tools::after { display: none !important; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .tb { width: 32px; height: 32px; min-height: 0; padding: 0; margin: 0 !important; justify-content: center; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .tb svg { width: 20px; height: 20px; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .tb > span { display: none !important; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .tb.primary, :root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz #plAuto { order: 9; margin-left: 4px !important; }
+:root[data-skin="figma"] .pcblab .pl-vbar.dk-horiz .tb.on { background: var(--accent, #0d99ff); color: #fff; }
+:root[data-skin="figma"] .pcblab .dk-bottom > .pl-bar { min-width: 0; }
