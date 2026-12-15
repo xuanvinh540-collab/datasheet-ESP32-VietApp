@@ -203,9 +203,38 @@
     return { part, warn, blocked: smd > pads.length / 2 };
   }
   const roleName = r => ({ g: "GND", d: "SDA", c: "SCL", k: "SCK", m: "MOSI", s: L("GPIO trống", "free GPIO"), n: "—" }[r] || "—");
+  /* Nhãn chân do app tự đặt (Fritzing chỉ có tâm chân + tên): đặt ra phía mép board gần nhất, ngang hàng tâm chân,
+     cỡ chữ theo khoảng cách chân, viền tối để đọc được trên pad vàng và ảnh board. Hàng chân phía trong (có chân khác
+     nằm giữa nó và mép) ghi chữ vào phía trong để không đè nhãn của hàng ngoài. */
+  function pinLabels(pt) {
+    const b = pt.body, P = pt.pads, n = P.length;
+    let pitch = 2.54;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const d = Math.hypot(P[i].x - P[j].x, P[i].y - P[j].y); if (d > .3 && d < pitch) pitch = d; }
+    const fs = Math.max(.7, Math.min(1.5, pitch * .55)), gap = .5;
+    let ext = 0;
+    const out = P.map(q => {
+      const r = q.r || 1, d = { l: q.x - b.x, r: b.x + b.w - q.x, t: q.y - b.y, b: b.y + b.h - q.y };
+      let side = Object.keys(d).reduce((a, k) => d[k] < d[a] ? k : a, "l");
+      const horiz = side === "l" || side === "r", near = d[side] < 5;
+      // có chân khác cùng hàng nằm giữa chân này và mép → ghi vào phía trong
+      const blocked = P.some(o => o !== q && (horiz ? Math.abs(o.y - q.y) < pitch * .4 && (side === "l" ? o.x < q.x - .3 : o.x > q.x + .3)
+        : Math.abs(o.x - q.x) < pitch * .4 && (side === "t" ? o.y < q.y - .3 : o.y > q.y + .3)));
+      const len = String(q.name || "").length * fs * .62;
+      let x, y, a, rot = 0;
+      // chân xa mép: ghi về phía không có chân kề cùng hàng (header 2 hàng: cột trái ghi sang trái, cột phải sang phải)
+      const nb = dir => P.some(o => o !== q && Math.abs(o.y - q.y) < pitch * .4 && (dir > 0 ? o.x > q.x + .3 && o.x < q.x + pitch * 1.6 : o.x < q.x - .3 && o.x > q.x - pitch * 1.6));
+      if (!near || blocked) { const inv = { l: "r", r: "l", t: "b", b: "t" }; if (near) side = inv[side]; else side = !nb(1) ? "r" : !nb(-1) ? "l" : "t";
+        if (side === "l" || side === "r") { x = q.x + (side === "r" ? r + .35 : -r - .35); y = q.y; a = side === "r" ? "start" : "end"; }
+        else { x = q.x; y = q.y + (side === "b" ? r + .35 : -r - .35); a = side === "b" ? "end" : "start"; rot = -90; }
+      } else if (horiz) { x = side === "l" ? b.x - gap : b.x + b.w + gap; y = q.y; a = side === "l" ? "end" : "start"; ext = Math.max(ext, len + gap); }
+      else { x = q.x; y = side === "t" ? b.y - gap : b.y + b.h + gap; a = side === "t" ? "start" : "end"; rot = -90; ext = Math.max(ext, len + gap); }
+      return `<text x="${x}" y="${y}"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ""} font-size="${fs.toFixed(2)}" font-weight="700" fill="#fff" stroke="#0b2a1c" stroke-width="${(fs * .28).toFixed(2)}" paint-order="stroke" stroke-linejoin="round" text-anchor="${a}" dominant-baseline="central" font-family="sans-serif">${esc(q.name)}</text>`;
+    });
+    return { svg: out.join(""), ext };
+  }
   function previewSvg(pt) {
-    const b = pt.body, pad = 4, w = b.w + 2 * pad, h = b.h + 2 * pad;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}" width="100%" style="background:#1e5a3c;border-radius:6px"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#ffd400" stroke-width=".25"/>${pt.art ? `<image href="${pt.art}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>` : ""}${pt.pads.map((q, i) => `<circle cx="${q.x}" cy="${q.y}" r="${q.r || 1}" fill="#d9a84a"${i === 0 ? ' stroke="#fff" stroke-width=".25"' : ""}/><circle cx="${q.x}" cy="${q.y}" r="${q.drill ? q.drill / 2 : .5}" fill="#232b3a"/><text x="${q.x}" y="${q.y - 1.5}" font-size="1.3" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${esc(q.name)}</text>`).join("")}</svg>`;
+    const b = pt.body, lb = pinLabels(pt), pad = Math.max(3, lb.ext + 1), w = b.w + 2 * pad, h = b.h + 2 * pad;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}" width="100%" style="background:#1e5a3c;border-radius:6px"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#ffd400" stroke-width=".25"/>${pt.art ? `<image href="${pt.art}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>` : ""}${pt.pads.map((q, i) => `<circle cx="${q.x}" cy="${q.y}" r="${q.r || 1}" fill="#d9a84a"${i === 0 ? ' stroke="#fff" stroke-width=".25"' : ""}/><circle cx="${q.x}" cy="${q.y}" r="${q.drill ? q.drill / 2 : .5}" fill="#232b3a"/>`).join("")}${lb.svg}</svg>`;
   }
 
   /* ---------- nhóm loại + gộp biến thể (cùng tên, chỉ khác màu) ---------- */

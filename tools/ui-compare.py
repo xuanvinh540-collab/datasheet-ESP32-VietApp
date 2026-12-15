@@ -30,7 +30,7 @@ MOVED = {
     "m:": "thanh không gian ②", "#modeBar": "thanh không gian ②",
     "Ảnh PNG": "nút Chia sẻ", "File .json": "nút Chia sẻ", "Link": "nút Chia sẻ", "Mở .json": "menu chính → Tệp",
     "mode:": "thanh không gian ②", "PCB Maker beta": "thanh không gian (05a)",
-    "#plExport": "menu File của PCB / nút Chia sẻ", "#plHelpBtn": "menu File của PCB", "#plMore": "chỉ hiện khi thanh thiếu chỗ",
+    "#plExport": "menu File của PCB / nút Chia sẻ", "#plHelpBtn": "menu File của PCB", "#plMore": "chỉ hiện khi thanh thiếu chỗ", "#plFull": "thanh trên → nút toàn màn hình (#fxFull)",
     "Tiếng Việt": "menu chính", "English": "menu chính",
     "#viewWire": "thanh không gian (03)", "#viewPcbLab": "thanh không gian (05a)", "#viewPcbStudio": "thanh không gian (05b)",
     "⤴ Chia sẻ board này": "nút Chia sẻ → Chia sẻ board này",

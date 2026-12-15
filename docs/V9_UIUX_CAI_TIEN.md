@@ -154,7 +154,7 @@ Giới hạn còn lại: nội dung kỹ thuật trong `EN_DATA` (mô tả chân
 
 Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, ẩn 0 · a11y 7 không gian: 0 nút thiếu tên, 0 chữ thiếu tương phản ở PCB / PCB mở rộng.
 
-### Việc tồn đọng (chủ dự án ghi 2026-12-15, sửa lần sau)
+### Việc tồn đọng (chủ dự án ghi 2026-12-15) — đã sửa ở vòng 7, xem bên dưới
 
 - **Kiến trúc pin không phải không gian riêng.** Hiện nó là mục "02 Kiến trúc pin" trên thanh không gian (`js/figma-shell.js`, `ITEMS` id `arch`), ngang hàng Sơ đồ chân / Wiring / PCB, là sai. Nó phải là một tab trong panel phải của Sơ đồ chân, cạnh Chân · Thông số · Tài liệu · Bảng chân (`PINS_TABS` trong `figma-shell.js`).
   Cách sửa:
@@ -183,3 +183,14 @@ Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, 
   - Nới `pad` của viewBox để chữ ngoài mép không bị cắt.
   - Kiểm luôn hộp thoại "Kiểm chân và thêm" của PCB Maker xem có vẽ cùng kiểu không.
   - Thử với QT Py CH32V203, Arduino Mega, Pico.
+
+### Vòng 7 (sửa việc tồn đọng)
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| Kiến trúc pin thành tab | Xong | Tab thứ 5 trong panel phải của Sơ đồ chân (`#fxArchTab`, `PINS_TABS` k `arch`). Thanh không gian đánh lại số 01 · 02 · 03 · 04a · 04b. `FX.go("arch")` / `FXT.openArch()` mở Sơ đồ chân rồi chọn tab |
+| Nút toàn màn hình lên thanh trên | Xong | `#fxFull` cạnh nút sáng/tối, đổi biểu tượng theo `fullscreenchange`; iPhone nhắc Thêm vào MH chính. Ẩn `#plFull` trong skin figma. Trình duyệt tích hợp của app không cấp quyền toàn màn hình nên chưa thử bật thật |
+| Nhãn chân Pinworld | Xong | `pinLabels()` trong `js/pinworld.js`: nhãn ra mép gần nhất, ngang hàng tâm chân, chữ theo khoảng cách chân, viền tối; header 2 hàng xa mép: cột trái ghi trái, cột phải ghi phải. Thử QT Py CH32V203, Arduino Mega 2560 |
+| Nút Discord | Xong | `#fxDiscord` + menu ? → discord.gg/K7DjBYeUM |
+
+Kiểm: test-mcp 19/19 · ui-compare mất 0 / ẩn 0 · a11y 0 nút thiếu tên.

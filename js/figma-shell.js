@@ -36,6 +36,8 @@
     sun: '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',
     moon: '<path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.5 4.5 0 0 0 6.6 6.6z"/>',
     chat: '<path d="M3 4.5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7.5L4.5 13v-2.6A2 2 0 0 1 3 8.5z"/><path d="M6 6.5h.01M8 6.5h.01M10 6.5h.01"/>',
+    full: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
+    unfull: '<path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/>',
     globe: '<circle cx="8" cy="8" r="5.5"/><path d="M2.5 8h11M8 2.5c1.6 1.6 1.6 9.4 0 11M8 2.5c-1.6 1.6-1.6 9.4 0 11"/>',
   };
   const ico = (k, s) => `<svg class="fx-i" viewBox="0 0 16 16" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
@@ -48,14 +50,15 @@
   /* ---------- ② không gian làm việc theo mục đích ---------- */
   const ITEMS = [
     { id: "pins", n: "01", vi: "Sơ đồ chân", en: "Pinout", go: () => clickTab("pins") },
-    { id: "arch", n: "02", vi: "Kiến trúc pin", en: "Pin plan", go: () => window.FXT && FXT.openArch() },
     { sep: true },
-    { id: "wire", n: "03", vi: "Wiring", en: "Wiring", go: () => window.APP && APP.toWiring("wire") },
-    { id: "bb", n: "04", vi: "Breadboard", en: "Breadboard", go: () => window.APP && APP.toWiring("bb") },
-    { id: "pcb", n: "05a", vi: "PCB bo nền", en: "Carrier PCB", go: () => modeBtn("pcb") || (window.APP && APP.openPcbLab(false)) },
-    { id: "studio", n: "05b", vi: "PCB mở rộng", en: "Module PCB", go: () => modeBtn("studio") || clickEl("#viewPcbStudio") },
+    { id: "wire", n: "02", vi: "Wiring", en: "Wiring", go: () => window.APP && APP.toWiring("wire") },
+    { id: "bb", n: "03", vi: "Breadboard", en: "Breadboard", go: () => window.APP && APP.toWiring("bb") },
+    { id: "pcb", n: "04a", vi: "PCB bo nền", en: "Carrier PCB", go: () => modeBtn("pcb") || (window.APP && APP.openPcbLab(false)) },
+    { id: "studio", n: "04b", vi: "PCB mở rộng", en: "Module PCB", go: () => modeBtn("studio") || clickEl("#viewPcbStudio") },
   ];
-  const GO = { calc: () => clickTab("calc"), docs: () => clickTab("docs"), pinworld: () => clickTab("pinworld") };
+  // Kiến trúc pin: tab trong panel phải của Sơ đồ chân (không còn là không gian riêng)
+  const GO = { calc: () => clickTab("calc"), docs: () => clickTab("docs"), pinworld: () => clickTab("pinworld"),
+    arch: () => { clickTab("pins"); setTimeout(() => setPinsTab("arch"), 80); } };
   ITEMS.forEach(it => { if (it.id) GO[it.id] = it.go; });
 
   function current() {
@@ -73,7 +76,16 @@
     setTimeout(sync, 1600);
   }
 
-  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn, langBtn, chatBtn;
+  let nav, menuBtn, menu, shareBtn, libBtn, helpBtn, pop, themeBtn, langBtn, chatBtn, fullBtn;
+  // toàn màn hình (ẩn thanh địa chỉ / tab trình duyệt); iPhone không có Fullscreen API → nhắc Thêm vào MH chính
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  function toggleFull() {
+    if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+    const hint = () => window.APP && APP.toast && APP.toast(T("Trên iPhone: bấm Chia sẻ (⎙) → Thêm vào MH chính để mở tràn viền 100%.", "On iPhone: tap Share → Add to Home Screen for 100% fullscreen."));
+    if (!req) return hint();
+    try { const p = req.call(el); if (p && p.catch) p.catch(hint); } catch (e) { hint(); }
+  }
   // cộng đồng Pindexio trên Discord (link mời không hết hạn)
   const DISCORD = "https://discord.gg/K7DjBYeUM";
   const openDiscord = () => window.open(DISCORD, "_blank", "noopener");
@@ -107,7 +119,10 @@
     langBtn.onclick = e => { e.stopPropagation(); openMenu(langBtn, langItems(), true); };
     chatBtn = document.createElement("button"); chatBtn.type = "button"; chatBtn.id = "fxDiscord"; chatBtn.className = "fx-ghost fx-icon";
     chatBtn.onclick = openDiscord;
-    right.append(chatBtn, langBtn, themeBtn, libBtn, shareBtn);
+    fullBtn = document.createElement("button"); fullBtn.type = "button"; fullBtn.id = "fxFull"; fullBtn.className = "fx-ghost fx-icon";
+    fullBtn.onclick = toggleFull;
+    ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => fullBtn && label()));
+    right.append(chatBtn, langBtn, themeBtn, fullBtn, libBtn, shareBtn);
     bar.appendChild(right);
 
     // ? trợ giúp nổi góc phải dưới (như Figma)
@@ -129,6 +144,8 @@
     langBtn.innerHTML = ico("globe") + `<span>${curLang().toUpperCase()}</span>`; langBtn.title = "Language · Ngôn ngữ · Idioma · 言語 · 语言"; langBtn.setAttribute("aria-label", langBtn.title);
     const dk = root.dataset.theme === "dark"; themeBtn.innerHTML = ico(dk ? "sun" : "moon");
     themeBtn.title = dk ? T("Chuyển sang giao diện sáng", "Switch to light theme") : T("Chuyển sang giao diện tối", "Switch to dark theme"); themeBtn.setAttribute("aria-label", themeBtn.title);
+    const fs = isFull(); fullBtn.innerHTML = ico(fs ? "unfull" : "full"); fullBtn.classList.toggle("on", fs);
+    fullBtn.title = fs ? T("Thoát toàn màn hình (F11)", "Exit fullscreen (F11)") : T("Toàn màn hình (F11)", "Fullscreen (F11)"); fullBtn.setAttribute("aria-label", fullBtn.title);
     chatBtn.innerHTML = ico("chat"); chatBtn.title = T("Cộng đồng Discord", "Discord community"); chatBtn.setAttribute("aria-label", chatBtn.title);
     helpBtn.title = T("Trợ giúp & tài liệu", "Help & docs"); helpBtn.setAttribute("aria-label", helpBtn.title);
     $$(".fx-phead").forEach(h => h.remove()); panelHeads();
@@ -386,7 +403,9 @@
     { k: "spec", vi: "Thông số", en: "Specs", sel: ["#spec", "#buyBox"] },
     { k: "ref", vi: "Tài liệu", en: "Reference", sel: ["#ref"] },
     { k: "about", vi: "Bảng chân", en: "Pin table", sel: ["section[data-panel='pins'] > section.seo", "#fxRight section.seo"] },
+    { k: "arch", vi: "Kiến trúc pin", en: "Pin plan", sel: [] },
   ];
+  function setPinsTab(k) { pinsLayout(); pinsTab = k; if (fxRight) pinsTabs(); }
   const marks = new Map();
   function pinsLayout() {
     const sec = $("section[data-panel='pins']"); if (!sec) return;
@@ -399,6 +418,7 @@
         const m = document.createComment("fx:" + t.k); el.before(m); marks.set(el, m);
         el.dataset.fxTab = t.k; body.appendChild(el);
       }
+      const ar = document.createElement("div"); ar.id = "fxArchTab"; ar.className = "fx-arch fx-arch-tab"; ar.dataset.fxTab = "arch"; body.appendChild(ar);
       sec.appendChild(fxRight); sec.classList.add("fx-pins");
       pinsTabs();
     } else if (!on() && fxRight) {
@@ -411,12 +431,13 @@
     bar.innerHTML = PINS_TABS.map(t => `<button type="button" role="tab" data-k="${t.k}" aria-selected="${t.k === pinsTab}">${en() ? t.en : t.vi}</button>`).join("");
     $$("button", bar).forEach(b => b.onclick = () => { pinsTab = b.dataset.k; pinsTabs(); });
     fxRight.dataset.tab = pinsTab;
+    if (pinsTab === "arch" && window.FXT && FXT.archRender) FXT.archRender(true);
     rWidth();
   }
   // Bề rộng panel phải: tab Chân hẹp (320), tab bảng dữ liệu rộng (560); kéo mép trái để đổi, nhớ riêng từng loại
   const RW = { pin: 320, wide: 560 };
   try { Object.assign(RW, JSON.parse(localStorage.getItem("fxRW") || "{}")); } catch (e) { }
-  const rKey = () => (pinsTab === "pin" ? "pin" : "wide");
+  const rKey = () => (pinsTab === "pin" ? "pin" : "wide");   // tab Kiến trúc pin dùng bề rộng "wide"
   function rWidth() {
     const sec = $("section[data-panel='pins']"); if (!sec || !fxRight) return;
     const max = Math.max(320, innerWidth - 232 - 360 - 48);
@@ -589,5 +610,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   // dùng chung cho js/figma-tools.js (Sóng 3: thanh lệnh, phím tắt, dự án, thanh trạng thái…)
-  window.FX = { go, current, openLib, openMenu, closeMenu, toggleDrawer, ico, T, esc, on, sync, shareMenu, get shareBtn() { return shareBtn; } };
+  window.FX = { go, current, setPinsTab, get pinsTab() { return pinsTab; }, openLib, openMenu, closeMenu, toggleDrawer, ico, T, esc, on, sync, shareMenu, get shareBtn() { return shareBtn; } };
 })();

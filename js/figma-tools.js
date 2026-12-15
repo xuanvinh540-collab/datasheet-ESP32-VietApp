@@ -40,7 +40,7 @@
   }
   function commands() {
     const L = [], A = window.BUILD_API, M = (A && A.M) || window.MODULES || {};
-    const W = [["pins", "01", T("Sơ đồ chân", "Pinout")], ["arch", "02", T("Kiến trúc pin", "Pin plan")], ["wire", "03", "Wiring"], ["bb", "04", "Breadboard"], ["pcb", "05a", T("PCB bo nền", "Carrier PCB")], ["studio", "05b", T("PCB mở rộng", "Module PCB")],
+    const W = [["pins", "01", T("Sơ đồ chân", "Pinout")], ["arch", "01", T("Sơ đồ chân → Kiến trúc pin", "Pinout → Pin plan")], ["wire", "02", "Wiring"], ["bb", "03", "Breadboard"], ["pcb", "04a", T("PCB bo nền", "Carrier PCB")], ["studio", "04b", T("PCB mở rộng", "Module PCB")],
       ["pinworld", "", T("Thư viện ngoài – Pinworld", "External library – Pinworld")], ["calc", "", T("Tính toán", "Calculators")], ["docs", "", T("Tài liệu", "Docs")]];
     for (const [id, n, t] of W) L.push({ g: T("Không gian", "Workspace"), t: (n ? n + " · " : "") + t, run: () => id === "pinworld" ? FX().openLib() : FX().go(id) });
     L.push({ g: T("Không gian", "Workspace"), t: T("Trang chủ", "Home"), run: () => click(".brand") });
@@ -277,9 +277,9 @@
     tag.textContent = T("Thiết kế mạch vi điều khiển, từ chân đến bo.", "Design microcontroller circuits, from pins to board.");
     if (lead) lead.before(tag);
     const F = [
-      ["pins", "01–02", T("Hiểu board", "Know the board"), T("Sơ đồ chân", "Pinout"), T("Tra từng chân, cảnh báo strapping, rồi kiểm cách mạch dùng chân ở Kiến trúc pin.", "Look up every pin and its warnings, then check how your circuit uses them in Pin plan."), T("Mở sơ đồ chân", "Open pinout")],
-      ["wire", "03–04", T("Nối mạch", "Wire it"), "Wiring · Breadboard", T("Thả linh kiện lên board, Auto Wire chọn chân an toàn, xem trên breadboard và lấy code mẫu.", "Drop parts on the board, Auto Wire picks safe pins, see it on a breadboard and grab sample code."), T("Bắt đầu nối dây", "Start wiring")],
-      ["pcb", "05", T("Làm bo", "Make a board"), T("PCB bo nền · PCB mở rộng", "Carrier · Module PCB"), T("Chuyển mạch sang PCB, AutoRoute, kiểm DRC và xuất Gerber để đặt làm.", "Turn the circuit into a PCB, AutoRoute, run DRC and export Gerbers to order."), T("Mở PCB", "Open PCB")]
+      ["pins", "01", T("Hiểu board", "Know the board"), T("Sơ đồ chân", "Pinout"), T("Tra từng chân, cảnh báo strapping, rồi kiểm cách mạch dùng chân ở Kiến trúc pin.", "Look up every pin and its warnings, then check how your circuit uses them in Pin plan."), T("Mở sơ đồ chân", "Open pinout")],
+      ["wire", "02–03", T("Nối mạch", "Wire it"), "Wiring · Breadboard", T("Thả linh kiện lên board, Auto Wire chọn chân an toàn, xem trên breadboard và lấy code mẫu.", "Drop parts on the board, Auto Wire picks safe pins, see it on a breadboard and grab sample code."), T("Bắt đầu nối dây", "Start wiring")],
+      ["pcb", "04", T("Làm bo", "Make a board"), T("PCB bo nền · PCB mở rộng", "Carrier · Module PCB"), T("Chuyển mạch sang PCB, AutoRoute, kiểm DRC và xuất Gerber để đặt làm.", "Turn the circuit into a PCB, AutoRoute, run DRC and export Gerbers to order."), T("Mở PCB", "Open PCB")]
     ];
     fl = document.createElement("section"); fl.className = "fx-flows"; fl.dataset.l = L; fl.setAttribute("aria-label", T("Ba bước chính", "Three main steps"));
     fl.innerHTML = F.map(([id, n, k, h, p, b]) => `<article class="fx-flow fx-flow-${id}"><svg viewBox="0 0 122 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ART[id]}</svg><span class="fx-fk"><i>${n}</i>${esc(k)}</span><h2>${esc(h)}</h2><p>${esc(p)}</p><button type="button" data-go="${id}">${esc(b)} →</button></article>`).join("");
@@ -291,12 +291,8 @@
      Đọc mạch đã lưu của board đang chọn (build:<board>) + dữ liệu chân của board (APP.pins):
      xung đột chân, chân strapping / có lưu ý đang bị dùng, bus I2C / SPI, trùng địa chỉ I2C, GPIO còn trống. Chỉ đọc. */
   let archOnlyUsed = false;
-  function archSection() {
-    let sec = $("main > section[data-panel='arch']");
-    if (!sec) { sec = document.createElement("section"); sec.dataset.panel = "arch"; sec.className = "fx-arch"; sec.hidden = true; sec.setAttribute("aria-label", T("Kiến trúc pin", "Pin plan")); ($("main > section[data-panel='pins']") || $("main")).after(sec); }
-    return sec;
-  }
-  function openArch() { archSection(); window.APP && APP.setTab("arch"); archRender(true); }
+  // hiện ở tab "Kiến trúc pin" trong panel phải của Sơ đồ chân (#fxArchTab do figma-shell.js tạo)
+  function openArch() { FX().go("arch"); }
   function archData() {
     const b = window.APP && APP.state && APP.state.b; if (!b) return null;
     const pins = APP.pins || [], M = window.MODULES || (window.BUILD_API && BUILD_API.M) || {};
@@ -334,15 +330,13 @@
     return { b, rows, issues, i2c, spi, buses: o.buses || [{}], nMods: (o.mods || []).length, gTotal: gp.length, gUsed: gp.filter(r => r.u.length).length };
   }
   function archRender(force) {
-    const sec = $("main > section[data-panel='arch']"); if (!sec || sec.hidden) return;
+    const sec = $("#fxArchTab"), rp = $("#fxRight"); if (!sec || !rp || rp.dataset.tab !== "arch" || ws() !== "pins") return;
     const D = archData(); if (!D) { sec.innerHTML = `<p class="fx-empty">${T("Chọn một board ở Sơ đồ chân trước.", "Pick a board in Pinout first.")}</p>`; return; }
-    document.title = T("Kiến trúc pin · ", "Pin plan · ") + D.b.name + " | Pindexio";
     const ST = { bad: [T("Xung đột", "Conflict"), "bad"], strap: ["Strapping", "warn"], note: [T("Có lưu ý", "Note"), "info"], ok: [T("Đang dùng", "In use"), "ok"], free: [T("Trống", "Free"), "free"], pwr: [T("Nguồn", "Power"), "pwr"], na: ["—", "free"] };
     const nBad = D.issues.filter(i => i[0] === "bad").length, nWarn = D.issues.filter(i => i[0] === "warn").length;
     const bus0 = D.buses[0] || {}, busRows = Object.entries(bus0).sort();
     const rows = D.rows.filter(r => !archOnlyUsed || r.u.length).map(r => `<tr class="st-${r.st}"><td><b>${esc(r.p.name)}</b>${r.p.hdr ? `<em>${esc(r.p.hdr)}·${r.p.pn}</em>` : ""}</td><td>${r.p.gpio == null ? "" : r.p.gpio}</td><td>${esc((r.p.fn || []).slice(0, 3).join(" · "))}</td><td>${r.u.map(x => `<span class="fx-use">${esc(x.nm)} <code>${esc(x.label)}</code></span>`).join("")}</td><td><span class="fx-st fx-st-${ST[r.st][1]}">${ST[r.st][0]}</span></td></tr>`).join("");
-    const html = `<div class="fx-arch-head"><div><h1>${T("Kiến trúc pin", "Pin plan")}</h1><p>${T("Kiểm tra cách mạch dùng chân của board: xung đột, chân strapping, bus. Đọc từ mạch Wiring đã lưu.", "How your circuit uses the board's pins: conflicts, strapping pins, buses. Read from the saved Wiring circuit.")}</p></div>
-      <label class="fx-arch-board">Board <select>${(window.BOARDS || []).map(b => `<option value="${esc(b.id)}"${b.id === D.b.id ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label>
+    const html = `<div class="fx-arch-head"><div><h2>${T("Kiến trúc pin", "Pin plan")} · ${esc(D.b.name)}</h2><p>${T("Kiểm tra cách mạch dùng chân của board: xung đột, chân strapping, bus. Đọc từ mạch Wiring đã lưu.", "How your circuit uses the board's pins: conflicts, strapping pins, buses. Read from the saved Wiring circuit.")}</p></div>
       <button type="button" class="fx-arch-go" data-go="wire">${T("Sửa ở Wiring", "Edit in Wiring")}</button></div>
       <div class="fx-arch-grid"><div class="fx-arch-main"><div class="fx-arch-cards">
         <div class="fx-card"><b>${D.gUsed}/${D.gTotal}</b><span>${T("GPIO đang dùng", "GPIO in use")}</span></div>
@@ -360,7 +354,6 @@
           ${D.spi.length ? `<ul>${D.spi.map(d => `<li>${esc(d.nm)}${d.cs ? ` · CS <code>${esc(d.cs)}</code>` : ""}</li>`).join("")}</ul>` : ""}</div>
       </aside></div>`;
     if (!force && sec.dataset.h === html) return; sec.dataset.h = html; sec.innerHTML = html;
-    $(".fx-arch-board select", sec).onchange = async e => { window.APP && APP.selectBoard(e.target.value); await wait(120); openArch(); };
     $(".fx-arch-go", sec).onclick = () => FX().go("wire");
     $(".fx-arch-only", sec).onchange = e => { archOnlyUsed = e.target.checked; archRender(true); };
   }
@@ -383,7 +376,7 @@
   }
 
   /* ---------- khởi động ---------- */
-  function tick() { if (!on()) { if (ws() === "arch") FX().go("pins"); projUI(); libUI(); stepsUI(); statusUI(); homeUI(); recentsUI(); return; } projBuild(); projUI(); libUI(); dropSetup(); stepsUI(); statusUI(); if (ws() === "home") { homeUI(); recentsUI(); } if (ws() === "arch") archRender(); }
+  function tick() { if (!on()) { projUI(); libUI(); stepsUI(); statusUI(); homeUI(); recentsUI(); return; } projBuild(); projUI(); libUI(); dropSetup(); stepsUI(); statusUI(); if (ws() === "home") { homeUI(); recentsUI(); } if (ws() === "pins") archRender(); }
   function start() {
     addEventListener("keydown", e => {
       if (!on()) return; const k = e.key.toLowerCase();
@@ -398,6 +391,6 @@
     setInterval(() => { if (isPcb()) statusUI(); }, 2000);
     prefetchSetup(); tick();
   }
-  window.FXT = { palette, keys, addPart, srcOf, openArch };
+  window.FXT = { palette, keys, addPart, srcOf, openArch, archRender };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else setTimeout(start, 0);
 })();

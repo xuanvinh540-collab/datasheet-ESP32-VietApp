@@ -281,6 +281,7 @@
 :root[data-skin="figma"] .fx-rpanel[data-tab="spec"] .fx-rbody > [data-fx-tab="spec"],
 :root[data-skin="figma"] .fx-rpanel[data-tab="ref"] .fx-rbody > [data-fx-tab="ref"],
 :root[data-skin="figma"] .fx-rpanel[data-tab="about"] .fx-rbody > [data-fx-tab="about"] { display: block !important; }
+:root[data-skin="figma"] .fx-rpanel[data-tab="arch"] .fx-rbody > [data-fx-tab="arch"] { display: flex !important; }
 :root[data-skin="figma"] .fx-rbody > .card {
   position: static !important; max-height: none !important; box-shadow: none !important; border-radius: 0 !important;
   margin: 0 !important; padding: 12px 14px !important; background: none !important; font-size: 12px;
@@ -717,3 +718,16 @@
 
 /* v9 vòng 6: chữ build trên nền canvas sáng */
 :root[data-skin="figma"]:not([data-theme="dark"]) .pcblab #plBuild { color: #555; }
+
+/* v9 vòng 7: Kiến trúc pin là tab trong panel phải của Sơ đồ chân */
+:root[data-skin="figma"] .fx-arch-tab { flex-direction: column; gap: 10px; padding: 12px; }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-head { align-items: flex-start; gap: 8px; }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-head > div { min-width: 0; }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-head h2 { font: 600 14px var(--sans); margin: 0 0 2px; }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-grid { display: flex; flex-direction: column; gap: 10px; }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root[data-skin="figma"] .fx-arch-tab .fx-arch-tbl, :root[data-skin="figma"] .fx-arch-tab .fx-arch-side { overflow: visible; box-shadow: none; border: 1px solid var(--line); }
+/* nút toàn màn hình chuyển lên thanh trên (#fxFull) → ẩn nút cũ trong thanh PCB */
+:root[data-skin="figma"] .pcblab #plFull { display: none !important; }
+:root[data-skin="figma"] #fxRightBar button#fxFull.on { color: var(--accent); }
+@media (display-mode: standalone) { :root[data-skin="figma"] #fxFull { display: none !important; } }
