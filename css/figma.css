@@ -249,6 +249,19 @@
 
 /* ⑤ Tra cứu: khung nhìn cố định – trái board, giữa sơ đồ, phải panel có tab */
 :root[data-skin="figma"] .fx-rpanel { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; }
+:root[data-skin="figma"] .fx-rpanel { position: relative; }
+.fx-rgrip { display: none; }
+@media (min-width: 1100px) {
+  :root[data-skin="figma"] .fx-rgrip { display: block; position: absolute; left: -7px; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 3; }
+  :root[data-skin="figma"] .fx-rgrip:hover, :root[data-skin="figma"] .fx-rgrip:active { background: linear-gradient(90deg, transparent 3px, var(--accent) 3px, var(--accent) 5px, transparent 5px); }
+}
+/* bảng trong panel phải: chữ gọn, cuộn ngang khi hẹp thay vì bóp chữ thành cột dọc */
+:root[data-skin="figma"] .fx-rbody table { font-size: 12px; }
+:root[data-skin="figma"] .fx-rbody th, :root[data-skin="figma"] .fx-rbody td { padding: 6px 8px; vertical-align: top; }
+:root[data-skin="figma"] .fx-rbody #specBody, :root[data-skin="figma"] .fx-rbody .tw { overflow-x: auto; }
+:root[data-skin="figma"] .fx-rbody #specBody table { min-width: 440px; }
+:root[data-skin="figma"] .fx-rbody .chips { gap: 4px; }
+:root[data-skin="figma"] .fx-rbody .chips .chip { font-size: 11px; padding: 4px 8px; }
 :root[data-skin="figma"] .fx-rtabs { display: flex; gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); flex: none; }
 :root[data-skin="figma"] .fx-rtabs button {
   border: 0; background: none; font: 500 12px var(--sans); color: var(--muted); padding: 7px 8px 9px; cursor: pointer;
@@ -269,7 +282,7 @@
 :root[data-skin="figma"] .fx-rbody .tw { overflow-x: auto; }
 @media (min-width: 1100px) {
   :root[data-skin="figma"] section.fx-pins:not([hidden]) {
-    grid-template-columns: 232px minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr) var(--fx-rw, 320px); grid-template-rows: minmax(0, 1fr);
     height: calc(100vh - 72px); overflow: hidden; align-items: stretch;
   }
   :root[data-skin="figma"] section.fx-pins > #boards { grid-column: 1; grid-row: 1; position: static; max-height: none; height: 100%; }

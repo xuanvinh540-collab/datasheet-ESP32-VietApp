@@ -284,7 +284,7 @@
     { k: "pin", vi: "Chân", en: "Pin", sel: ["#detail"] },
     { k: "spec", vi: "Thông số", en: "Specs", sel: ["#spec", "#buyBox"] },
     { k: "ref", vi: "Tài liệu", en: "Reference", sel: ["#ref"] },
-    { k: "about", vi: "Giới thiệu", en: "About", sel: ["section[data-panel='pins'] > section.seo", "#fxRight section.seo"] },
+    { k: "about", vi: "Bảng chân", en: "Pin table", sel: ["section[data-panel='pins'] > section.seo", "#fxRight section.seo"] },
   ];
   const marks = new Map();
   function pinsLayout() {
@@ -310,7 +310,29 @@
     bar.innerHTML = PINS_TABS.map(t => `<button type="button" role="tab" data-k="${t.k}" aria-selected="${t.k === pinsTab}">${en() ? t.en : t.vi}</button>`).join("");
     $$("button", bar).forEach(b => b.onclick = () => { pinsTab = b.dataset.k; pinsTabs(); });
     fxRight.dataset.tab = pinsTab;
+    rWidth();
   }
+  // Bề rộng panel phải: tab Chân hẹp (320), tab bảng dữ liệu rộng (560); kéo mép trái để đổi, nhớ riêng từng loại
+  const RW = { pin: 320, wide: 560 };
+  try { Object.assign(RW, JSON.parse(localStorage.getItem("fxRW") || "{}")); } catch (e) { }
+  const rKey = () => (pinsTab === "pin" ? "pin" : "wide");
+  function rWidth() {
+    const sec = $("section[data-panel='pins']"); if (!sec || !fxRight) return;
+    const max = Math.max(320, innerWidth - 232 - 360 - 48);
+    sec.style.setProperty("--fx-rw", Math.min(Math.max(RW[rKey()], 260), max) + "px");
+    if (!$(".fx-rgrip", fxRight)) {
+      const g = document.createElement("div"); g.className = "fx-rgrip"; g.title = T("Kéo để đổi bề rộng", "Drag to resize");
+      g.onpointerdown = e => {
+        e.preventDefault(); g.setPointerCapture(e.pointerId);
+        const x0 = e.clientX, w0 = fxRight.offsetWidth;
+        g.onpointermove = m => { RW[rKey()] = w0 + (x0 - m.clientX); rWidth(); };
+        g.onpointerup = () => { g.onpointermove = g.onpointerup = null; RW[rKey()] = fxRight.offsetWidth; localStorage.setItem("fxRW", JSON.stringify(RW)); };
+      };
+      g.ondblclick = () => { RW[rKey()] = rKey() === "pin" ? 320 : 560; localStorage.setItem("fxRW", JSON.stringify(RW)); rWidth(); };
+      fxRight.appendChild(g);
+    }
+  }
+  addEventListener("resize", () => rWidth());
   // bấm vào chân trên sơ đồ → quay về tab Chân
   document.addEventListener("click", e => {
     if (fxRight && pinsTab !== "pin" && e.target.closest && e.target.closest("section[data-panel='pins'] .stage") && e.target.closest("svg")) { pinsTab = "pin"; pinsTabs(); }
