@@ -358,5 +358,31 @@
 }
 :root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) #fxNav button[aria-current="page"] { background: #4a4a4a; color: #fff; box-shadow: none; }
 :root[data-skin="figma"][data-fx-ws="studio"] #fxNav button[aria-current="page"] { background: var(--accent-2); }
+/* 05a/05b khớp mockup: panel nổi tách khỏi mép, chữ Inter (số giữ mono), thanh công cụ chỉ icon */
+:root[data-skin="figma"] .pcblab.dk-on { padding: 8px; }
+:root[data-skin="figma"] .pcblab.dk-on .dk-mid { gap: 8px; }
+:root[data-skin="figma"] .pcblab.dk-on .dk-top:not(:empty) { margin-bottom: 8px; }
+:root[data-skin="figma"] .pcblab.dk-on .dk-bottom:not(:empty) { margin-top: 8px; display: flex; justify-content: center; }
+:root[data-skin="figma"] .pcblab #plStage { border-radius: 12px; overflow: hidden; }
+:root[data-skin="figma"] .pcblab #plPanel h4, :root[data-skin="figma"] .pcblab .mods-h, :root[data-skin="figma"] .pcblab .mods-ch .mc-t,
+:root[data-skin="figma"] .pcblab .mr-if, :root[data-skin="figma"] .pcblab .bc-chip, :root[data-skin="figma"] .pcblab .bszb button,
+:root[data-skin="figma"] .pcblab .nets button, :root[data-skin="figma"] .pcblab .bc-icon b {
+  font-family: var(--sans) !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+:root[data-skin="figma"] .pcblab #plPanel h4 { font-size: 11px !important; font-weight: 600 !important; color: #fff !important; opacity: 1 !important; }
+:root[data-skin="figma"] .pcblab .mr-if { font-size: 10px !important; color: #b3b3b3 !important; }
+/* thanh công cụ trên/dưới: chỉ icon (tên ở tooltip), gọn như toolbar UI3 */
+/* (pcb-ui2.css ép hiện span.sl bằng selector có 2 id → cần selector mạnh hơn) */
+:root[data-skin="figma"] #pcblab.pcblab #plBar.pl-bar .tb:has(> svg) > span,
+:root[data-skin="figma"] #pcblab.pcblab #plVbar.pl-vbar .tb:has(> svg) > span { display: none !important; }
+:root[data-skin="figma"] .pcblab .dk-bottom > .pl-bar { justify-content: center; width: auto !important; max-width: 100%; flex: 0 1 auto; }
+:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]),
+:root[data-skin="figma"]:is([data-fx-ws="pcb"], [data-fx-ws="studio"]) body { background: #1e1e1e !important; }
+:root[data-skin="figma"] .pcblab .pl-bar .tb { min-width: 32px; height: 32px; padding: 0 6px !important; flex-direction: row !important; gap: 4px; }
+:root[data-skin="figma"] .pcblab .pl-bar .tb svg, :root[data-skin="figma"] .pcblab .pl-vbar .tb svg { width: 16px !important; height: 16px !important; }
+:root[data-skin="figma"] .pcblab .pl-bar { min-height: 0 !important; padding: 4px 6px !important; }
+:root[data-skin="figma"] .pcblab .pl-vbar .tb { min-height: 36px !important; height: 36px; padding: 0 !important; }
+:root[data-skin="figma"] .pcblab.dk-on .pl-vbar { width: 48px !important; min-width: 48px !important; }
+:root[data-skin="figma"] .pcblab .pl-tips { display: none !important; }   /* gợi ý phím → nút ? */
 /* Góp ý chuyển vào menu "?" */
 :root[data-skin="figma"] #fbFab { display: none !important; }

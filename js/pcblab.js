@@ -2019,6 +2019,7 @@
       const m = document.createElement("div"); m._b = b; cbMenu = m; const r = w.getBoundingClientRect();
       m.style.cssText = "position:fixed;z-index:80;left:" + Math.max(4, r.right - Math.max(r.width, 74)) + "px;top:" + (r.bottom + 2) + "px;min-width:" + Math.max(r.width, 74) + "px;box-sizing:border-box;background:#1e2430;border:1px solid rgba(255,255,255,.2);border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.45);padding:2px";
       m.innerHTML = valsFn().map(x => '<div data-v="' + x + '" style="padding:4px 8px;cursor:pointer;text-align:right;font-size:12px;border-radius:3px">' + String(x).replace(".", L(",", ".")) + '</div>').join("");
+      requestAnimationFrame(() => { if (m.isConnected && r.bottom + 2 + m.offsetHeight > innerHeight - 8) m.style.top = Math.max(8, r.top - 2 - m.offsetHeight) + "px"; });   // ô ở thanh đáy: mở lên trên
       m.querySelectorAll("[data-v]").forEach(d => { d.onmouseenter = () => d.style.background = "rgba(255,255,255,.12)"; d.onmouseleave = () => d.style.background = ""; d.onclick = () => { i.value = d.dataset.v; m.remove(); cbMenu = null; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); }; });
       document.body.appendChild(m);
     };
@@ -6720,6 +6721,7 @@
     closeAllPopouts(id);
     m = document.createElement("div"); m.id = id; m.className = "pl-pop"; m.innerHTML = html; ROOT.appendChild(m);
     const r = anchor.getBoundingClientRect(); m.style.top = r.bottom + 6 + "px"; m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + "px"; m.style.width = w + "px";
+    { const h = m.offsetHeight; if (r.bottom + 6 + h > innerHeight - 8) m.style.top = Math.max(8, r.top - 6 - h) + "px"; }   // thanh dock ở đáy: không đủ chỗ phía dưới thì mở lên trên
     if (!keep) onOutside(m, () => m.remove()); return m;
   }
   function spreadFly(btn, keep) {   // thanh trượt độ thoáng đường đồng (khoảng cách giữa các đường khi tự đi dây), xổ bên trái nút
@@ -6864,7 +6866,7 @@
       if (pop) { pop.remove(); pop = null; return; }
       pop = document.createElement("div"); pop.className = "pl-pop on"; pop.style.cssText = "position:fixed;z-index:60;display:flex;flex-direction:column;gap:2px;padding:6px;min-width:160px";
       for (const b of (more._hid || []).flatMap(x => x.classList.contains("pl-grp") ? [...x.querySelectorAll("button")] : [x])) { const it = document.createElement("button"); it.type = "button"; it.className = "tb"; it.style.cssText = "justify-content:flex-start;gap:8px;width:100%"; it.innerHTML = (b.querySelector("svg") ? b.querySelector("svg").outerHTML : "") + "<span>" + ((b.querySelector("span:not(.sl)") || {}).textContent || b.title || "").split(/ – |: | [(]/)[0] + "</span>"; it.disabled = b.disabled; it.onclick = () => { pop.remove(); pop = null; b.click(); }; pop.appendChild(it); }
-      document.body.appendChild(pop); const r = more.getBoundingClientRect(); pop.style.top = r.bottom + 4 + "px"; pop.style.left = Math.max(4, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 4)) + "px";
+      document.body.appendChild(pop); const r = more.getBoundingClientRect(); pop.style.top = (r.bottom + 4 + pop.offsetHeight > innerHeight - 8 ? Math.max(8, r.top - 4 - pop.offsetHeight) : r.bottom + 4) + "px"; pop.style.left = Math.max(4, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 4)) + "px";
       setTimeout(() => document.addEventListener("pointerdown", function h(e) { if (pop && !pop.contains(e.target)) { pop.remove(); pop = null; } if (!pop) document.removeEventListener("pointerdown", h); }), 0);
     };
     const st = document.createElement("style"); st.textContent = "#plBar > .pl-ovf{display:none !important}"; document.head.appendChild(st);

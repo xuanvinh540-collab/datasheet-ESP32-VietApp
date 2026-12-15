@@ -392,13 +392,15 @@
     for (const sc of scopes) {
       const w = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT);
       let n; while ((n = w.nextNode())) {
-        if (on()) { if (EMO.test(n.nodeValue)) { orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(EMO, ""); } }
+        if (on()) { if (EMO.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest(".mod-row, .mitem, .board-card, .bc-icon, svg"))) {   // emoji làm hình linh kiện thì giữ orig.set(n, n.nodeValue); n.nodeValue = n.nodeValue.replace(EMO, ""); } }
         else if (orig.has(n)) { n.nodeValue = orig.get(n); orig.delete(n); }
       }
     }
   }
 
   function start() {
+    // PCB: mặc định thanh công cụ dock ở ĐÁY (tính năng dock sẵn có của pcblab); người dùng đã tự dock thì giữ nguyên
+    try { if (on() && !localStorage.getItem("pl-dock")) localStorage.setItem("pl-dock", JSON.stringify({ on: true, it: { bar: { m: "dock", e: "bottom" } }, w: {} })); } catch (e) { }
     buildBar();
     const mo = new MutationObserver(() => sync());
     $$("main > section[data-panel]").forEach(s => mo.observe(s, { attributes: true, attributeFilter: ["hidden"] }));
