@@ -169,3 +169,17 @@ Kiểm vòng 6: `test-mcp.js` 19/19 · `ui-compare.py` (ép `lang=vi`) mất 0, 
   - Nút đổi trạng thái theo sự kiện `fullscreenchange`.
   - Ẩn `#plFull` trong skin figma, để không có 2 nút làm cùng một việc.
   - Kiểm test-mcp, ui-compare (thêm `#plFull` vào `MOVED`).
+
+- **Nhãn chân trong Pinworld bị chồng lấn, khó đọc.** Vị trí chữ do app tự đặt: `js/pinworld.js` ~dòng 208. Fritzing chỉ cho tâm chân, bán kính pad, lỗ khoan và tên chân. Hiện mọi nhãn đều nằm giữa theo chiều ngang, ngay trên tâm chân 1,5 mm, cỡ chữ cố định 1,3, chữ trắng không viền.
+  Hậu quả:
+  - Với chân cách nhau 2,54 mm, nhãn đè lên pad của chân phía trên và không rõ thuộc chân nào.
+  - Tên dài như MOSI, MISO, +5V tràn sang các chi tiết bên cạnh.
+  - Chữ khó đọc trên pad vàng và trên ảnh board.
+
+  Cách sửa:
+  - Đưa nhãn ra phía ngoài mép board: chân gần mép trái ghi chữ sang trái (`text-anchor="end"`), gần mép phải ghi sang phải; chân ở mép trên/dưới thì ghi lên/xuống. Chữ ngang hàng tâm chân (`dominant-baseline="middle"`).
+  - Thêm viền tối quanh chữ (`stroke="#0b2a1c"`, `paint-order="stroke"`).
+  - Cỡ chữ tính theo khoảng cách nhỏ nhất giữa 2 chân (~0,5×).
+  - Nới `pad` của viewBox để chữ ngoài mép không bị cắt.
+  - Kiểm luôn hộp thoại "Kiểm chân và thêm" của PCB Maker xem có vẽ cùng kiểu không.
+  - Thử với QT Py CH32V203, Arduino Mega, Pico.
