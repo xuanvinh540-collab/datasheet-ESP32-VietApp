@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-theme="dark" data-skin="pinout">
+<html lang="vi" data-theme="dark" data-skin="figma">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="vi_VN"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sơ đồ chân LilyGO T-Display-S3 (Pinout) – GPIO, ADC, I2C, SPI | Pindex"><meta name="twitter:description" content="Sơ đồ chân LilyGO T-Display-S3 trên Pindex – nền tảng tra cứu chân, ghép linh kiện và đi dây: chức năng từng chân, cảnh báo strapping, chân an toàn theo datasheet LilyGO, kèm công cụ đấu dây breadboard và code #define."><meta name="twitter:image" content="https://pindexio.com/og/lilygo-t-display-s3.png">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sơ đồ chân LilyGO T-Display-S3 (Pinout) – GPIO, ADC, I2C, SPI | Pindex","name":"Sơ đồ chân LilyGO T-Display-S3 (Pinout) – GPIO, ADC, I2C, SPI | Pindex","description":"Sơ đồ chân LilyGO T-Display-S3 trên Pindex – nền tảng tra cứu chân, ghép linh kiện và đi dây: chức năng từng chân, cảnh báo strapping, chân an toàn theo datasheet LilyGO, kèm công cụ đấu dây breadboard và code #define.","url":"https://pindexio.com/lilygo-t-display-s3/","inLanguage":"vi","image":"https://pindexio.com/og/lilygo-t-display-s3.png","publisher":{"@type":"Organization","name":"Pindex","url":"https://pindexio.com/","logo":{"@type":"ImageObject","url":"https://pindexio.com/icon-512.png","width":512,"height":512}},"dateModified":"2026-12-07","about":{"@type":"Thing","name":"LilyGO T-Display-S3","description":"ESP32-S3 + màn hình LCD 1.9 inch ST7789 (170×320), có mạch sạc pin, 2 nút bấm."}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sơ đồ chân LilyGO T-Display-S3 (Pinout) – GPIO, ADC, I2C, SPI | Pindex","name":"Sơ đồ chân LilyGO T-Display-S3 (Pinout) – GPIO, ADC, I2C, SPI | Pindex","description":"Sơ đồ chân LilyGO T-Display-S3 trên Pindex – nền tảng tra cứu chân, ghép linh kiện và đi dây: chức năng từng chân, cảnh báo strapping, chân an toàn theo datasheet LilyGO, kèm công cụ đấu dây breadboard và code #define.","url":"https://pindexio.com/lilygo-t-display-s3/","inLanguage":"vi","image":"https://pindexio.com/og/lilygo-t-display-s3.png","publisher":{"@type":"Organization","name":"Pindex","url":"https://pindexio.com/","logo":{"@type":"ImageObject","url":"https://pindexio.com/icon-512.png","width":512,"height":512}},"dateModified":"2026-12-15","about":{"@type":"Thing","name":"LilyGO T-Display-S3","description":"ESP32-S3 + màn hình LCD 1.9 inch ST7789 (170×320), có mạch sạc pin, 2 nút bấm."}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Pindex","item":"https://pindexio.com/"},{"@type":"ListItem","position":2,"name":"LilyGO T-Display-S3","item":"https://pindexio.com/lilygo-t-display-s3/"}]}</script>
 
 <script>window.PAGE_BOARD="lilygo-t-display-s3";window.PAGE_LANG="vi";</script><!--/SEO-->
@@ -26,22 +26,23 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg?v=1794559990" type="image/svg+xml"><link rel="icon" href="/icon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=1795275105">
-<link rel="stylesheet" href="css/retro.css?v=1795275105" id="skin-8bit" disabled>
-<link rel="stylesheet" href="css/pinout.css?v=1795275105" id="skin-pinout">
-<link rel="stylesheet" href="css/amber.css?v=1795275105" id="skin-amber" disabled>
-<link rel="stylesheet" href="css/pcblab.css?v=1795275105">
-<link rel="stylesheet" href="css/custom.css?v=1795275105" id="custom-css">
-<link rel="stylesheet" href="css/pcb-ui2.css?v=1795275105"><link rel="stylesheet" href="css/pcb-studio.css?v=1795275105"><script>/* giao diện PCB: ?ui=ui2 (mặc định) | studio (thử, đang tạm cất) | old – nhớ lựa chọn; skin 8bit tự về ui2 */try{var m=/[?&]ui=(studio|ui2|old)/.exec(location.search),u;if(m){u=m[1];localStorage.setItem("pcb-ui",u)}else u=localStorage.getItem("pcb-ui")||"ui2";var c=document.documentElement.classList;if(u==="old")c.add("ui-old");else if(u==="studio"&&localStorage.getItem("skin")!=="8bit")c.add("ui-studio")}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=1795275106">
+<link rel="stylesheet" href="css/retro.css?v=1795275106" id="skin-8bit" disabled>
+<link rel="stylesheet" href="css/pinout.css?v=1795275106" id="skin-pinout">
+<link rel="stylesheet" href="css/amber.css?v=1795275106" id="skin-amber" disabled>
+<link rel="stylesheet" href="css/pcblab.css?v=1795275106">
+<link rel="stylesheet" href="css/custom.css?v=1795275106" id="custom-css">
+<link rel="stylesheet" href="css/pcb-ui2.css?v=1795275106"><link rel="stylesheet" href="css/pcb-studio.css?v=1795275106"><script>/* giao diện PCB: ?ui=ui2 (mặc định) | studio (thử, đang tạm cất) | old – nhớ lựa chọn; skin 8bit tự về ui2 */try{var m=/[?&]ui=(studio|ui2|old)/.exec(location.search),u;if(m){u=m[1];localStorage.setItem("pcb-ui",u)}else u=localStorage.getItem("pcb-ui")||"ui2";var c=document.documentElement.classList;if(u==="old")c.add("ui-old");else if(u==="studio"&&localStorage.getItem("skin")!=="8bit")c.add("ui-studio")}catch(e){}</script>
 
-<link rel="stylesheet" href="/sketchwb/sketchwb-pcb.css?v=1795275105">
+<link rel="stylesheet" href="css/figma.css?v=1795275106" id="skin-figma">
+<link rel="stylesheet" href="/sketchwb/sketchwb-pcb.css?v=1795275106">
 <script src="/sketchwb/core/model.js" defer></script>
 <script src="/sketchwb/core/solver.js" defer></script>
 <script src="/sketchwb/core/geometry-ops.js" defer></script>
-<script src="/sketchwb/tools/tools.js?v=1795275105" defer></script>
-<script src="/sketchwb/sketchwb-pcb.js?v=1795275105" defer></script>
-<script src="/js/pl-siderz.js?v=1795275105" defer></script><script src="/js/pl-shortlabels.js?v=1795275105" defer></script><script src="/js/pl-touch.js?v=1795275105" defer></script>
+<script src="/sketchwb/tools/tools.js?v=1795275106" defer></script>
+<script src="/sketchwb/sketchwb-pcb.js?v=1795275106" defer></script>
+<script src="/js/figma-shell.js?v=1795275106" defer></script><script src="/js/pl-siderz.js?v=1795275106" defer></script><script src="/js/pl-shortlabels.js?v=1795275106" defer></script><script src="/js/pl-touch.js?v=1795275106" defer></script>
 </head>
 <body>
 <header class="appbar">
@@ -55,7 +56,7 @@
   </nav>
   <div class="daynight langsw" id="langSw" role="group" aria-label="Ngôn ngữ"><button data-l="vi" title="Tiếng Việt"><svg viewBox="0 0 30 20" width="22" height="15" aria-hidden="true"><rect width="30" height="20" fill="#da251d"/><polygon points="15,4 16.2,8.3 20.7,8.3 17.1,10.9 18.4,15.2 15,12.6 11.6,15.2 12.9,10.9 9.3,8.3 13.8,8.3" fill="#ff0"/></svg></button><button data-l="en" title="English"><svg viewBox="0 0 60 30" width="22" height="15" aria-hidden="true"><clipPath id="gbc"><rect width="60" height="30"/></clipPath><g clip-path="url(#gbc)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#c8102e" stroke-width="2.4"/><path d="M30,0V30M0,15H60" stroke="#fff" stroke-width="10"/><path d="M30,0V30M0,15H60" stroke="#c8102e" stroke-width="6"/></g></svg></button></div>
   <div class="daynight" role="group" aria-label="Sáng / tối"><button id="tLight" aria-label="Giao diện sáng">☀</button><button id="tDark" aria-label="Giao diện tối">☾</button></div>
-  <select id="skin" class="skin" aria-label="Chọn giao diện"><option value="pinout">Pindex</option><option value="8bit">8-bit</option><option value="amber">Hổ phách</option><option value="clean">Simple</option></select>
+  <select id="skin" class="skin" aria-label="Chọn giao diện"><option value="figma">Figma</option><option value="pinout">Pindex</option><option value="8bit">8-bit</option><option value="amber">Hổ phách</option><option value="clean">Simple</option></select>
 </header>
 
 <main>
@@ -146,22 +147,22 @@
   <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
   <p class="lb-hint">Kéo để di chuyển · chụm 2 ngón / cuộn chuột để zoom · chạm đúp để phóng to</p>
 </div>
-<script src="js/i18n-data.js?v=1795275105"></script>
-<script src="js/i18n.js?v=1795275105"></script>
-<script src="js/boards.js?v=1795275105"></script>
-<script src="js/specs.js?v=1795275105"></script>
-<script src="js/learn.js?v=1795275105"></script>
-<script src="js/modules.js?v=1795275105"></script>
-<script src="js/settings.js?v=1795275105"></script>
-<script src="js/affiliates.js?v=1795275105"></script>
-<script src="js/aff.js?v=1795275105"></script>
-<script src="js/seo-body.js?v=1795275105"></script>
+<script src="js/i18n-data.js?v=1795275106"></script>
+<script src="js/i18n.js?v=1795275106"></script>
+<script src="js/boards.js?v=1795275106"></script>
+<script src="js/specs.js?v=1795275106"></script>
+<script src="js/learn.js?v=1795275106"></script>
+<script src="js/modules.js?v=1795275106"></script>
+<script src="js/settings.js?v=1795275106"></script>
+<script src="js/affiliates.js?v=1795275106"></script>
+<script src="js/aff.js?v=1795275106"></script>
+<script src="js/seo-body.js?v=1795275106"></script>
 <script>/* Trang admin chỉ tải khi cần: Ctrl+Shift+E, thêm ?edit vào URL, hoặc bấm logo 5 lần liền (dùng được trên điện thoại).
-   Đặt TRƯỚC app.js vì app sẽ xoá ?edit khỏi URL, nên phải đọc nó ngay. */(function(){var edit=/[?&]edit(&|$)/.test(location.search);var go=function(){if(window.adminOpen)return window.adminOpen();var s=document.createElement("script");s.src="js/admin.js?v=1795275105";s.onload=function(){window.adminOpen&&window.adminOpen()};document.body.appendChild(s)};addEventListener("keydown",function(e){if(e.ctrlKey&&e.shiftKey&&(e.key==="E"||e.key==="e")){e.preventDefault();go()}});var n=0,t=0;addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".brand");if(!b)return;var k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;go()}});if(edit)addEventListener("load",go)})();</script>
-<script src="js/images.js?v=1795275105"></script>
-<script src="js/app.js?v=1795275105"></script>
-<script src="js/feedback.js?v=1795275105" defer></script>
-<script src="js/bom.js?v=1795275105" defer></script>
+   Đặt TRƯỚC app.js vì app sẽ xoá ?edit khỏi URL, nên phải đọc nó ngay. */(function(){var edit=/[?&]edit(&|$)/.test(location.search);var go=function(){if(window.adminOpen)return window.adminOpen();var s=document.createElement("script");s.src="js/admin.js?v=1795275106";s.onload=function(){window.adminOpen&&window.adminOpen()};document.body.appendChild(s)};addEventListener("keydown",function(e){if(e.ctrlKey&&e.shiftKey&&(e.key==="E"||e.key==="e")){e.preventDefault();go()}});var n=0,t=0;addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".brand");if(!b)return;var k=Date.now();n=k-t<1500?n+1:1;t=k;if(n>=5){n=0;go()}});if(edit)addEventListener("load",go)})();</script>
+<script src="js/images.js?v=1795275106"></script>
+<script src="js/app.js?v=1795275106"></script>
+<script src="js/feedback.js?v=1795275106" defer></script>
+<script src="js/bom.js?v=1795275106" defer></script>
 
 </body>
 </html>

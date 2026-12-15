@@ -1,0 +1,144 @@
+/* ============================================================
+   Skin "Figma" (v9) – chỉ có hiệu lực khi html[data-skin="figma"].
+   Kim chỉ nam: Figma UI3 (panel nổi, mật độ dày, chữ 11–13 px, nhấn xanh #0d99ff).
+   Không dùng tài sản của Figma: font Inter / JetBrains Mono (OFL), icon tự vẽ.
+   Màu mang nghĩa điện (--c-power, --c-gnd, --c-gpio…) GIỮ NGUYÊN.
+   ============================================================ */
+
+/* ---------- 1. Token ---------- */
+:root[data-skin="figma"] {
+  --bg: #f5f5f5; --surface: #ffffff; --surface2: #f5f5f5; --fg: #1e1e1e; --muted: #6b6b6b; --line: #e6e6e6;
+  --accent: #0d99ff; --accent-fg: #fff; --accent-2: #9747ff; --canvas: #f5f5f5; --silk: #ffffff;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r: 13px; --r-s: 8px; --r-pill: 9999px;
+  --shadow: 0 2px 8px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.12);
+  --fx-row: 32px; --fx-ui: 12px; --fx-label: 11px;
+  color-scheme: light;
+}
+:root[data-skin="figma"][data-theme="dark"] {
+  --bg: #1e1e1e; --surface: #2c2c2c; --surface2: #383838; --fg: #ffffff; --muted: #b3b3b3; --line: #444444;
+  --accent: #0d99ff; --accent-fg: #fff; --canvas: #1e1e1e; --silk: #2c2c2c; --c-gnd: #8a8a8a;
+  --shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.1);
+  color-scheme: dark;
+}
+:root[data-skin="figma"] body { font: 13px/1.45 var(--sans); background: var(--bg); letter-spacing: -.005em; }
+:root[data-skin="figma"] .card { border: 0; border-radius: var(--r); box-shadow: var(--shadow); }
+:root[data-skin="figma"] :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- 2. Thanh trên: ① menu/brand · ② tab mục đích · ③ tiện ích ---------- */
+:root[data-skin="figma"] .appbar {
+  min-height: 48px; padding: 6px 12px; gap: 10px; background: var(--surface); backdrop-filter: none;
+  border-bottom: 1px solid var(--line); box-shadow: none;
+}
+:root[data-skin="figma"] .appbar::before { display: none !important; }
+:root[data-skin="figma"] .appbar .brand img { width: 28px; height: 28px; }
+:root[data-skin="figma"] .appbar .brand b { font-size: 14px; letter-spacing: .02em; }
+:root[data-skin="figma"] .appbar .brand b .wm-n { color: var(--fg) !important; }
+:root[data-skin="figma"] .appbar .brand b .wm-c { color: var(--accent) !important; }
+:root[data-skin="figma"] .appbar .brand > div > span { display: none; }
+:root[data-skin="figma"] .appbar .tabbar,
+:root[data-skin="figma"] .appbar .modebar { display: none !important; }   /* thay bằng #fxNav */
+:root[data-skin="figma"] .daynight { background: var(--surface2); border: 0; border-radius: var(--r-s); padding: 2px; }
+:root[data-skin="figma"] .daynight button { border-radius: 6px; }
+:root[data-skin="figma"] .daynight button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 0 0 .5px rgba(0,0,0,.15); color: var(--fg); }
+:root[data-skin="figma"] select.skin { border: 0; background: var(--surface2); border-radius: var(--r-s); height: 30px; padding: 0 8px; font-size: 12px; }
+
+#fxNav { display: none; }
+:root[data-skin="figma"] #fxNav {
+  display: flex; gap: 2px; margin: 0 auto; padding: 3px; border-radius: 10px; background: var(--surface2);
+  overflow-x: auto; scrollbar-width: none; max-width: 100%;
+}
+:root[data-skin="figma"] #fxNav button {
+  flex: none; border: 0; background: none; height: 30px; padding: 0 11px; border-radius: 7px;
+  font: 500 12px var(--sans); color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+:root[data-skin="figma"] #fxNav button i { font: 600 10px var(--mono); opacity: .6; font-style: normal; }
+:root[data-skin="figma"] #fxNav button:hover { color: var(--fg); }
+:root[data-skin="figma"] #fxNav button[aria-current="page"] { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.06); }
+:root[data-skin="figma"][data-theme="dark"] #fxNav button[aria-current="page"] { background: #4a4a4a; color: #fff; box-shadow: none; }
+:root[data-skin="figma"] #fxNav button[data-fx="studio"][aria-current="page"] { background: var(--accent-2); color: #fff; }
+:root[data-skin="figma"] #fxNav .sep { flex: none; width: 1px; margin: 6px 3px; background: var(--line); }
+
+/* ---------- 3. Điều khiển chung ---------- */
+:root[data-skin="figma"] .seg, :root[data-skin="figma"] .tabbar { border: 0; background: var(--surface2); border-radius: var(--r-s); padding: 2px; }
+:root[data-skin="figma"] .seg button { font: 500 12px var(--sans); border-radius: 6px; padding: 6px 10px; color: var(--muted); }
+:root[data-skin="figma"] .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 .5px rgba(0,0,0,.15); }
+:root[data-skin="figma"] .seg .wire-btn { background: var(--accent) !important; color: #fff !important; font-weight: 600; }
+:root[data-skin="figma"] .seg .wire-btn.pcblab-btn { background: var(--surface2) !important; color: var(--fg) !important; }
+:root[data-skin="figma"] .chip { font: 500 11px var(--sans); padding: 4px 10px; border-color: var(--line); background: var(--surface); }
+:root[data-skin="figma"] .chip[aria-pressed="true"] { background: var(--fg); color: var(--surface); }
+:root[data-skin="figma"] .icon-btn { border-radius: var(--r-s); border: 0; background: var(--surface2); }
+:root[data-skin="figma"] input[type="search"], :root[data-skin="figma"] .search,
+:root[data-skin="figma"] .bbar select, :root[data-skin="figma"] input:not([type]),
+:root[data-skin="figma"] input[inputmode] { border-radius: 6px; border: 1px solid transparent; background: var(--surface2); }
+:root[data-skin="figma"] .search:focus-within, :root[data-skin="figma"] input:focus { border-color: var(--accent); }
+:root[data-skin="figma"] h1, :root[data-skin="figma"] h2, :root[data-skin="figma"] h3 { letter-spacing: -.015em; font-weight: 600; }
+:root[data-skin="figma"] .muted.small, :root[data-skin="figma"] .small { font-size: 12px; }
+
+/* ---------- 4. 01 Tra cứu: danh sách board = panel trái nổi, chi tiết = panel phải ---------- */
+:root[data-skin="figma"] main { padding: 12px; }
+@media (min-width: 1100px) {
+  :root[data-skin="figma"] section[data-panel="pins"]:not([hidden]) {
+    display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 12px; align-items: start;
+  }
+  :root[data-skin="figma"] section[data-panel="pins"] > * { grid-column: 2; }
+  :root[data-skin="figma"] #boards {
+    grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 60px; flex-direction: column; flex-wrap: nowrap;
+    overflow: auto; max-height: calc(100vh - 72px); background: var(--surface); border-radius: var(--r);
+    box-shadow: var(--shadow); padding: 8px; gap: 2px; margin: 0; scroll-snap-type: none;
+  }
+  :root[data-skin="figma"] #boards::before { content: "Board"; font: 600 11px var(--sans); color: var(--fg); padding: 6px 8px 8px; }
+  :root[data-skin="figma"] #boards > * { flex: none; width: 100%; min-height: 0; }
+  :root[data-skin="figma"] .layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
+}
+:root[data-skin="figma"] #boards > button { border-radius: var(--r-s); border: 0; box-shadow: none; background: none; text-align: left; font-size: 12px; }
+:root[data-skin="figma"] #boards > button:hover { background: var(--surface2); }
+:root[data-skin="figma"] #boards > button[aria-pressed="true"], :root[data-skin="figma"] #boards > button.on,
+:root[data-skin="figma"] #boards > button[aria-current] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); }
+:root[data-skin="figma"] .stage { background: var(--surface); }
+:root[data-skin="figma"] .stage-head h1 { font-size: 16px; }
+:root[data-skin="figma"] .canvas-wrap { background: var(--canvas); border-radius: var(--r-s); }
+:root[data-skin="figma"] .detail { top: 60px; max-height: calc(100vh - 72px); font-size: 12px; padding: 14px; }
+:root[data-skin="figma"] .detail h2, :root[data-skin="figma"] .detail h3 { font-size: 13px; }
+:root[data-skin="figma"] .spec, :root[data-skin="figma"] .buy { margin-top: 12px; }
+
+/* ---------- 5. 03/04 Wiring + Breadboard: 3 panel nổi ---------- */
+:root[data-skin="figma"] .bwrap { gap: 12px; }
+@media (min-width: 1100px) { :root[data-skin="figma"] .bwrap { grid-template-columns: 248px minmax(0, 1fr) 300px; } }
+:root[data-skin="figma"] .bstage { background: var(--canvas); box-shadow: none; padding: 8px; }
+:root[data-skin="figma"] .bbar { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 6px; gap: 4px; }
+:root[data-skin="figma"] .bbar button { border-radius: 7px; font: 500 12px var(--sans); }
+:root[data-skin="figma"] .blist, :root[data-skin="figma"] .bside { font-size: 12px; top: 60px; max-height: calc(100vh - 72px); }
+:root[data-skin="figma"] .mods-cat > summary { font: 600 11px var(--sans); padding: 8px 6px; }
+:root[data-skin="figma"] .mod-row { height: var(--fx-row); padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+:root[data-skin="figma"] .mod-row[aria-pressed="true"] { box-shadow: none; border-color: transparent; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+:root[data-skin="figma"] .mitem { border-left-width: 1px; border-color: var(--line); border-radius: 6px; font-size: 12px; }
+:root[data-skin="figma"] .mitem.on { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); }
+:root[data-skin="figma"] .bcard { border-left-width: 1px; border-radius: var(--r-s); }
+
+/* ---------- 6. Tính toán / Tài liệu / Home: nhịp figma.com ---------- */
+:root[data-skin="figma"] .calc h3 { font-size: 15px; }
+:root[data-skin="figma"] .calc .out { border-radius: var(--r-s); }
+:root[data-skin="figma"] #home h1 { font-weight: 600; letter-spacing: -.03em; }
+:root[data-skin="figma"] #home .card, :root[data-skin="figma"] #docsAll .card { border-radius: 24px; }
+
+/* ---------- 7. Di động ---------- */
+@media (max-width: 760px) {
+  :root[data-skin="figma"] .appbar { flex-wrap: wrap; }
+  :root[data-skin="figma"] #fxNav { order: 10; width: 100%; margin: 0; }
+  :root[data-skin="figma"] main { padding: 8px; }
+}
+
+/* Shift+\ : ẩn/hiện panel như Figma */
+:root[data-skin="figma"][data-fx-nopanels] #boards, :root[data-skin="figma"][data-fx-nopanels] .detail,
+:root[data-skin="figma"][data-fx-nopanels] .blist, :root[data-skin="figma"][data-fx-nopanels] .bside { display: none !important; }
+:root[data-skin="figma"][data-fx-nopanels] section[data-panel="pins"]:not([hidden]) { grid-template-columns: 0 minmax(0, 1fr); }
+:root[data-skin="figma"][data-fx-nopanels] .layout, :root[data-skin="figma"][data-fx-nopanels] .bwrap { grid-template-columns: minmax(0, 1fr); }
+
+/* Nút Wiring / Module PCB / PCB Maker trong đầu sơ đồ chân trùng với thanh mục đích → ẩn */
+:root[data-skin="figma"] .stage-head .seg .wire-btn { display: none !important; }
+
+/* sketchwb-pcb.css đặt màu chữ sáng cho body/main (giả định nền tối) → trả về token của skin */
+:root[data-skin="figma"] body, :root[data-skin="figma"] main { background: var(--bg) !important; color: var(--fg) !important; }
+:root[data-skin="figma"] .seg button, :root[data-skin="figma"] .mod-row { border-radius: 6px !important; }
