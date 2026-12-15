@@ -106,3 +106,15 @@ Mỗi GĐ: 1 nhánh con từ `v9` (`v9-gd2-token`…), merge về `v9` khi đạ
 
 ## 6. Danh sách "không mất tính năng"
 Sơ đồ chân (mọi board, OEM, sch) · bộ lọc chip · spec/datasheet/buy · Tính toán · Tài liệu · Pinworld · Nối dây (Auto Wire, Arrange, Style, Xoay, Lật, Dãn dây, Đồng bộ, Kiểm PCB, Reset, Export) · Breadboard (1–3 tấm, đổi board chính, cụm màn hình/cảm ứng/SD) · PCB Maker (footprint, DRC, autoroute A*, Gerber, Line/Trim/Fillet, Dim, Template) · Module PCB (khối Cơ bản/SMD/Pinworld, lưu khối `kind:"pcb"`, mở bản gốc, `rev`) · MCP/AI từ xa · i18n VI/EN · sáng/tối · 4 skin cũ · PWA · admin.
+
+## 7. Tiến độ thực hiện (cập nhật 15/12/2026)
+| GĐ | Trạng thái | Ghi chú |
+|---|---|---|
+| 0 | Xong | Clone `pindexio-v9_figmastyle`, nhánh `v9`, cổng thử 8869 |
+| 2 | Xong | `css/figma.css`: token sáng/tối, Inter/JetBrains Mono, nút/chip/ô nhập; skin "Figma" mặc định, mặc định sáng; khoá lưu `skin9` để không lẫn v8 |
+| 3 | Xong (phần thanh ②) | `js/figma-shell.js`: thanh tab theo mục đích 01 · Pinworld · 03 · 04 · 05a · 05b · Tính toán · Tài liệu; Shift+\ ẩn/hiện panel |
+| 4 | Xong (bản đầu) | 01: board thành panel trái nổi, chi tiết panel phải; 03/04: 3 panel, toolbar nổi ở đáy, bỏ hàng chế độ trùng; 05a/05b: bảng màu UI3 tối, nhấn xanh (05a) / tím (05b) |
+| 5–7 | Chưa làm | Ngăn Dữ liệu ⑦, thư viện 3 nguồn S/C/M, trang Dự án |
+| Kiểm | Đạt | `test-mcp.js` 19/19; không lỗi console; thử 1440×900 sáng/tối và 375×812 |
+
+Tự vấn đã xử lý: chữ nhạt ở chế độ sáng (do `sketchwb-pcb.css` ép màu body) → trả về token; nút Wiring/Module PCB/PCB Maker trùng thanh ② → ẩn; bấm Wiring lần đầu rơi vào Breadboard (trạng thái lưu) → thanh ② tự thử lại.

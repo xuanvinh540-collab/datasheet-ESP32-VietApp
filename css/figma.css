@@ -142,3 +142,30 @@
 /* sketchwb-pcb.css đặt màu chữ sáng cho body/main (giả định nền tối) → trả về token của skin */
 :root[data-skin="figma"] body, :root[data-skin="figma"] main { background: var(--bg) !important; color: var(--fg) !important; }
 :root[data-skin="figma"] .seg button, :root[data-skin="figma"] .mod-row { border-radius: 6px !important; }
+
+/* Wiring/Breadboard: bỏ hàng Nối dây|Breadboard|PCB Maker (đã có ở thanh mục đích);
+   thanh công cụ thành dãy nổi ở ĐÁY khung, như toolbar UI3 */
+:root[data-skin="figma"] .bbar .bmode { display: none !important; }
+:root[data-skin="figma"] .bstage { display: flex; flex-direction: column; min-height: calc(100vh - 72px); }
+:root[data-skin="figma"] .bstage > svg { flex: 1; }
+:root[data-skin="figma"] .bstage > .bbar { order: 9; position: sticky; bottom: 12px; align-self: center; margin: 8px 0 0; z-index: 5; max-width: 100%; }
+:root[data-skin="figma"] .bbar .bbtn { border: 0; background: none; border-radius: 7px; min-width: 44px; }
+:root[data-skin="figma"] .bbar .bbtn:hover { background: var(--surface2); }
+:root[data-skin="figma"] .bbar .bbtn[aria-pressed="true"], :root[data-skin="figma"] .bbar .bbtn.on { background: var(--accent); color: #fff; }
+
+/* ---------- 05a/05b PCB: giữ nền tối (như Figma Dev Mode), đổi sang bảng màu UI3 tối + nhấn xanh ---------- */
+:root[data-skin="figma"] .pcblab {
+  --surface: #2c2c2c; --surface2: #383838; --line: #444; --line2: #555; --fg: #fff; --muted: #b3b3b3; --canvas: #1e1e1e;
+  --accent: #0d99ff; --accent-fg: #fff; --accent-soft: rgba(13,153,255,.16); --accent-line: rgba(13,153,255,.55);
+  font-family: var(--sans);
+}
+:root[data-skin="figma"] .pcblab[data-studio] { --accent: #9747ff; --accent-soft: rgba(151,71,255,.18); --accent-line: rgba(151,71,255,.6); }
+:root[data-skin="figma"] main:has(> section[data-panel="pcblab"]:not([hidden])) { background: #1e1e1e !important; }
+:root[data-skin="figma"] .pcblab { background: #1e1e1e !important; color: #fff !important; }
+:root[data-skin="figma"] .pcblab .pl-bar, :root[data-skin="figma"] .pcblab .pl-vbar, :root[data-skin="figma"] .pcblab .pl-side,
+:root[data-skin="figma"] .pcblab .pl-list, :root[data-skin="figma"] .pcblab .mods, :root[data-skin="figma"] .pcblab .board-card,
+:root[data-skin="figma"] .pcblab .pl-box {
+  background: #2c2c2c !important; border-color: transparent !important; border-radius: 12px !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 .5px rgba(255,255,255,.1);
+}
+:root[data-skin="figma"] .pcblab button, :root[data-skin="figma"] .pcblab select, :root[data-skin="figma"] .pcblab input { border-radius: 6px !important; }

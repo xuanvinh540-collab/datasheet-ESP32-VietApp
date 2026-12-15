@@ -34,7 +34,13 @@
     for (const it of ITEMS) {
       if (it.sep) { const s = document.createElement("span"); s.className = "sep"; s.setAttribute("aria-hidden", "true"); nav.appendChild(s); continue; }
       const b = document.createElement("button"); b.type = "button"; b.dataset.fx = it.id;
-      b.onclick = () => { try { it.go(); } catch (e) { console.warn("fxNav", it.id, e); } setTimeout(sync, 60); setTimeout(sync, 600); };
+      b.onclick = () => {
+        try { it.go(); } catch (e) { console.warn("fxNav", it.id, e); }
+        setTimeout(sync, 60);
+        // Wiring/Breadboard: lần đầu mở tab build, trạng thái lưu có thể bật lại chế độ cũ → thử lại 1 lần
+        setTimeout(() => { if ((it.id === "wire" || it.id === "bb") && current() !== it.id) { try { it.go(); } catch (e) { } } sync(); }, 900);
+        setTimeout(sync, 1600);
+      };
       nav.appendChild(b);
     }
     const bar = $(".appbar"), anchor = bar && bar.querySelector(".tabbar");
